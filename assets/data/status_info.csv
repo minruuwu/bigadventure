@@ -74,8 +74,9 @@ status_name,polarity,effect,value,base,element,dmg_type,status_desc
 守護誓言,buff,m_reduce_rate,0.15,,,,
 聖盾,buff,p_reduce_rate,0.25,,,,物理減傷 +25%、魔法減傷 +25%
 聖盾,buff,m_reduce_rate,0.25,,,,
-祝福,buff,p_damage_rate,0.4,,,,物理增傷 +40%、魔法增傷 +40%
+祝福,buff,p_damage_rate,0.4,,,,物理增傷 +40%、魔法增傷 +40%、暴擊傷害 +150%
 祝福,buff,m_damage_rate,0.4,,,,
+祝福,buff,crit_damage_rate,1.5,,,,
 武器研磨,buff,p_damage_rate,0.5,,,,物理增傷 +50%
 武器損壞,debuff,p_damage_rate,-0.2,,,,物理增傷 −20%
 法器損壞,debuff,m_damage_rate,-0.2,,,,魔法增傷 −20%
@@ -85,7 +86,7 @@ status_name,polarity,effect,value,base,element,dmg_type,status_desc
 魅惑,debuff,charm,,,,,照原本排到的技能出手但敵我相反：傷害技打自己的同伴，增益技放在對方；場上只剩自己時傷害技跳過
 秘術護罩,buff,shield,2,m_atk,,,吸收施放者魔法攻擊力 200% 的物理與魔法傷害（施放當下計算；再放一次刷新，不疊加）；持續期間抵擋新的負面狀態（已經身上的不會消除；護罩被打破後仍持續到回合結束）
 秘術護罩,buff,debuff_block,,,,,
-放逐,debuff,banish,1.5,m_atk,,m,跳過行動、身上其他狀態暫停、也上不了新狀態；物理傷害無效、魔法傷害變 2 倍；回來時受到施放者魔法攻擊力 150% 的魔法傷害（可暴擊）；對 Boss 成功率減半、只放逐 1 回合
+放逐,debuff,banish,1.5,m_atk,,m,跳過行動、身上其他狀態暫停、也上不了新狀態；物理傷害無效、魔法傷害變 3 倍；回來時受到施放者魔法攻擊力 150% 的魔法傷害（可暴擊）；對 Boss 成功率減半、只放逐 1 回合
 苦痛,debuff,dot,0.25,m_atk,dark,m,每回合造成施加者魔法攻擊力 25% 的黑暗魔法傷害
 血噬,debuff,dot,0.3,m_atk,dark,m,每回合造成施加者魔法攻擊力 30% 的黑暗魔法傷害，造成多少就替施加者恢復多少生命
 血噬,debuff,drain,1,,,,
@@ -476,3 +477,27 @@ status_name,polarity,effect,value,base,element,dmg_type,status_desc
 劍魂,buff,crit_damage_rate,0.5,,,,暴擊傷害 +50%（劍痕爆發時獲得，再觸發刷新回合）
 明鏡止水,buff,wclone,,,,,水分身擋下下一次敵人的攻擊（傷害與負面狀態）；被打散時 SP +1，到下次行動開始還沒被打就消失
 明鏡止水,buff,no_dispel,,,,,
+預熱,buff,p_atk_rate,0.15,,,,每層物理攻擊力 +15%（最多 3 層，各自計時）；疊滿 3 層時得到「爆熱」與「過熱」
+預熱,buff,each,,,,,
+預熱,buff,cap,3,爆熱|過熱,,,
+爆熱,buff,patk_x,1,,,,物理攻擊力 2 倍
+過熱,debuff,p_reduce_rate,-0.1,,,,物理減傷 −10%、魔法減傷 −10%、火焰抗性 −30%、冰霜抗性 +50%
+過熱,debuff,m_reduce_rate,-0.1,,,,
+過熱,debuff,fire_res_rate,-0.3,,,,
+過熱,debuff,frost_res_rate,0.5,,,,
+冷卻,buff,st_ward,,過熱,,,清除「過熱」，持續期間不會再「過熱」
+光明,buff,int_flat,30,,,,每層智力 +30、七屬性抗性 +10%（最多 3 層，各自計時）
+光明,buff,each,,,,,
+光明,buff,fire_res_rate,0.1,,,,
+光明,buff,frost_res_rate,0.1,,,,
+光明,buff,lightning_res_rate,0.1,,,,
+光明,buff,wind_res_rate,0.1,,,,
+光明,buff,nature_res_rate,0.1,,,,
+光明,buff,light_res_rate,0.1,,,,
+光明,buff,dark_res_rate,0.1,,,,
+光明,buff,cap,3,,,,
+樹之恩,buff,leaf,,,,,發光的葉子：擋下一次新的負面狀態（已經在身上的不會消除）
+樹之恩,buff,each,,,,,
+樹之恩,buff,no_dispel,,,,,
+餘音,buff,sure_crit_next,1,,,,下一次攻擊必定暴擊，且暴擊傷害 +100%
+餘音,buff,crit_damage_rate,1,,,,
