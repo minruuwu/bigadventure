@@ -3267,25 +3267,31 @@ function metsuFx(e,d){if(d<0||d>GODR.cut+METSU.end)return;if(!e._snd&&window.Sfx
 /* ===== 聖光軍團長（job28）=====
    破曉戰旗 dawnflag：身上白底金邊光圈內縮 → 金色光線往外綻放 → 擲出光明戰旗（拖金色光焰）→ 插下：腳邊金光圈擴散、敵人發白晃動
    討伐：敵人身上一直插著半透明的金色戰旗（旗桿筆直、頂端橫桿掛長方形戰旌，圖案：太陽、翅膀、十字） */
-var DFLAG={shr:460,ray:420,thr:640,hit:960,end:1550};
-function dflagPath(H,T,k){var x0=H[0]+6,y0=H[1]-26,x1=T[0],y1=T[1]-16;return[x0+(x1-x0)*k,y0+(y1-y0)*k-Math.sin(k*Math.PI)*26]}
-function flagSprite(x,y,ang,a,sz){/* 小戰旗（飛行中）：沿飛行方向的旗桿＋一面小旗 */var ca=Math.cos(ang),sa=Math.sin(ang),L=sz||9;for(var i=-L;i<=L;i++)VP(x+ca*i,y+sa*i,i>L-2?'#ffffff':'#ffe08a',a);for(var u=0;u<5;u++)for(var v=0;v<4;v++){var px=x-ca*(L-2-u)-sa*(v+1),py=y-sa*(L-2-u)+ca*(v+1);VP(px,py,v===0||u===0?'#fff3c4':'#ffcf4a',a*.85)}}
-function dflagFx(e,d){if(d<0||d>DFLAG.end)return;var H=supHome(e),T=supTgt(e);if(!H||!T)return;var fa=FXA;FXA=1;var cy=H[1]-16;
+var DFLAG={shr:460,ray:420,thr:640,apex:900,drop:960,hit:1110,end:1750};
+function flagSprite(x,y,ang,a,sz){/* 戰旗（飛行中）：沿方向的旗桿＋一面旗；ang = 旗尖朝向 */var ca=Math.cos(ang),sa=Math.sin(ang),L=sz||14,nx=-sa,ny=ca;
+  for(var i=-L;i<=L;i++){VP(x+ca*i,y+sa*i,i>L-3?'#ffffff':'#ffe08a',a);VP(x+ca*i+nx*.6,y+sa*i+ny*.6,'#ffcf4a',a*.5)}
+  var W=8,Hh=7,fl=Math.sin(performance.now()/60)*.8;for(var u=0;u<W;u++)for(var v=0;v<Hh;v++){var b=-L+1+u,px=x+ca*b+nx*(v+1)+(v>3?fl:0),py=y+sa*b+ny*(v+1);VP(px,py,v===0||u===0||u===W-1?'#fff3c4':'#ffcf4a',a*.9)}}
+function sparkle(x,y,r,c,a){/* 四芒星閃光 */if(a<=0)return;for(var i=-r;i<=r;i++){var f=1-Math.abs(i)/(r+1);VP(x+i,y,c,a*f);VP(x,y+i,c,a*f)}VP(x,y,'#ffffff',a);VP(x+1,y+1,c,a*.4);VP(x-1,y-1,c,a*.4);VP(x+1,y-1,c,a*.4);VP(x-1,y+1,c,a*.4)}
+function dflagFx(e,d){if(d<0||d>DFLAG.end)return;var H=supHome(e),T=supTgt(e),q=j21Mon((e.tg||[])[0]);if(!H||!T)return;var fa=FXA;FXA=1;var cy=H[1]-16,tw=q?q.tw:24,th=q?q.th:30,PX=T[0]+Math.round(tw*.4)+3;
   if(d<DFLAG.shr+40){var k=Math.min(1,d/DFLAG.shr),r=18-15*ease(k),A=d<80?d/80:d>DFLAG.shr?1-(d-DFLAG.shr)/40:1;glowAt(H[0],cy,r+3,'rgba(255,255,255,.95)','rgba(255,244,214,.55)',.85*A);VO(H[0],cy,Math.max(1,Math.round(r*.8)),Math.max(1,Math.round(r*.8)),'#ffffff',.55*A);bRing(H[0],cy,r,'#ffd66b',.55*A);bRing(H[0],cy,r-1,'#fff1c2',.35*A)}/* 白底金邊光圈內縮（金邊細、漸層） */
-  if(d>=DFLAG.ray&&d<DFLAG.ray+520){var k2=(d-DFLAG.ray)/520,A2=k2<.2?k2/.2:1-ease((k2-.2)/.8);glowAt(H[0],cy,10+k2*8,'rgba(255,236,160,.8)','rgba(255,200,80,.25)',A2*.8);for(var q=0;q<10;q++){var an=q/10*Math.PI*2+.3,r0=4+k2*6,r1=r0+6+k2*22*(q%2?.7:1);bLine(H[0]+Math.cos(an)*r0,cy+Math.sin(an)*r0,H[0]+Math.cos(an)*r1,cy+Math.sin(an)*r1,q%2?'#ffe08a':'#ffd040',A2,1);VP(H[0]+Math.cos(an)*r1,cy+Math.sin(an)*r1,'#ffffff',A2)}}/* 金色光線綻放 */
-  if(d>=DFLAG.thr&&d<DFLAG.hit){var k3=(d-DFLAG.thr)/(DFLAG.hit-DFLAG.thr),P=dflagPath(H,T,k3),P2=dflagPath(H,T,Math.max(0,k3-.04)),ang=Math.atan2(P[1]-P2[1],P[0]-P2[0]);
-    for(var z=1;z<=14;z++){var kz=k3-z*.018;if(kz<0)break;var Q=dflagPath(H,T,kz),fz=1-z/15;glowAt(Q[0],Q[1],3+fz*3,'rgba(255,220,120,.7)','rgba(255,150,40,.2)',fz*.6);VP(Q[0]+Math.sin(d/40+z)*1.2,Q[1]+Math.cos(d/50+z)*1.2,z<5?'#fff6d0':z<9?'#ffc840':'#ff8a2a',fz)}/* 拖曳金色光焰 */
-    glowAt(P[0],P[1],7,'rgba(255,240,180,.85)','rgba(255,190,60,.25)',.8);flagSprite(P[0],P[1],ang,1,11)}
-  if(d>=DFLAG.hit&&d<DFLAG.hit+560){var k4=(d-DFLAG.hit)/560,A4=1-ease(k4);onGround(function(){bRing(T[0],T[1],5+k4*30,'#ffd66b',A4*.9,.32);bRing(T[0],T[1],4+k4*24,'#fff1c2',A4*.6,.32)});glowAt(T[0],T[1]-14,16*(1-k4*.4),'rgba(255,255,255,.9)','rgba(255,220,120,.35)',A4*.7);for(var g=0;g<12;g++){var an2=hsh(g,7)*Math.PI*2,rr=6+k4*20*hsh(7,g);VP(T[0]+Math.cos(an2)*rr,T[1]-2+Math.sin(an2)*rr*.35-k4*6,g%2?'#ffe08a':'#ffffff',A4)}}/* 插下：腳邊金光擴散 */
+  if(d>=DFLAG.ray&&d<DFLAG.ray+520){var k2=(d-DFLAG.ray)/520,A2=k2<.2?k2/.2:1-ease((k2-.2)/.8);glowAt(H[0],cy,10+k2*8,'rgba(255,236,160,.8)','rgba(255,200,80,.25)',A2*.8);for(var q2=0;q2<10;q2++){var an=q2/10*Math.PI*2+.3,r0=4+k2*6,r1=r0+6+k2*22*(q2%2?.7:1);bLine(H[0]+Math.cos(an)*r0,cy+Math.sin(an)*r0,H[0]+Math.cos(an)*r1,cy+Math.sin(an)*r1,q2%2?'#ffe08a':'#ffd040',A2,1);VP(H[0]+Math.cos(an)*r1,cy+Math.sin(an)*r1,'#ffffff',A2)}}/* 金色光線綻放 */
+  var trail=function(P0,P1,n,dd){for(var z=1;z<=n;z++){var kz=z/n,Qx=P0[0]+(P1[0]-P0[0])*kz,Qy=P0[1]+(P1[1]-P0[1])*kz,fz=1-kz;glowAt(Qx,Qy,3+fz*4,'rgba(255,220,120,.7)','rgba(255,150,40,.2)',fz*.6);VP(Qx+Math.sin(dd/40+z)*1.5,Qy+Math.cos(dd/50+z)*1.5,z<n*.35?'#fff6d0':z<n*.65?'#ffc840':'#ff8a2a',fz)}};
+  if(d>=DFLAG.thr&&d<DFLAG.apex){var k3=ease((d-DFLAG.thr)/(DFLAG.apex-DFLAG.thr)),x0=H[0]+6,y0=cy-10,x1=H[0]+(PX-H[0])*.55,y1=-40,P=[x0+(x1-x0)*k3,y0+(y1-y0)*k3],ang=Math.atan2(y1-y0,x1-x0),bk=Math.min(1,k3*3)*40;
+    trail(P,[P[0]-Math.cos(ang)*bk,P[1]-Math.sin(ang)*bk],14,d);glowAt(P[0],P[1],8,'rgba(255,240,180,.85)','rgba(255,190,60,.25)',.8);flagSprite(P[0],P[1],ang,1,14)}/* 往斜上方擲向天空 */
+  if(d>=DFLAG.drop&&d<DFLAG.hit){var k5=Math.pow((d-DFLAG.drop)/(DFLAG.hit-DFLAG.drop),1.7),fy=-50+(T[1]-14+50)*k5;trail([PX,fy],[PX,fy-36-k5*20],14,d);glowAt(PX,fy,9,'rgba(255,240,180,.9)','rgba(255,190,60,.3)',.85);flagSprite(PX,fy,Math.PI/2,1,14)}/* 從天上直直往下掉 */
+  if(d>=DFLAG.hit&&d<DFLAG.hit+600){var k4=(d-DFLAG.hit)/600,A4=1-ease(k4);onGround(function(){bRing(PX,T[1],5+k4*32,'#ffd66b',A4*.9,.32);bRing(PX,T[1],4+k4*25,'#fff1c2',A4*.6,.32)});
+    glowAt(T[0],T[1]-th*.5,14+th*.3*(1-k4),'rgba(255,255,255,.95)','rgba(255,220,120,.4)',A4*.8);
+    for(var g=0;g<14;g++){var dl=hsh(g,11)*300,kk=(d-DFLAG.hit-dl)/280;if(kk<0||kk>1)continue;var sx=T[0]+(hsh(g,5)-.5)*tw*1.1,sy=T[1]-th*(.1+hsh(5,g)*.85);glowAt(sx,sy,5*(1-kk)+2,'rgba(255,250,220,.9)','rgba(255,210,100,.3)',(1-kk)*.7);sparkle(Math.round(sx),Math.round(sy),Math.round(3+hsh(g,9)*4+(1-kk)*2),g%3?'#ffe08a':'#ffffff',1-kk)}/* 被刺中：身上爆出閃光 */
+    for(var g2=0;g2<12;g2++){var an2=hsh(g2,7)*Math.PI*2,rr=6+k4*22*hsh(7,g2);VP(PX+Math.cos(an2)*rr,T[1]-2+Math.sin(an2)*rr*.35-k4*6,g2%2?'#ffe08a':'#ffffff',A4)}}/* 插地：金光擴散 */
   FXA=fa}
-function hflagDraw(x,top,bc,t){/* 討伐：插在身上的半透明金色戰旗（旗面用加亮疊，背景再暗也看得出金色） */var fa=FXA;FXA=1;var px=x+4,y0=top-17,y1=Math.round(bc),sw=Math.sin(t/420)*.7,A=.7,BW=11,BH=13;
-  glowAt(px-5,y0+8,11,'rgba(255,230,150,.4)','rgba(255,200,80,.1)',.5);
-  for(var y=y0-1;y<=y1;y++)VP(px,y,y<y0+1?'#ffffff':'#ffe08a',A);VP(px,y0-2,'#fff6d0',A);/* 旗桿 */
+function hflagDraw(x,gy,top,w,t){/* 討伐：插在怪物身後地上的半透明金色戰旗（旗面用加亮疊） */var fa=FXA;FXA=1;var px=x+Math.round((w||20)*.4)+3,y0=Math.round(top)-24,y1=Math.round(gy),sw=Math.sin(t/420)*.8,A=.72,BW=13,BH=16;
+  glowAt(px-6,y0+9,13,'rgba(255,230,150,.4)','rgba(255,200,80,.1)',.5);onGround(function(){for(var g=-3;g<=3;g++)VP(px+g,y1,'#ffe08a',.35*(1-Math.abs(g)/4))});
+  for(var y=y0-1;y<=y1;y++){VP(px,y,y<y0+1?'#ffffff':'#ffe08a',A);VP(px+1,y,'#c99a3a',A*.45)}VP(px,y0-2,'#fff6d0',A);VP(px,y0-3,'#ffffff',A*.7);/* 旗桿（插在地上） */
   for(var xx=px-BW-1;xx<=px-1;xx++)VP(xx,y0+1,'#ffe9a6',A);/* 橫桿 */
-  var L=['..x.x.x..','...xxx...','.x.xxx.x.','...xxx...','xx..x..xx','.xxxxxxx.','....x....','...xxx...','....x....'];/* 太陽、翅膀、十字 */
+  var L=['...x.x.x...','....xxx....','..x.xxx.x..','....xxx....','.xx..x..xx.','..xxxxxxx..','xx...x...xx','.....x.....','....xxx....','.....x.....','.....x.....'];/* 太陽、翅膀、十字 */
   pctx.save();pctx.globalCompositeOperation='lighter';
   for(var yy=0;yy<BH;yy++){var off=Math.round(sw*yy/BH);for(var xx2=0;xx2<BW;xx2++){var cx=px-BW-1+1+xx2+off,edge=xx2===0||xx2===BW-1||yy===0;if(yy===BH-1&&xx2%3===1)continue;if(yy===BH-2&&xx2%3===1&&xx2>0&&xx2<BW-1)continue;/* 下緣破布感 */
-    var ey=yy-2,ex=xx2-1,em=ey>=0&&ey<9&&ex>=0&&ex<9&&L[ey][ex]==='x';VP(cx,y0+2+yy,em?'#fff4c8':edge?'#ffe28a':'#c98a18',em?A:edge?A*.8:A*.75)}}
+    var ey=yy-2,ex=xx2-1,em=ey>=0&&ey<L.length&&ex>=0&&ex<11&&L[ey][ex]==='x';VP(cx,y0+2+yy,em?'#fff4c8':edge?'#ffe28a':'#c98a18',em?A:edge?A*.8:A*.75)}}
   pctx.restore();FXA=fa}
 var MUMYO={tp:160,cut:620,sep:920,hit:1100,join:1180,end:1700}/* 砍完停約 0.25 秒才錯開滑落 */,MUANG=-.5,HDRG={jump:300,coil:600,move:630,dash:630,land:900,hit:1150,end:1900};/* 盤龍拿掉：閃光當轉場，直接換俯衝龍、人立刻衝下去 *//* 升起 → 停頓變暗、背後白光圈 → 換盤龍（中心不動）→ 人拖著劍氣移到盤龍的龍頭 → 換俯衝龍一起往下 */
 function mumyoAt(e,d){var H=supHome(e),T=supTgt(e);if(!H||!T||d<0||d>MUMYO.end)return null;var bx=T[0]-32;
@@ -3917,7 +3923,7 @@ function holyShield(cx,cy,S,al,t){if(al<=0)return;var W=Math.round(S*.78),H=Math
 function holyCast(f,d){/* 施放聖光盾衛：光盾從身上浮現（先放大、閃一下），四周冒金色光點 */if(d>900)return;var S=Math.max(16,f.h*.62),cy=f.y-f.h*.5,u=Math.min(1,d/240),sc=.45+.55*(1-Math.pow(1-u,2))+(d<320?Math.sin(u*Math.PI)*.12:0),al=d<240?u:d<560?1:1-(d-560)/340*.55;
   holyShield(f.x,cy,S*sc,al,d);if(d>120&&d<420){var fa=1-(d-120)/300;pctx.globalCompositeOperation='lighter';holyShield(f.x,cy,S*sc+2,fa*.5,d);pctx.globalCompositeOperation='source-over'}
   for(var k=0;k<10;k++){var a=k/10*Math.PI*2+k,uu=(d-60-k*25)/520;if(uu<0||uu>1)continue;var rr=S*.35+uu*S*.45;VP(f.x+Math.cos(a)*rr,cy+Math.sin(a)*rr*.8-uu*4,k%2?'#ffe27a':'#ffffff',1-uu)}}
-function stDraw(sd,x,gy,top,w,t,lf,lt){var f=sd.fx,by=gy-lf,bc=(top+by)/2,T=Math.PI*2;if(f.hflag)hflagDraw(x,top,bc,t);j22St(f,x,gy,top,lf,t);j23St(f,x,gy,top,lf,t);j24St(f,x,gy,top,lf,t);
+function stDraw(sd,x,gy,top,w,t,lf,lt){var f=sd.fx,by=gy-lf,bc=(top+by)/2,T=Math.PI*2;if(f.hflag)hflagDraw(x,gy,top,w,t);j22St(f,x,gy,top,lf,t);j23St(f,x,gy,top,lf,t);j24St(f,x,gy,top,lf,t);
   if(f.fear){/* 恐懼：漫畫式發抖——身體兩側各三條淡灰白短弧線跟著抖，頭旁邊不時滴下藍白冷汗 */var jt=Math.floor(t/60)%2?1:-1,hw=w*.5+4;
     for(var sg4=-1;sg4<=1;sg4+=2)for(var q4=0;q4<3;q4++){var ax=x+sg4*(hw+q4*2)+jt*(q4%2?1:-1)*.6,ay=top+8+q4*6;for(var k4=-2;k4<=2;k4++)VP(ax-sg4*Math.abs(k4)*.6,ay+k4,'#eef2f8',.8-Math.abs(k4)*.12)}/* 迴圈變數不能叫 sd：會蓋掉參數 sd，後面讀 sd 的狀態時整個畫面當掉 */
     var sw=(t+400)%1500;if(sw<900){var sy=top+3+(sw<300?0:(sw-300)/600*10),sx=x+w*.35+3,sa=sw>700?(900-sw)/200:1;VP(sx,sy-1,'#e8f6ff',sa);VP(sx,sy,'#9ed4ff',sa);VP(sx-1,sy+1,'#6ab4f0',sa);VP(sx,sy+1,'#9ed4ff',sa);VP(sx+1,sy+1,'#6ab4f0',sa*.8);VP(sx,sy+2,'#4a94d8',sa)}}
