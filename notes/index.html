@@ -135,7 +135,7 @@ html:has(.back:not([hidden])),html:has(.back:not([hidden])) body{overflow:hidden
 .cfm .row2{display:flex;gap:8px;justify-content:flex-end}
 .demo{font-size:11px;color:var(--pink2);text-align:center;margin:12px 0 0}
 
-.gdr .lb{margin-left:22px}.gdc{image-rendering:pixelated;vertical-align:middle;margin:0 6px}.gdr em{font-style:normal;font-size:13px;opacity:.85}
+.gdr .lb{grid-column:2;white-space:nowrap}.gdc{grid-column:3;image-rendering:pixelated;justify-self:start}
 </style>
 </head>
 <body>
@@ -397,7 +397,7 @@ function openMon(id){var m=D.mon[id];openSheet(function(s){
   if(m.monster_desc)s.appendChild(el('p','desc',m.monster_desc));
   s.appendChild(el('div','k2','強度'));
   STATS.forEach(function(q){var r=el('div','pr');r.appendChild(icon(BASE+'icons/stats/'+q[2]+'.png'));r.appendChild(el('span','lb',q[1]));r.appendChild(pips(pipsOf(q[0],num(m[q[0]]))));s.appendChild(r)});
-  var gd=parseInt(m.guard,10)||0;if(gd>0){var gr=el('div','pr gdr');gr.appendChild(el('span','lb','防盾值'));var gc=document.createElement('canvas');gc.className='gdc';guardPaint(gc,gd);gr.appendChild(gc);gr.appendChild(el('em',null,gd+' 層'));s.appendChild(gr)}/* 防盾值：灰色金屬箭頭格，一層一格 */
+  var gd=parseInt(m.guard,10)||0;if(gd>0){var gr=el('div','pr gdr');gr.appendChild(el('span','lb','防盾值'));var gc=document.createElement('canvas');gc.className='gdc';guardPaint(gc,gd);gr.appendChild(gc);gr.title=gd+' 層';s.appendChild(gr)}/* 防盾值：灰色金屬箭頭格，一層一格 */
   s.appendChild(el('div','k2','屬性抗性'));
   ELS.forEach(function(e){var v=num(m[e[0]+'_res_rate']),n=Math.min(5,Math.ceil(Math.abs(v)/0.15-1e-9)),r=el('div','pr');r.appendChild(icon(BASE+'icons/stats/res_'+e[0]+'.png'));r.appendChild(el('span','lb',e[1]));
     r.appendChild(pips(n,v<0,v>0?'抗':v<0?'弱':''));s.appendChild(r)});
