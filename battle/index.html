@@ -253,7 +253,7 @@ html,body,*{touch-action:manipulation}
 <script src="../common/aura.js?v=11"></script>
 <script src="../common/wall.js?v=1"></script>
 <script src="../common/nav.js?v=30"></script>
-<script src="engine.js?v=97"></script>
+<script src="engine.js?v=98"></script>
 <script src="../common/skilldesc.js?v=4"></script>
 <script src="tactics.js?v=19"></script>
 <script>
@@ -1660,7 +1660,7 @@ function stPat(px,x0,y0,rows,c,a){rows.forEach(function(r,j){for(var i=0;i<r.len
 var ARU=['.X.','XXX','.X.','.X.'],ARD=['.X.','.X.','XXX','.X.'],HRT=['.X.X.','XXXXX','.XXX.','..X..'],ZZ=['XXX','..X','.X.','XXX'],STR=['.X.','XXX','.X.'];
 function drawStatus(now){if(!B||view!=='battle')return;
   party.forEach(function(p){if(p.sfx&&p.vis&&p.sfx.fx.dmight)onGround(function(){dmAura(p,now)});if(p.sfx&&p.vis&&p.sfx.fx.ksoul)onGround(function(){dmAura(p,now,1)})});/* 劍魂：金紅色氣焰 *//* 神威：貼著身形往上竄的金色氣焰（畫在人物後面） */
-  party.forEach(function(p,pi){if(p.sfx&&p.vis&&apdVis('p',pi)>.5)stDraw(p.sfx,p.sx,p.gy,p.top,14,now+p.ph*5,0,1)});j25Persist(now);j26Persist(now);j27Persist(now,B?performance.now()-B.t0:null);j1Persist(now,B?performance.now()-B.t0:null);if(VFXT&&VT.gd)guardPreview();/* 防盾值示意 *//* 一轉：預熱、爆熱、過熱、冷凝、光明、樹之恩 *//* 創生導師：稜鏡、分身、天球；奧術騎士：充能圈、壁壘、符文 */
+  party.forEach(function(p,pi){if(p.sfx&&p.vis&&apdVis('p',pi)>.5)stDraw(p.sfx,p.sx,p.gy,p.top,14,now+p.ph*5,0,1)});j25Persist(now);j26Persist(now);j27Persist(now,B?performance.now()-B.t0:null);j1Persist(now,B?performance.now()-B.t0:null);guardLayer(B?performance.now()-B.t0:null);/* 防盾值（測試頁可用按鈕示意） *//* 一轉：預熱、爆熱、過熱、冷凝、光明、樹之恩 *//* 創生導師：稜鏡、分身、天球；奧術騎士：充能圈、壁壘、符文 */
   mons.forEach(function(m){if(m.alive&&LAY[m.k]&&LAY[m.k].orb)staffOrb(m,now)});
   partyDome(now);popeTick(now);/* 教皇：聖域光罩、不滅供奉的白線、羔羊的紅線、褻瀆光環 */
   var HB=B&&B.stNow;if(HB&&HB.hbm)mons.forEach(function(m,i){var n=HB.hbm[i]|0;if(n&&m.alive&&m.lx!=null){var MZ=msz(m.k);miniShields(m.lx,m.gy-(m.lift||0)-MZ[1]*m.sc*.5,n,MZ[0]*m.sc*.42,now+i*400)}});if(HB&&HB.hbp)party.forEach(function(p,i){var n=HB.hbp[i]|0;if(n&&p.vis)miniShields(p.sx,(p.top+p.gy)/2,n,8,now+i*400)});/* 聖堂守勢的小盾牌 *//* 聖教神甫：杖頂的白金光球 */
@@ -3508,9 +3508,15 @@ function scarLine(x,y,L,a,big){var an=-.9,dx=Math.cos(an),dy=Math.sin(an),n=Math
 var GSEGS=['XXXX.','XXXXX','XXXX.'],GSEGB=['XXXXX..','XXXXXX.','XXXXXXX','XXXXXX.','XXXXX..'];
 function guardSeg(x,y,on,G){var h=G.length,w=G[0].length;for(var r=0;r<h;r++)for(var c=0;c<w;c++){if(G[r][c]!=='X')continue;var edge=c===0||r===0||r===h-1||c===w-1||G[r][c+1]!=='X',col;
   if(!on)col=edge?'#24272b':'#474b51';else if(edge)col='#1a1d21';else if(r===1&&h>3)col='#e9edf1';else if(r===h-2&&h>3)col='#6d757d';else col=h>3?'#a9b1b9':(r===1?'#c9d0d7':'#a9b1b9');if(on&&!edge&&c===1&&r===(h>>1))col='#ffffff';VP(x+c,y+r,col,1)}}
-function guardPreview(){var n=VT.gd|0,per=VT.gp||5,G=VT.gz?GSEGS:GSEGB,st=VT.gz?4:5,gh=G.length+1,live=VT.gx?Math.max(0,n-3):n,fa=FXA;FXA=1;
-  mons.forEach(function(m,i){if(m.lx==null||m.alive===false)return;var rows=Math.ceil(n/per),top=m.gy+1-rows*gh-1,bw=Math.round(14*(m.sc||1)),bx=Math.round(m.lx-bw/2);if(!(B&&B.hpNow)){VR(bx-1,m.gy,bw+2,5,'#1a0d08',1);VR(bx,m.gy+1,bw,3,'#d8433a',1)}/* 測試頁沒有血條：畫一條假的對照位置 */
-    for(var row=rows-1;row>=0;row--){var inRow=Math.min(per,n-row*per),rw=(inRow-1)*st+G[0].length,sx=Math.round(m.lx-rw/2);for(var col=inRow-1;col>=0;col--){var k=row*per+col;guardSeg(sx+col*st,top+row*gh,k<live,G)}}});FXA=fa}
+function guardRow(m,n,live,G,st){var gh=G.length+1,top=m.gy+1-gh-1,rw=(n-1)*st+G[0].length,sx=Math.round(m.lx-rw/2);for(var col=n-1;col>=0;col--)guardSeg(sx+col*st,top,col<live,G);return[sx,top,rw]}
+function guardLayer(t){if(!B||!mons.length)return;var fa=FXA,pv=VFXT&&VT.gd;FXA=1;
+  mons.forEach(function(m,i){if(m.lx==null||m.alive===false||apdVis('m',i)<.5)return;var n,live;
+    if(pv){n=VT.gd|0;live=VT.gx?Math.max(0,n-3):n;var bw=Math.round(14*(m.sc||1)),bx=Math.round(m.lx-bw/2);if(!B.hpNow){VR(bx-1,m.gy,bw+2,5,'#1a0d08',1);VR(bx,m.gy+1,bw,3,'#d8433a',1)}}
+    else{var q=B.hpNow&&B.hpNow.g&&B.hpNow.g[i];if(!q||!q[1]||!(B.hpNow.m&&B.hpNow.m[i]>0))return;n=q[1];live=q[0]}
+    guardRow(m,n,live,VT.gz&&pv?GSEGS:GSEGB,VT.gz&&pv?4:5)});
+  if(t!=null&&B.ev)B.ev.forEach(function(e){if(!e.gbrk)return;e.gbrk.forEach(function(q){var m=mons[q[0]];if(!m||m.lx==null)return;var d=t-e.t-(q[1]||e.hit||0);if(d<0||d>650)return;var u=d/650,cy=m.gy-3;
+    if(d<120)glowAt(m.lx,cy,12+d/10,'rgba(255,255,255,.95)','rgba(200,210,220,.4)',1-d/120);
+    for(var k=0;k<12;k++){var an=hsh(k,3)*Math.PI*2,sp=8+hsh(3,k)*16,x=m.lx+Math.cos(an)*sp*u,y=cy+Math.sin(an)*sp*.6*u+u*u*10;VR(x,y,2,1,k%3?'#a9b1b9':'#e9edf1',1-u);VP(x+1,y+1,'#4a4e54',(1-u)*.8)}/* 防盾碎裂 */})});FXA=fa}
 function j1Persist(now,t){if(!B)return;var fa=FXA;FXA=1;party.forEach(function(p,k){if(!p||!p.vis||apdVis('p',k)<.5)return;var sp=B.stNow&&B.stNow.p&&B.stNow.p[k];var P=posOf(k);if(!P)return;var x=P[0],y=P[1],cnt={};(sp||[]).forEach(function(q){var n=String(q).split('|')[0];cnt[n]=(cnt[n]||0)+1});
   var ph=cnt['預熱']|0,bx=cnt['爆熱']|0,oh=cnt['過熱']|0,lt=cnt['光明']|0,lf=cnt['樹之恩']|0,pu=.5+.5*Math.sin(now/260+k);
   if(bx)sprTint(p,x,y,.42+.18*pu,'grayscale(1) sepia(1) hue-rotate(-40deg) saturate(6) brightness(1.15)');else if(ph)sprTint(p,x,y,.18+.1*ph+.06*pu,'grayscale(1) sepia(1) hue-rotate(-40deg) saturate(6) brightness(1.1)');
@@ -4597,7 +4603,7 @@ function realBattle(a,l){
   var ms=M.map(monEntry),mp=mkMapper(ms,null);R.ev.forEach(mp.add);var ev=mp.ev,pkl=mp.pkl,psw=mp.psw,mko=mp.mko,t=mp.t;
   sumSlots(ms,mko);
   return{ev:ev,mons:ms,pkl:pkl,psw:psw,pko:{},mko:mko,res:R.res,end:t+400,a:a,l:l,rift:RF?Object.assign({},RF):null,mhpP:P.map(function(u){return u.b.mhp}),mhpM:M.map(function(u){return u.b.mhp}),
-    hpNow:{p:P.map(function(u){return u.b.mhp}),m:M.map(function(u){return u.b.mhp})},lead:P[0]}}
+    hpNow:{g:M.map(function(u){return u.gmax?[u.guard|0,u.gmax]:null}),p:P.map(function(u){return u.b.mhp}),m:M.map(function(u){return u.b.mhp})},lead:P[0]}}
 
 /* 戰報裡的符文名稱改成符文表的顏色 */
 function runeTxt(d,e){var R=e.rn&&RUNE[e.rn];if(!R||!R.name)return;var i=e.txt.indexOf(R.name);if(i<0)return;d.textContent='';d.appendChild(document.createTextNode(e.txt.slice(0,i)));var sp=el('span','rnn',R.name);sp.style.color=R.color;d.appendChild(sp);d.appendChild(document.createTextNode(e.txt.slice(i+R.name.length)))}
@@ -4619,7 +4625,7 @@ function startLive(a,l,auto,opt){opt=opt||{};document.documentElement.classList.
   var M=opt.mons||(RF?riftMons(RF):BattleEngine.stageMonsters(ENG,AREAID[a],l,P.length)),S=BattleEngine.session(P,M,ENG,{sp:true}),ms=M.map(monEntry),mp=mkMapper(ms,M);
   if(window.Music)Music.play(opt.tut?'battle':battleBgm(a,opt.real?!!opt.real.rare:!RF&&isBoss(a,l),opt.real?0:l),800);
   B={live:true,ev:mp.ev,mons:ms,pkl:mp.pkl,psw:mp.psw,pko:{},mko:mp.mko,res:null,end:1e15,a:a,l:l,rift:RF?Object.assign({},RF):null,
-    mhpP:P.map(function(u){return u.b.mhp}),mhpM:M.map(function(u){return u.b.mhp}),hpNow:{p:P.map(function(u){return u.b.mhp}),m:M.map(function(u){return u.b.mhp}),pp:P.map(function(u){return u.sp})},lead:P[0],spm:true,tut:!!opt.tut,tutCrew:opt.crew||null,real:opt.real||null};
+    mhpP:P.map(function(u){return u.b.mhp}),mhpM:M.map(function(u){return u.b.mhp}),hpNow:{g:M.map(function(u){return u.gmax?[u.guard|0,u.gmax]:null}),p:P.map(function(u){return u.b.mhp}),m:M.map(function(u){return u.b.mhp}),pp:P.map(function(u){return u.sp})},lead:P[0],spm:true,tut:!!opt.tut,tutCrew:opt.crew||null,real:opt.real||null};
   B.wall=Date.now();B.hp0=B.hpNow;B.li=0;B.done=false;B.stat={dmg:[],taken:[],heal:[]};B.sopen={};setBTab('log');
   LV={S:S,P:P,M:M,mp:mp,n:0,order:[],qi:0,wait:null,auto:!!auto,b:B};
   showView('battle');var bh=$('bhead');bh.textContent=battleTitle(B);var tg=el('button','atg');tg.type='button';tg.id='atg';tg.addEventListener('click',function(){setLiveAuto(!LV.auto)});bh.appendChild(tg);setLiveAuto(LV.auto,true);

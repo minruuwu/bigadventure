@@ -504,3 +504,5 @@ status_name,polarity,effect,value,base,element,dmg_type,status_desc
 討伐,debuff,hunt_taken,0.1,,,,受到的傷害 +10%（持續傷害除外，可與易傷疊加）；攻擊牠的人奧義值 +5，不是插旗者本人時插旗者再 +2（每次行動一次）；無法驅散，一位軍團長同時只有一面戰旗
 討伐,debuff,hunt_flag,1,,,,
 討伐,debuff,no_dispel,1,,,,
+破防,debuff,guard_break,1,,,,防盾被打破；持續期間沒有防盾，結束時防盾回滿（無法驅散）
+破防,debuff,no_dispel,1,,,,

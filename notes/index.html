@@ -134,6 +134,8 @@ html:has(.back:not([hidden])),html:has(.back:not([hidden])) body{overflow:hidden
 .cfm .box p{margin:0 0 14px;font-size:14px;font-weight:700}
 .cfm .row2{display:flex;gap:8px;justify-content:flex-end}
 .demo{font-size:11px;color:var(--pink2);text-align:center;margin:12px 0 0}
+
+.gdr .lb{margin-left:22px}.gdc{image-rendering:pixelated;vertical-align:middle;margin:0 6px}.gdr em{font-style:normal;font-size:13px;opacity:.85}
 </style>
 </head>
 <body>
@@ -383,6 +385,8 @@ $('back').addEventListener('click',function(e){if(e.target===$('back'))closeShee
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('back').hidden)closeSheet()});
 function ask(t,yes){$('cfmT').textContent=t;$('cfm').hidden=false;$('cfmY').onclick=function(){$('cfm').hidden=true;yes()};$('cfmN').onclick=function(){$('cfm').hidden=true}}
 function pips(n,weak,label){var p=el('div','pips'+(weak?' weak':''));for(var i=0;i<5;i++)p.appendChild(el('i',i<n?'on':null));if(label)p.appendChild(el('em',null,label));return p}
+function guardPaint(cv,n){/* 跟戰鬥畫面一樣：前一格的三角形壓在下一格的方形上 */var G=['XXXXX..','XXXXXX.','XXXXXXX','XXXXXX.','XXXXX..'],st=5,W=(n-1)*st+7,H=5,g=cv.getContext('2d');cv.width=W;cv.height=H;cv.style.width=(W*3)+'px';cv.style.height=(H*3)+'px';
+  for(var c0=n-1;c0>=0;c0--)for(var r=0;r<5;r++)for(var c=0;c<7;c++){if(G[r][c]!=='X')continue;var edge=c===0||r===0||r===4||c===6||G[r][c+1]!=='X';g.fillStyle=edge?'#1a1d21':r===1?'#e9edf1':r===3?'#6d757d':(c===1&&r===2?'#ffffff':'#a9b1b9');g.fillRect(c0*st+c,r,1,1)}}
 function icon(src){var i=el('img','px');i.alt='';i.src=src;i.onerror=function(){i.style.visibility='hidden'};return i}
 
 function openMon(id){var m=D.mon[id];openSheet(function(s){
@@ -393,6 +397,7 @@ function openMon(id){var m=D.mon[id];openSheet(function(s){
   if(m.monster_desc)s.appendChild(el('p','desc',m.monster_desc));
   s.appendChild(el('div','k2','強度'));
   STATS.forEach(function(q){var r=el('div','pr');r.appendChild(icon(BASE+'icons/stats/'+q[2]+'.png'));r.appendChild(el('span','lb',q[1]));r.appendChild(pips(pipsOf(q[0],num(m[q[0]]))));s.appendChild(r)});
+  var gd=parseInt(m.guard,10)||0;if(gd>0){var gr=el('div','pr gdr');gr.appendChild(el('span','lb','防盾值'));var gc=document.createElement('canvas');gc.className='gdc';guardPaint(gc,gd);gr.appendChild(gc);gr.appendChild(el('em',null,gd+' 層'));s.appendChild(gr)}/* 防盾值：灰色金屬箭頭格，一層一格 */
   s.appendChild(el('div','k2','屬性抗性'));
   ELS.forEach(function(e){var v=num(m[e[0]+'_res_rate']),n=Math.min(5,Math.ceil(Math.abs(v)/0.15-1e-9)),r=el('div','pr');r.appendChild(icon(BASE+'icons/stats/res_'+e[0]+'.png'));r.appendChild(el('span','lb',e[1]));
     r.appendChild(pips(n,v<0,v>0?'抗':v<0?'弱':''));s.appendChild(r)});
@@ -474,6 +479,8 @@ function openDoc(k){openSheet(function(s){
     s.appendChild(rule('傷害','攻擊力 × 技能倍率 × 傷害加成 ×（暴擊）×（1 − 減傷）×（1 − 屬性抗性），最後再有 ±5% 浮動。減傷上限 80%。'));
     s.appendChild(rule('反應技','被敵人的技能打到時有機率觸發；等敵人整招結束後，依速度順序發動。'));
     s.appendChild(rule('持續傷害','中毒、燃燒這類傷害在持有者每次行動開始時結算。'));
+    s.appendChild(rule('防盾值','有些怪物的血條上方有一排灰色的防盾格。防盾還在時，每一段攻擊（每跳一個傷害數字）扣一層，那一段傷害減半（跟減傷分開計算），負面狀態照樣會上；持續傷害不扣層也不減半。多段攻擊最容易破盾。擋下整次攻擊的效果（例如護罩擋下）先生效，不會扣層；之後才輪到防盾，再來才是吸收傷害量的護盾。'));
+    s.appendChild(rule('破防','防盾被打光時進入「破防」：暈眩 1 回合（首領也會被暈）。破防持續到牠自己行動 3 次後結束，結束時防盾回滿。怪物變身或復活時防盾也會直接補滿。'))
     s.appendChild(rule('回合上限','打到第 30 回合還沒分出勝負就算輸。'));
     s.appendChild(rule('生命','每場戰鬥開始時生命全滿，不會延續到下一場。'));
     s.appendChild(rule('獨狼','開戰時只有一人上陣：生命、物理攻擊力、魔法攻擊力 ×1.5。中途隊友倒下不算。'));

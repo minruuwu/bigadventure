@@ -175,7 +175,7 @@
     var hg = num(r.hp_growth), ag = num(r.atk_growth), k = stg - 1, res = {};
     ELS.forEach(function (e) { res[e] = num(r[e + '_res_rate']) }); res.none = num(r.none_res_rate);
     var cyc = [r.skill_1, r.skill_2, r.skill_3, r.skill_4].map(function (x) { x = String(x || '').trim(); return x === '-' ? '-' : x && (x === 'atk' || D.SK[x] || (x.indexOf('|') > 0 && x.split('|').every(function (y) { return D.SK[y.trim()] }))) ? x : 'atk' }).filter(function (x) { return x !== '-' }); /* 「-」＝這格不用（獅鷲只循環三招） */ if (!cyc.length) cyc = ['atk'];
-    return { side: 'm', name: r.monster_name, mid: r.monster_id, sprite: r.sprite, boss: r.boss === '1',
+    return { side: 'm', name: r.monster_name, mid: r.monster_id, sprite: r.sprite, boss: r.boss === '1', gmax: parseInt(r.guard, 10) || 0, guard: parseInt(r.guard, 10) || 0, /* 防盾值 */
       b: { mhp: Math.round(num(r.hp) * (1 + hg * k) * MUL(D, 'hp')), patk: Math.round(num(r.p_atk) * (1 + ag * k) * MUL(D, 'atk')), matk: Math.round(num(r.m_atk) * (1 + ag * k) * MUL(D, 'atk')), pdmg: 0, mdmg: 0,
         eva: num(r.eva_rate), crit: num(r.crit_rate), cdmg: num(r.crit_damage_rate) || 0.5, pred: num(r.p_reduce_rate), mred: num(r.m_reduce_rate), res: res, heal: 0, speed: num(r.speed) || 10, hit: 0 },
       cycle: cyc, reaction: (r.reaction && D.SK[String(r.reaction).trim()]) ? String(r.reaction).trim() : '', aura: monAura(r, D), special: monPassive(r, D), mst: monMst(r, D), runes: [], atkM: String(r.atk_dmg || '').trim().split(':')[0] === 'm' /* 普攻照魔攻算（沉淪魔巫師的魔法飛彈） */, atkE: String(r.atk_dmg || '').trim().split(':')[1] || '' /* m:fire = 普攻是火焰魔法（火焰元素） */ };
@@ -192,7 +192,7 @@
   /* 把怪物換成另一隻（不死、重生用）：數值、技能、圖都換，生命全滿、狀態清空 */
   function morphUnit(u, mid, D) {
     var nu = monster(D.mon[mid], u.stg || 1, D); u.name = nu.name; u.mid = nu.mid; u.sprite = nu.sprite; u.b = nu.b; u.b.mhp = Math.round(u.b.mhp * (u.hs || 1));
-    if (u.as) { u.b.patk = Math.round(u.b.patk * u.as); u.b.matk = Math.round(u.b.matk * u.as) } u.hp = u.b.mhp; u.st = []; u.cycle = nu.cycle; u.cy = 0; u.reaction = nu.reaction; u.special = nu.special; u.aura = nu.aura;
+    if (u.as) { u.b.patk = Math.round(u.b.patk * u.as); u.b.matk = Math.round(u.b.matk * u.as) } u.hp = u.b.mhp; u.st = []; u.cycle = nu.cycle; u.cy = 0; u.reaction = nu.reaction; u.special = nu.special; u.aura = nu.aura; u.gmax = nu.gmax; u.guard = nu.gmax; /* 變身、重生：防盾值換成新的並補滿 */
   }
   /* 怪物用的職業精通效果（被動 effect = mastery_cleanse → 跟牧師精通「驅魔」一樣：每回合開始隨機解除一名同伴的一個負面狀態） */
   function monMst(r, D) {
@@ -311,7 +311,7 @@
       if (left > 0 || amt <= 0) numAdd(d, left, c.tr || !NC ? 't' : 'd', { el: el, dt: c.dt, c: c.c, w: w, h: c.h, spl: c.spl ? 1 : 0, bx: NC && !c.tr && banishedOnly(d) ? 1 : 0 }) }
     /* 血量快照，順便記每個人身上生效中的狀態名稱（sp／sm；元素詛咒記成「名稱|屬性」），畫面用來顯示狀態特效 */
     function stNames(u) { return u.dead ? [] : u.st.filter(function (s) { return !s.paused }).map(function (s) { return s.randEl ? s.n + '|' + s.randEl : s.n === '聖光' ? '聖光|' + (s.stk || 1) : s.n }).concat(u.arc ? ['奧術充能|' + u.arc] : []) } /* 奧術充能不是狀態，顯示時補上 */
-    function hpSnap() { P.forEach(mhpSync); return { pm: P.map(function (u) { return u.b.mhp }), ob: P.map(function (u) { var o = obsOf(u); return o ? o.obs : null }), p: P.map(function (u) { return Math.max(0, Math.round(u.hp)) }), m: M.map(function (u) { return Math.max(0, Math.round(u.hp)) }), mm: M.map(function (u) { return u.b.mhp }), sp: P.map(stNames), sm: M.map(stNames), pp: SPM ? P.map(function (u) { return u.sp | 0 }) : null, hbp: P.map(hbN), hbm: M.map(hbN), ug: P.map(function (u) { return u.ult ? u.ug | 0 : -1 }), pz: P.map(function (u) { return u.prism && !u.dead ? [Math.max(0, Math.round(u.prism.hp)), u.prism.mhp] : 0 }), gc: P.map(function (u) { return u.clone && !u.dead ? [Math.max(0, Math.round(u.clone.hp)), u.clone.mhp] : 0 }), arc: P.map(function (u) { return u.arc | 0 }), ab: P.map(function (u) { return u.special && u.special.some(function (x) { return x.k === 'arc_burst' }) ? (u._abN | 0) : -1 }), orb: P.map(function (u) { var q = u.dead ? null : u.st.filter(function (x) { return x.orb && !x.paused })[0]; return q ? q.orb.n : 0 }), scar: M.map(scarTot) } }
+    function hpSnap() { P.forEach(mhpSync); return { pm: P.map(function (u) { return u.b.mhp }), ob: P.map(function (u) { var o = obsOf(u); return o ? o.obs : null }), p: P.map(function (u) { return Math.max(0, Math.round(u.hp)) }), m: M.map(function (u) { return Math.max(0, Math.round(u.hp)) }), mm: M.map(function (u) { return u.b.mhp }), sp: P.map(stNames), sm: M.map(stNames), pp: SPM ? P.map(function (u) { return u.sp | 0 }) : null, hbp: P.map(hbN), hbm: M.map(hbN), g: M.map(function (u) { return u.gmax ? [u.dead ? 0 : u.guard | 0, u.gmax] : null }) /* 防盾值 [剩, 最大] */, ug: P.map(function (u) { return u.ult ? u.ug | 0 : -1 }), pz: P.map(function (u) { return u.prism && !u.dead ? [Math.max(0, Math.round(u.prism.hp)), u.prism.mhp] : 0 }), gc: P.map(function (u) { return u.clone && !u.dead ? [Math.max(0, Math.round(u.clone.hp)), u.clone.mhp] : 0 }), arc: P.map(function (u) { return u.arc | 0 }), ab: P.map(function (u) { return u.special && u.special.some(function (x) { return x.k === 'arc_burst' }) ? (u._abN | 0) : -1 }), orb: P.map(function (u) { var q = u.dead ? null : u.st.filter(function (x) { return x.orb && !x.paused })[0]; return q ? q.orb.n : 0 }), scar: M.map(scarTot) } }
     function hbN(u) { return u.dead ? 0 : u.st.reduce(function (a, s) { return a + (!s.paused && s.hb > 0 ? s.hb : 0) }, 0) } /* 聖堂守勢剩幾面盾（畫面用） */
     function addStat(e, u, kind, v, sk) { if (u.side !== 'p' || !v) return; (e.st = e.st || []).push([u.i, kind, Math.round(v), sk]) }
 
@@ -420,7 +420,8 @@
     }
 
     /* --- 傷害 --- */
-    function dmgOnce(a, d, parts, sk, o) {
+    var SEGN = 0; /* 每一段攻擊（每個傷害數字）一個編號：防盾一段只扣一層 */
+    function dmgOnce(a, d, parts, sk, o) { SEGN++;
       /* o: {mult, extraCrit, sure, noReact} → {miss, crit, amt, blocked, absorbed, txt} */
       o = o || {};
       if (swallowed(d)) return { amt: 0, void: true };
@@ -463,6 +464,9 @@
     function holyAdd(u, e) { var hs = u.special && u.special.filter(function (x) { return x.k === 'holy_stack' })[0]; if (!hs || u.dead) return; var s = u.st.filter(function (q) { return q.n === '聖光' })[0];
       if (s) s.stk = Math.min(parseInt(hs.cond, 10) || 5, (s.stk || 1) + 1); else if (applyStatus(u, u, '聖光', 999, 1, null)) { s = u.st.filter(function (q) { return q.n === '聖光' })[0]; if (s) s.stk = 1 }
       if (s && e) (e._x = e._x || []).push('聖光 ' + s.stk + ' 層') }
+    /* 破防：防盾打光 → 暈眩 1 回合（王也吃）、「破防」3 回合（自己的行動算），結束時防盾回滿 */
+    function guardBreak(d, src) { var e = ev[ev.length - 1]; d.guard = 0; applyStatus(src, d, '破防', 3, 1, null, null, true); var stn = applyStatus(src, d, '暈眩', 1, 1, null, null, true);
+      if (e) { (e._x = e._x || []).push(d.name + ' 的防盾被打破！破防' + (stn ? '（暈眩 1 回合）' : '')); (e.gbrk = e.gbrk || []).push([d.i, NC && NC.h || 0]) } }
     /* 奧義值 */
     function ugAdd(u, v) { if (!u || !u.ult || u.dead || !(v > 0)) return; u.ug = Math.min(100, (u.ug | 0) + v) }
     /* 討伐（聖光軍團長 破曉戰旗）：打有戰旗的敵人，出手的人奧義值 +5；不是插旗者本人時插旗者再 +2；同一個人每次行動只算一次 */
@@ -497,6 +501,8 @@
         if (lamb) { var half = Math.floor(amt / 2); amt -= half; var lt = hurt(lamb, half, src, true); var le = ev[ev.length - 1]; if (le) { (le.lamb = le.lamb || []).push([d.i, lamb.i]); if (lt) (le._x = le._x || []).push(lamb.name + ' 替 ' + d.name + ' 承受 ' + lt + ' 傷害') } if (lamb.hp <= 0 && !lamb.dead) checkDeath(lamb, le) } }
       if (undy && amt >= d.hp) { amt = Math.max(0, Math.ceil(d.hp) - 1); var ue = ev[ev.length - 1]; if (ue && !ue._undy) { ue._undy = 1; (ue._x = ue._x || []).push(d.name + ' 的「不滅供奉」護住了最後一口氣') } }
       if (NC && NC.el === 'fire' && amt > 0) { var ftk = 0; d.st.forEach(function (s9) { if (!s9.paused) s9.rows.forEach(function (r9) { if (r9.k === 'fire_taken') ftk = Math.max(ftk, r9.v) }) }); /* 被兩隻狗各毒一次也只算一次 */ if (ftk) amt = Math.round(amt * (1 + ftk)) } /* 硫磺毒：受到的火焰傷害 ×(1+v)（技能、持續傷害、焦土、殉爆……只要是火焰都算） */
+      /* 防盾值：擋次數的效果之後、扣量護盾之前；每一段傷害 ×0.5（跟減傷分開乘），一段扣一層；持續傷害不吃也不扣 */
+      if (!dot && d.side === 'm' && d.gmax && d.guard > 0 && src && src.side !== d.side && amt > 0 && !d.dead) { amt = Math.max(1, Math.round(amt * 0.5)); if (d._gS !== SEGN) { d._gS = SEGN; d.guard--; if (d.guard <= 0) guardBreak(d, src) } }
       if (!dot && src && amt > 0 && src.side !== d.side) huntUg(src, d); /* 討伐：打插旗的敵人加奧義值 */
       var left = amt; if (src && amt > 0 && src !== d) d._lh = src; /* 記下最後打到牠的人（擊殺 +1 SP） */
       var shg = 0; d.st.slice().sort(function (p1, p2) { return shOrd(p1) - shOrd(p2) }).forEach(function (s) { if (left > 0 && s.shield > 0) { var x = Math.min(s.shield, left); s.shield -= x; left -= x; s.rows.forEach(function (r) { if (r.k === 'shield_heal') shg += x * (r.v || 0) }) } }); /* 血羽庇護：擋下的傷害一部分轉成回血 */
@@ -569,7 +575,7 @@
       if (tfx) {
         if (e) (e.hz = e.hz || []).push(u.i); u.flags.tf = 1; var nu = monster(D.mon[tfx.cond], u.stg || 1, D), old = u.name;
         u.name = nu.name; u.mid = nu.mid; u.sprite = nu.sprite; u.b = nu.b; u.b.mhp = Math.round(u.b.mhp * (u.hs || 1)); if (u.as) { u.b.patk = Math.round(u.b.patk * u.as); u.b.matk = Math.round(u.b.matk * u.as) } /* as = 秘境攻擊倍率，變身後保留 */ u.hp = u.b.mhp; u.st = [];
-        u.cycle = nu.cycle; u.cy = 0; u.reaction = nu.reaction; u.special = nu.special; u.aura = nu.aura;
+        u.cycle = nu.cycle; u.cy = 0; u.reaction = nu.reaction; u.special = nu.special; u.aura = nu.aura; u.gmax = nu.gmax; u.guard = nu.gmax; /* 變身：防盾值補滿 */
         u.aura.forEach(function (a) { var key = a.id + '|' + a.k; if (!auraSeenM[key]) auraSeenM[key] = u });
         if (e) e.txt += '；' + old + ' 倒下了';
         var tr = tfx.el === 'demon' ? line({ side: 'm', a: u.i, txt: '格里高利現出了惡魔真身！「' + u.name + '」降臨', tf: [u.i, u.sprite, u.name, 'demon', u.aura.map(function (a) { return a.id }).filter(function (x, i, a) { return a.indexOf(x) === i })] }) : line({ side: 'm', a: u.i, txt: old + (tfx.el === 'blood' ? ' 化為「' + u.name + '」暴走了！' : ' 化為「' + u.name + '」復活了！'), tf: tfx.el === 'blood' ? [u.i, u.sprite, u.name, 'blood', u.aura.map(function (a) { return a.id }).filter(function (x, i, a) { return a.indexOf(x) === i })] : [u.i, u.sprite, u.name] } /* blood = 尤里烏斯：不消散，腳下血法陣一閃就變身 */); tr.hp = hpSnap();
@@ -579,7 +585,7 @@
       /* 先祖之鄉（必定、一次）→ 神恩（機率、一次） */
       if (u.runes.indexOf('rune17') >= 0 && (u.flags.r17 | 0) < RV(D, 'rune17', 1, 1, u)) { u.flags.r17 = (u.flags.r17 | 0) + 1; /* 先祖之鄉：Lv10 每場可以復活 2 次 */ revive(u, RV(D, 'rune17', 0, 0.5, u), '先祖之鄉', e, 1); return false }
       var sf = u.side === 'm' ? (u.special || []).filter(function (x) { return x.k === 'soul_feast' })[0] : null;
-      if (sf && (u.souls || []).length) { var sv0 = u.souls.shift(); u.hp = Math.max(1, Math.round(u.b.mhp * sf.v)); if (e) (e.hz = e.hz || []).push(u.i); /* 打倒他的那一招：血條先歸零 */ reQ.push([u, sv0, u.souls.length, u.hp]); return false } /* 火焰獻祭：吞一顆魂火復活，狀態保留 */
+      if (sf && (u.souls || []).length) { var sv0 = u.souls.shift(); u.hp = Math.max(1, Math.round(u.b.mhp * sf.v)); if (u.gmax) { u.guard = u.gmax; u.st = u.st.filter(function (q) { return q.n !== '破防' }) } /* 魂火復活：防盾值補滿 */ if (e) (e.hz = e.hz || []).push(u.i); /* 打倒他的那一招：血條先歸零 */ reQ.push([u, sv0, u.souls.length, u.hp]); return false } /* 火焰獻祭：吞一顆魂火復活，狀態保留 */
       var g = u.special.filter(function (x) { return x.k === 'revive_self' })[0];
       if (g && !u.flags.grace) { u.flags.grace = 1; if (RND() < g.ch) { revive(u, g.v, D.SK[g.id] ? D.SK[g.id].n : '神恩', e, 1); return false } }
       u.dead = true; u.st = []; u.prism = null; u.clone = null; /* 本尊倒下：稜鏡、分身一起消失 */
@@ -595,7 +601,7 @@
     }
     /* 逃出肚子的文字等這一行的傷害寫完才接在後面 */
     function flushRel(e) { if (e && e._rel) { e.txt += '；' + e._rel.join('；'); delete e._rel } if (e && e._spk) { e.txt += '；' + e._spk.join('；'); delete e._spk } if (e && e._spm) { e.txt += '；' + e._spm.join('；'); delete e._spm } }
-    function revive(u, f, why, e, pil) { u.st = []; u.hp = Math.max(1, Math.round(u.b.mhp * f)); if (e) { e.txt += '；' + u.name + ' 因「' + why + '」復活（' + u.hp + ' 生命）'; (e.rev = e.rev || []).push([u.side, u.i]); if (pil && u.side === 'p') (e.rvr = e.rvr || []).push(u.i) /* 先祖之鄉、神恩：畫面上金色光柱往上升 */ } }
+    function revive(u, f, why, e, pil) { u.st = []; if (u.gmax) u.guard = u.gmax; /* 復活：防盾值補滿 */ u.hp = Math.max(1, Math.round(u.b.mhp * f)); if (e) { e.txt += '；' + u.name + ' 因「' + why + '」復活（' + u.hp + ' 生命）'; (e.rev = e.rev || []).push([u.side, u.i]); if (pil && u.side === 'p') (e.rvr = e.rvr || []).push(u.i) /* 先祖之鄉、神恩：畫面上金色光柱往上升 */ } }
 
     /* --- 反應技 --- */
     function react(d, a, isP, isM, parts) {
@@ -1134,6 +1140,7 @@
       });
       if (sk && sk.ty === 'damage') u.st.forEach(function (s) { if (s.yyNew) { s.yyNew = false; return } if (s.rows.some(function (r) { return r.k === 'sure_crit_next' })) s.turns = 0 });
       u.st = u.st.filter(function (s) { return s.banish || s.swal || s.paused || s.turns === 'attack' || s.turns > 0 }); mhpSync(u);
+      if (u.gmax && !u.dead && u.guard <= 0 && !u.st.some(function (s) { return s.n === '破防' })) { u.guard = u.gmax; var ge = ev[ev.length - 1]; if (ge) { (ge._x = ge._x || []).push(u.name + ' 的防盾恢復了（' + u.gmax + ' 層）'); (ge.grec = ge.grec || []).push(u.i); ge.hp = hpSnap() } } /* 破防結束：防盾回滿 */
       if (u.scars && !X) { u.scars.forEach(function (q) { q.turns-- }); u.scars = u.scars.filter(function (q) { return q.turns > 0 && q.n > 0 }) } /* 劍痕：持有者每行動一次扣一回合 */
       nowAct = null;
       if (u.side === 'm' && !u.dead) digest(u);
