@@ -253,7 +253,7 @@ html,body,*{touch-action:manipulation}
 <script src="../common/aura.js?v=8"></script>
 <script src="../common/wall.js?v=1"></script>
 <script src="../common/nav.js?v=30"></script>
-<script src="engine.js?v=96"></script>
+<script src="engine.js?v=97"></script>
 <script src="../common/skilldesc.js?v=4"></script>
 <script src="tactics.js?v=19"></script>
 <script>
@@ -1660,7 +1660,7 @@ function stPat(px,x0,y0,rows,c,a){rows.forEach(function(r,j){for(var i=0;i<r.len
 var ARU=['.X.','XXX','.X.','.X.'],ARD=['.X.','.X.','XXX','.X.'],HRT=['.X.X.','XXXXX','.XXX.','..X..'],ZZ=['XXX','..X','.X.','XXX'],STR=['.X.','XXX','.X.'];
 function drawStatus(now){if(!B||view!=='battle')return;
   party.forEach(function(p){if(p.sfx&&p.vis&&p.sfx.fx.dmight)onGround(function(){dmAura(p,now)});if(p.sfx&&p.vis&&p.sfx.fx.ksoul)onGround(function(){dmAura(p,now,1)})});/* 劍魂：金紅色氣焰 *//* 神威：貼著身形往上竄的金色氣焰（畫在人物後面） */
-  party.forEach(function(p,pi){if(p.sfx&&p.vis&&apdVis('p',pi)>.5)stDraw(p.sfx,p.sx,p.gy,p.top,14,now+p.ph*5,0,1)});j25Persist(now);j26Persist(now);j27Persist(now,B?performance.now()-B.t0:null);j1Persist(now,B?performance.now()-B.t0:null);/* 一轉：預熱、爆熱、過熱、冷凝、光明、樹之恩 *//* 創生導師：稜鏡、分身、天球；奧術騎士：充能圈、壁壘、符文 */
+  party.forEach(function(p,pi){if(p.sfx&&p.vis&&apdVis('p',pi)>.5)stDraw(p.sfx,p.sx,p.gy,p.top,14,now+p.ph*5,0,1)});j25Persist(now);j26Persist(now);j27Persist(now,B?performance.now()-B.t0:null);j1Persist(now,B?performance.now()-B.t0:null);auraPersist(now,B?performance.now()-B.t0:null);/* 靈氣：持有者腳下圖樣、受影響的人腳下小圈 *//* 一轉：預熱、爆熱、過熱、冷凝、光明、樹之恩 *//* 創生導師：稜鏡、分身、天球；奧術騎士：充能圈、壁壘、符文 */
   mons.forEach(function(m){if(m.alive&&LAY[m.k]&&LAY[m.k].orb)staffOrb(m,now)});
   partyDome(now);popeTick(now);/* 教皇：聖域光罩、不滅供奉的白線、羔羊的紅線、褻瀆光環 */
   var HB=B&&B.stNow;if(HB&&HB.hbm)mons.forEach(function(m,i){var n=HB.hbm[i]|0;if(n&&m.alive&&m.lx!=null){var MZ=msz(m.k);miniShields(m.lx,m.gy-(m.lift||0)-MZ[1]*m.sc*.5,n,MZ[0]*m.sc*.42,now+i*400)}});if(HB&&HB.hbp)party.forEach(function(p,i){var n=HB.hbp[i]|0;if(n&&p.vis)miniShields(p.sx,(p.top+p.gy)/2,n,8,now+i*400)});/* 聖堂守勢的小盾牌 *//* 聖教神甫：杖頂的白金光球 */
@@ -3504,6 +3504,25 @@ function mugFx(e,d){var p=party[e.a],H=supHome(e),T=supTgt(e);if(!p||!H||!T)retu
 function scarState(i,t){if(VFXT){var L=(VT.scarL&&VT.scarL[i])||[],n=0;L.forEach(function(q){if(q.t<=t)n=q.n});return n}var mg=B&&B.ev&&B.ev.filter(function(e){return e.scar0&&t>=e.t&&t<e.t+GODR.cut+(i===(e.tg||[])[0]?MUG.scar:MUG.scb)})[0];if(mg)return mg.scar0[i]|0;/* 無我天地滅：引爆前照原本的劍痕數畫 */return B&&B.hpNow&&B.hpNow.scar?B.hpNow.scar[i]|0:0}
 function scarLine(x,y,L,a,big){var an=-.9,dx=Math.cos(an),dy=Math.sin(an),n=Math.ceil(L);for(var i=0;i<=n;i++){var t=i/n,f=Math.sin(Math.PI*t),px=x+dx*(t-.5)*L,py=y+dy*(t-.5)*L;VP(px,py,'#fff4d0',a*f);VP(px+1,py,'#ff4030',a*f*.9);if(big||f>.5)VP(px-1,py,'#d89a20',a*f*.8)}}
 /* 一轉狀態外觀：預熱（身上一層紅，層數越多越紅）、爆熱（全身發紅＋冒火）、過熱（冒煙）、光明（金光）、樹之恩（發光葉子，幾片就幾片）、冷凝劑施放時冒冷氣 */
+/* ===== 隊伍靈氣（虔誠、抵抗、狂熱、審判、引導靈光、英勇）=====
+   持有者腳下：雙同心圓＋中間圖樣，圓和圖樣各自呼吸（頻率錯開）；同種靈氣只算第一位持有者
+   受影響的隊友腳下：同色小圓；一個位置有好幾種靈氣時輪流淡入淡出 */
+var AURC={skill569:{c:'#ffd54a',c2:'#fff4c8',sym:'cross'},skill148:{c:'#dfe8f2',c2:'#ffffff',sym:'shield'},skill152:{c:'#4fe0c8',c2:'#c8fff4',sym:'dots'},skill193:{c:'#ff6a2a',c2:'#ffd2a0',sym:'flame'},skill197:{c:'#d9a520',c2:'#c79cff',sym:'scale'},skill175:{c:'#8a7bff',c2:'#e0d8ff',sym:'star'}};
+var AURS={cross:['.....x.....','....xxx....','.....x.....','.....x.....','.x...x...x.','xxxxxxxxxxx','.x...x...x.','.....x.....','.....x.....','....xxx....','.....x.....'],
+  shield:['.xxxxxxx.','.x.....x.','.x..x..x.','.x.xxx.x.','.x..x..x.','..x...x..','...x.x...','....x....'],
+  flame:['....x....','...xx....','...xxx...','..xxxx.x.','..xxxxxx.','.xxx.xxx.','.xx...xx.','..xx.xx..','...xxx...'],
+  scale:['....x....','.xxxxxxx.','.x..x..x.','x.x.x.x.x','xxx.x.xxx','....x....','..xxxxx..'],
+  star:['....x....','....x....','...xxx...','xxxxxxxxx','...xxx...','....x....','....x....']};
+function auraMap(){/* 每個戰場位置持有的靈氣（同種只算第一位） */var C=crew(),seen={},L=C.map(function(){return[]});C.forEach(function(m,k){var ps=((m&&m.skills)||{}).passive||[];ps.forEach(function(id){if(AURC[id]&&!seen[id]){seen[id]=1;L[k].push(id)}})});return L}
+function auraCycle(L,now,per){/* 好幾種時輪流：回傳 [[id, 透明度], …] */if(L.length<2)return L.map(function(id){return[id,1]});var n=L.length,ph=now/per,i=Math.floor(ph)%n,f=ph-Math.floor(ph),o=[[L[i],f<.8?1:1-(f-.8)/.2]];if(f>=.8)o.push([L[(i+1)%n],(f-.8)/.2]);return o}
+function auraSym(sym,x,y,c,a){var G=AURS[sym];if(sym==='dots'){for(var i=0;i<7;i++){var an=i/7*Math.PI*2-Math.PI/2;VR(x+Math.cos(an)*9-1,y+Math.sin(an)*9*.4-.5,2,1,c,a)}VR(x-1,y,2,1,c,a);return}if(!G)return;var h=G.length,w=G[0].length;for(var r=0;r<h;r++)for(var q=0;q<w;q++)if(G[r][q]==='x')VR(x+(q-(w-1)/2)*2-1,y+(r-(h-1)/2)*.9,2,1,c,a)}/* 地上的圖樣：橫向放大 2 倍、縱向壓扁 */
+function auraPersist(now,t){if(!B||!party||!party.length)return;if(!B.aur)B.aur=auraMap();var A=B.aur,fa=FXA;FXA=1;
+  onGround(function(){party.forEach(function(p,k){if(!p||!p.vis||apdVis('p',k)<.5)return;var vv=t!=null?bstVis(k,t):1;if(vv<=0)return;var P=posOf(k);if(!P)return;var x=P[0],y=P[1]+1;
+    auraCycle(A[k]||[],now,2200).forEach(function(z){var C=AURC[z[0]],al=z[1]*vv,b1=.5+.5*Math.sin(now/650+k),b2=.5+.5*Math.sin(now/930+k*1.7+1.3);
+      bRing(x,y,17,C.c,al*(.3+.35*b1),.36);bRing(x,y,14,C.c2,al*(.2+.3*b1),.36);auraSym(C.sym,x,y,C.c,al*(.35+.45*b2));if(b2>.7)auraSym(C.sym,x,y,C.c2,al*(b2-.7)*1.6)});/* 持有者：雙圓＋圖樣，呼吸錯開 */
+    var oth=[];A.forEach(function(L,j){if(j===k||!L.length)return;var hv=t!=null?bstVis(j,t):1;if(hv<=0||!party[j])return;L.forEach(function(id){oth.push(id)})});
+    if(oth.length&&!(A[k]||[]).length)auraCycle(oth,now,1800).forEach(function(z){var C=AURC[z[0]],b=.5+.5*Math.sin(now/700+k*2);bRing(x,y,7,C.c,z[1]*vv*(.3+.35*b),.36);bRing(x,y,6,C.c2,z[1]*vv*(.12+.2*b),.36)});/* 被影響的隊友：同色小圓 */
+    else if(oth.length)auraCycle(oth,now,1800).forEach(function(z){var C=AURC[z[0]],b=.5+.5*Math.sin(now/700+k*2);bRing(x,y,20,C.c,z[1]*vv*(.18+.25*b),.36)})/* 自己也是持有者：別人的靈氣畫在外圈 */})});FXA=fa}
 function j1Persist(now,t){if(!B)return;var fa=FXA;FXA=1;party.forEach(function(p,k){if(!p||!p.vis||apdVis('p',k)<.5)return;var sp=B.stNow&&B.stNow.p&&B.stNow.p[k];var P=posOf(k);if(!P)return;var x=P[0],y=P[1],cnt={};(sp||[]).forEach(function(q){var n=String(q).split('|')[0];cnt[n]=(cnt[n]||0)+1});
   var ph=cnt['預熱']|0,bx=cnt['爆熱']|0,oh=cnt['過熱']|0,lt=cnt['光明']|0,lf=cnt['樹之恩']|0,pu=.5+.5*Math.sin(now/260+k);
   if(bx)sprTint(p,x,y,.42+.18*pu,'grayscale(1) sepia(1) hue-rotate(-40deg) saturate(6) brightness(1.15)');else if(ph)sprTint(p,x,y,.18+.1*ph+.06*pu,'grayscale(1) sepia(1) hue-rotate(-40deg) saturate(6) brightness(1.1)');
@@ -4834,7 +4853,7 @@ var VTW=[['劍','sword'],['斧','axe'],['錘','hammer'],['匕','dagger'],['槍',
 var VTE=[['','00 無屬性'],['fire','01 火焰'],['frost','02 冰霜'],['lightning','03 雷電'],['wind','04 疾風'],['nature','05 自然'],['light','06 光明'],['dark','07 黑暗'],['undead','08 亡靈'],['arcane','09 秘法'],['blood','10 血']];
 /* 技能下拉：選一招就每 1.3 秒重播那招的真實特效（跟冒險頁同一套）；怪物技能會自動換成會那招的怪，範圍招會放 4 個測試角色 */
 VT.sk='';VT.party=1;
-function vtChar(){var w=VT.w==='拋擲'?'書':VT.w,k=WBYNAME[w],J=VT.job,jn=J?parseInt(J.slice(3),10):1,p={uid:'t',name:'測試員',job:jn-1,jobSn:J||'job01',skin:0,style:0,hair:0,eyes:6,outfit:J?null:0,weapon:w,weapons:{}};if(k)p.weapons[k]={lv:1,stage:J?(jn>=21?4:jn>=6?3:1):1};return p}/* 選了職業：穿該職業的衣服；武器階級 基礎一階、一轉三階、二轉四階 */
+function vtChar(){var w=VT.w==='拋擲'?'書':VT.w,k=WBYNAME[w],J=VT.job,jn=J?parseInt(J.slice(3),10):1,p={uid:'t',name:'測試員',job:jn-1,jobSn:J||'job01',skin:0,style:0,hair:0,eyes:6,outfit:J?null:0,weapon:w,weapons:{}};if(k)p.weapons[k]={lv:1,stage:J?(jn>=21?4:jn>=6?3:1):1};if(J){var au=Object.keys(AURC).filter(function(id){return ((ENG&&ENG.SK&&ENG.SK[id])||{}).j===J});if(au.length)p.skills={combat:[],passive:au,reaction:''}}/* 測試頁：帶上該職業的靈氣，看腳下圖樣 */return p}/* 選了職業：穿該職業的衣服；武器階級 基礎一階、一轉三階、二轉四階 */
 /* 特效測試的怪物按鈕：直接列 monster_info 的每種 sprite（同 sprite 只列一次），王用王的大小顯示；骷髏士兵沒有資料列，另外加 */
 function vtMonBtns(){var seen={sk:1},h='<button type="button" data-m="sk">骷髏士兵</button>';Object.keys(ENG.mon).sort().forEach(function(id){var r=ENG.mon[id];if(!r.sprite||seen[r.sprite])return;seen[r.sprite]=1;h+='<button type="button" data-m="'+esc(r.sprite)+'">'+esc(r.monster_name)+(r.boss==='1'?'（王）':'')+'</button>'});return h}
 function vtBoss(k){return Object.keys(ENG.mon).some(function(id){return ENG.mon[id].sprite===k&&ENG.mon[id].boss==='1'})}
@@ -4929,7 +4948,7 @@ function vtUI(){var h='<div class="vt"><div class="vth">音效（點一下試聽
   '<div class="vth">狀態（可多選，角色和怪物同時套用）</div><div class="vtr" id="vts">'+VTS.map(function(x){return '<button type="button" data-s="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>'+
   '<p class="vtn">每 1.3 秒自動攻擊一次。「普通攻擊」只在無屬性時有差別（白色，杖書淡紫）；選了屬性就會用屬性色。</p></div>';
   var pn=$('log').parentNode;pn.innerHTML=h;vtSync();
-  vtFill(1);$('vtc1').addEventListener('change',function(){vtFill(1);$('vtsk').dispatchEvent(new Event('change'))});$('vtc2').addEventListener('change',function(){vtFill(2);$('vtsk').dispatchEvent(new Event('change'))});$('vtsk').addEventListener('change',function(){if(this.value.indexOf('bst:')===0){var bq=this.value.split(':');VT.bst={b:bq[1],i:+bq[2]};VT.sk='';VT.npc=null;VT.skm=false;VT.party=BSTP4[(BST[bq[1]].sk[+bq[2]]||[])[1]]?4:1;/* 會牽動隊友的招用 4 人示範 */vtBuild();VT.lastT=-99999;vtSync();return}VT.bst=null;var v=this.value.split('|');VT.sk=v[0]||'';VT.npc=v[1]&&v[1].indexOf('npc:')===0?v[1].slice(4):null;if(VT.npc)v[1]='';VT.skm=!!v[1];/* 怪物借用職業技能（例如聖教騎士的至高打擊）也當怪物放 */var sk=ENG.SK[VT.sk];VT.party=sk&&(sk.j==='monster'||VT.skm)&&sk.t==='enemy_all'?4:sk&&(sk.j==='job21'||sk.j==='job22'||sk.j==='job24')&&(sk.t==='ally_all'||sk.vfx==='gracechain')?4:1;/* 恩澤彈跳、全隊補血用 4 人示範 */if(v[1])VT.mon=v[1];vtBuild();VT.lastT=-99999;vtSync()});
+  vtFill(1);$('vtc1').addEventListener('change',function(){vtFill(1);$('vtsk').dispatchEvent(new Event('change'))});$('vtc2').addEventListener('change',function(){vtFill(2);$('vtsk').dispatchEvent(new Event('change'))});$('vtsk').addEventListener('change',function(){if(this.value.indexOf('bst:')===0){var bq=this.value.split(':');VT.bst={b:bq[1],i:+bq[2]};VT.sk='';VT.npc=null;VT.skm=false;VT.party=BSTP4[(BST[bq[1]].sk[+bq[2]]||[])[1]]?4:1;/* 會牽動隊友的招用 4 人示範 */vtBuild();VT.lastT=-99999;vtSync();return}VT.bst=null;var v=this.value.split('|');VT.sk=v[0]||'';VT.npc=v[1]&&v[1].indexOf('npc:')===0?v[1].slice(4):null;if(VT.npc)v[1]='';VT.skm=!!v[1];/* 怪物借用職業技能（例如聖教騎士的至高打擊）也當怪物放 */var sk=ENG.SK[VT.sk];VT.party=sk&&(sk.j==='monster'||VT.skm)&&sk.t==='enemy_all'?4:sk&&(sk.j==='job21'||sk.j==='job22'||sk.j==='job24')&&(sk.t==='ally_all'||sk.vfx==='gracechain')?4:sk&&/^job(13|16|18|28)$/.test(sk.j)?4:1;/* 有靈氣的職業用 4 人示範（看持有者圖樣和隊友腳下小圈） *//* 恩澤彈跳、全隊補血用 4 人示範 */if(v[1])VT.mon=v[1];vtBuild();VT.lastT=-99999;vtSync()});
   pn.addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;
     if(b.dataset.sfx){Sfx.init(BASE);Sfx.play(b.dataset.sfx,{force:true});return}if(b.dataset.sfxall){Sfx.LIST.forEach(function(x,i){setTimeout(function(){Sfx.play(x[0],{force:true})},i*900)});return}/* 音效試聽 */
     if(b.dataset.k||b.dataset.w!=null){var rb=VT.party>1||!!VT.npc||!!VT.bst;VT.npc=null;VT.bst=null;VT.sk='';VT.party=1;var sel=$('vtsk');if(sel)sel.value='';if(rb&&b.dataset.w==null)vtBuild()}if(b.dataset.w!=null){VT.w=b.dataset.w;vtBuild()}else if(b.dataset.e!=null){VT.el=b.dataset.e}else if(b.dataset.k){var k=b.dataset.k;VT.atk=k==='atk';VT.kind=k==='atk'?'damage':k}else if(b.dataset.m){VT.mon=b.dataset.m;vtBuild()}else if(b.dataset.s!=null){VT.st[b.dataset.s]=!VT.st[b.dataset.s]}else if(b.dataset.au){VT.au[b.dataset.au]=!VT.au[b.dataset.au]}else if(b.dataset.aa){VT.auAlly=!VT.auAlly}else if(b.dataset.sheep){VT.sheep=!VT.sheep}
