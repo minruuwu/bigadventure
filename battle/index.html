@@ -3505,7 +3505,7 @@ function scarState(i,t){if(VFXT){var L=(VT.scarL&&VT.scarL[i])||[],n=0;L.forEach
 function scarLine(x,y,L,a,big){var an=-.9,dx=Math.cos(an),dy=Math.sin(an),n=Math.ceil(L);for(var i=0;i<=n;i++){var t=i/n,f=Math.sin(Math.PI*t),px=x+dx*(t-.5)*L,py=y+dy*(t-.5)*L;VP(px,py,'#fff4d0',a*f);VP(px+1,py,'#ff4030',a*f*.9);if(big||f>.5)VP(px-1,py,'#d89a20',a*f*.8)}}
 /* 一轉狀態外觀：預熱（身上一層紅，層數越多越紅）、爆熱（全身發紅＋冒火）、過熱（冒煙）、光明（金光）、樹之恩（發光葉子，幾片就幾片）、冷凝劑施放時冒冷氣 */
 /* 防盾值（示意，只在特效測試頁）：怪物血條上方一排灰色金屬箭頭格，前一格的三角形壓在下一格的方形上；被打掉的變暗 */
-var GSEGS=['XXXX.','XXXXX','XXXX.'],GSEGB=['XXXXX..','XXXXXX.','XXXXXXX','XXXXXX.','XXXXX..'];
+var GSEGS=['XXXX.','XXXXX','XXXX.'],GSEGM=['XXXX..','XXXXX.','XXXXXX','XXXXX.','XXXX..'],GSEGB=['XXXXX..','XXXXXX.','XXXXXXX','XXXXXX.','XXXXX..'];
 function guardSeg(x,y,on,G){var h=G.length,w=G[0].length;for(var r=0;r<h;r++)for(var c=0;c<w;c++){if(G[r][c]!=='X')continue;var edge=c===0||r===0||r===h-1||c===w-1||G[r][c+1]!=='X',col;
   if(!on)col=edge?'#24272b':'#474b51';else if(edge)col='#1a1d21';else if(r===1&&h>3)col='#e9edf1';else if(r===h-2&&h>3)col='#6d757d';else col=h>3?'#a9b1b9':(r===1?'#c9d0d7':'#a9b1b9');if(on&&!edge&&c===1&&r===(h>>1))col='#ffffff';VP(x+c,y+r,col,1)}}
 function guardRow(m,n,live,G,st){var gh=G.length+1,top=m.gy+1-gh-1,rw=(n-1)*st+G[0].length,sx=Math.round(m.lx-rw/2);for(var col=n-1;col>=0;col--)guardSeg(sx+col*st,top,col<live,G);return[sx,top,rw]}
@@ -3513,7 +3513,7 @@ function guardLayer(t){if(!B||!mons.length)return;var fa=FXA,pv=VFXT&&VT.gd;FXA=
   mons.forEach(function(m,i){if(m.lx==null||m.alive===false||apdVis('m',i)<.5)return;var n,live;
     if(pv){n=VT.gd|0;live=VT.gx?Math.max(0,n-3):n;var bw=Math.round(14*(m.sc||1)),bx=Math.round(m.lx-bw/2);if(!B.hpNow){VR(bx-1,m.gy,bw+2,5,'#1a0d08',1);VR(bx,m.gy+1,bw,3,'#d8433a',1)}}
     else{var q=B.hpNow&&B.hpNow.g&&B.hpNow.g[i];if(!q||!q[1]||!(B.hpNow.m&&B.hpNow.m[i]>0))return;n=q[1];live=q[0]}
-    guardRow(m,n,live,VT.gz&&pv?GSEGS:GSEGB,VT.gz&&pv?4:5)});
+    guardRow(m,n,live,VT.gz&&pv?GSEGS:GSEGM,4)/* 6×5 的格子、每格往前疊 2 格像素 */});
   if(t!=null&&B.ev)B.ev.forEach(function(e){if(!e.gbrk)return;e.gbrk.forEach(function(q){var m=mons[q[0]];if(!m||m.lx==null)return;var d=t-e.t-(q[1]||e.hit||0);if(d<0||d>650)return;var u=d/650,cy=m.gy-3;
     if(d<120)glowAt(m.lx,cy,12+d/10,'rgba(255,255,255,.95)','rgba(200,210,220,.4)',1-d/120);
     for(var k=0;k<12;k++){var an=hsh(k,3)*Math.PI*2,sp=8+hsh(3,k)*16,x=m.lx+Math.cos(an)*sp*u,y=cy+Math.sin(an)*sp*.6*u+u*u*10;VR(x,y,2,1,k%3?'#a9b1b9':'#e9edf1',1-u);VP(x+1,y+1,'#4a4e54',(1-u)*.8)}/* 防盾碎裂 */})});FXA=fa}
