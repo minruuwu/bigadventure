@@ -2097,8 +2097,8 @@ var BSTHIT={orb:560,shards:520,breath:560,wave:560,blades:580,spikes:470,beam:33
 var BSZ=.5,BSA=.7,BSX=10,BSY=17;/* 2026-11：站高 3 格，免得被主人的武器擋住 *//* 大小、透明度、相對主人腳底的位置（玩家在模擬頁調好的數值） */
 /* 幻獸圖先縮成跟主角同一種像素格（1 格 = 1 單位），縮的時候平滑取樣，所以會稍微糊一點 */
 var BSM={};function bstSmall(k,s){var key=k+s;if(BSM[key])return BSM[key];var im=IMG['bst_'+k];if(!im)return null;var c=document.createElement('canvas');c.width=c.height=s;var g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(im,0,0,s,s);return BSM[key]=c}
-/* 第 k 位隊員帶的幻獸（元素 key）：測試頁直接指定 MEMB[k].beast；正式戰鬥看玩家資料的 beasts[0] */
-function bstK(k){var m=MEMB[k];if(!m)return null;if(m.beast)return m.beast;var b=window.BattleEngine&&BattleEngine.beast(m);return b&&BST[b.k]?b.k:null}
+/* 第 k 位隊員（戰場位置）帶的幻獸（元素 key）：測試頁直接指定 .beast；正式戰鬥看玩家資料 */
+function bstK(k){var m=(B?crew():MEMB)[k];/* k 是戰場上的隊伍位置：秘境只帶「自己＋選的隊友」，不能直接拿 MEMB[k]（以前會一直顯示第 2 位隊友的幻獸） */if(!m)return null;if(m.beast)return m.beast;var b=window.BattleEngine&&BattleEngine.beast(m);return b&&BST[b.k]?b.k:null}
 function bstSkill(e){var b=BST[e.bst[0]];return b?b.sk[e.bst[1]]:null}
 function bstC(e){return(BST[e.bst[0]]||BST.fire).c}
 /* 光暈距離場：幻獸輪廓往外每格的距離（依元素快取） */
