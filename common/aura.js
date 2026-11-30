@@ -35,11 +35,17 @@
   function pat(ctx, x, y, s, rows, c, a) { rows.forEach(function (r, j) { for (var i = 0; i < r.length; i++) if (r.charAt(i) === 'X') px(ctx, x + i, y + j, s, c, a) }) }
   var SHIELD = ['XXX', 'XXX', '.X.'], RUNE = ['.X.', 'X.X', '.X.'], STAR = ['.X.', 'XXX', '.X.'];
   var CROSS = ['.....X.....', '....XXX....', '.....X.....', '.....X.....', '.X...X...X.', 'XXXXXXXXXXX', '.X...X...X.', '.....X.....', '.....X.....', '....XXX....', '.....X.....'];
-  /* 英勇靈氣（持有者）：腳下兩圈同心圓＋地上的十字；圓和十字各自呼吸發光 */
+  /* 英勇靈氣（持有者）：兩圈金色同心圓，白光沿圓順時針／逆時針流動（像虔誠靈氣）；十字比外圈略長，白光從中心往外、再從外往內平順流動 */
   function crossRing(ctx, x, y, s, t, d, A, K) {
-    var b1 = .5 + .5 * Math.sin(t / 650), b2 = .5 + .5 * Math.sin(t / 930 + 1.3);
-    [[15.5, 4.9, d.c[1], .35 + .45 * b1], [12, 3.8, d.c[0], .3 + .4 * b1]].forEach(function (r) { var n = Math.round(r[0] * 4 * K); for (var i = 0; i < n; i++) { var an = i / n * Math.PI * 2; px(ctx, x + Math.cos(an) * r[0] * K, y + Math.sin(an) * r[1] * K, s, r[2], A * r[3]) } });
-    for (var j = 0; j < CROSS.length; j++) for (var i = 0; i < CROSS[j].length; i++) if (CROSS[j].charAt(i) === 'X') { var cx = x + (i - 5) * 2 * K, cy = y + 1 + (j - 5) * .7 * K; px(ctx, cx, cy, s, b2 > .75 ? d.c[0] : d.c[1], A * (.45 + .55 * b2)); px(ctx, cx + 1, cy, s, b2 > .75 ? d.c[0] : d.c[1], A * (.35 + .5 * b2)) }
+    var G = d.c[1], W = '#ffffff';
+    [[15.5, 4.9, 1], [12, 3.8, -1]].forEach(function (r, ri) { var n = Math.round(r[0] * 4.2 * K), sp = r[2] * t / 900; for (var i = 0; i < n; i++) { var an = i / n * Math.PI * 2, h = Math.pow(Math.max(0, Math.cos(an - sp), Math.cos(an - sp - Math.PI)), 8), xx = x + Math.cos(an) * r[0] * K, yy = y + Math.sin(an) * r[1] * K;
+      px(ctx, xx, yy, s, ri ? d.c[0] : G, A * (.5 + .2 * h)); if (h > .02) px(ctx, xx, yy, s, W, A * h * .9) } });
+    var L = 18 * K, V = 6 * K, p = (1 - Math.cos(t / 750)) / 2, glow = function (r) { return Math.exp(-Math.pow((r - p) / .2, 2)) };
+    function dot(xx, yy, r, a0) { px(ctx, xx, yy, s, G, A * a0); var g = glow(r); if (g > .02) px(ctx, xx, yy, s, W, A * g * .95) }
+    for (var i = -L; i <= L; i++) { var r = Math.abs(i) / L; dot(x + i, y, r, .75); px(ctx, x + i, y + 1, s, d.c[2], A * .3) }
+    for (var j = -V; j <= V; j += .5) dot(x, y + j, Math.abs(j) / V, .75);
+    [[L + 1, 0], [-L - 1, 0], [L, -1], [L, 1], [-L, -1], [-L, 1]].forEach(function (q) { dot(x + q[0], y + q[1], 1, .8) }); /* 十字臂端的圓頭 */
+    [[0, V + 1], [0, -V - 1], [-1, V], [1, V], [-1, -V], [1, -V]].forEach(function (q) { dot(x + q[0], y + q[1], 1, .8) });
     ctx.globalAlpha = 1;
   }
   /* 腳下光環：橢圓（寬 rx、高 ry），一圈淡色＋兩段亮的轉動弧；狂熱會一跳一跳 */
