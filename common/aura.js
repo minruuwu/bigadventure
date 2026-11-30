@@ -13,6 +13,7 @@
     skill175: { n: '引導靈光', j: 'job16', lv: 10, c: ['#e6d4ff', '#b48cff', '#7a4ae0'], m: 'rune' },
     skill193: { n: '狂熱靈氣', j: 'job18', lv: 10, c: ['#ffd06a', '#ff7a2a', '#d8341a'], m: 'ember' },
     skill197: { n: '審判靈氣', j: 'job18', lv: 25, c: ['#fff2c0', '#ffb42a', '#e0442a'], m: 'star' },
+    skill569: { n: '英勇靈氣', j: 'job28', lv: 5, c: ['#fff4c8', '#ffd54a', '#c9961a'], m: 'cross' }, /* 聖光軍團長：雙同心圓＋四臂等長、臂端圓頭的十字，圓和十字各自呼吸（頻率錯開） */
     skill313: { n: '噬血光環', j: 'monster', lv: 999, c: ['#ff6a78', '#d8142e', '#7a0a1a'], m: 'blood' }, /* 亡骸‧冥屍龍（怪物專用）：深紅光環，血滴往上飛 */
     skill344: { n: '褻瀆之光', j: 'monster', lv: 999, c: ['#c8fff0', '#3fe8c0', '#0f7a64'], m: 'blood' } /* 不死君王‧李奧瑞克（怪物專用）：亡靈青綠光環 */
   };
@@ -33,9 +34,18 @@
   function px(ctx, x, y, s, c, a) { if (a <= 0) return; ctx.globalAlpha = Math.min(1, a); ctx.fillStyle = c; var z = Math.max(1, Math.round(s)); ctx.fillRect(Math.round(x * s), Math.round(y * s), z, z) }
   function pat(ctx, x, y, s, rows, c, a) { rows.forEach(function (r, j) { for (var i = 0; i < r.length; i++) if (r.charAt(i) === 'X') px(ctx, x + i, y + j, s, c, a) }) }
   var SHIELD = ['XXX', 'XXX', '.X.'], RUNE = ['.X.', 'X.X', '.X.'], STAR = ['.X.', 'XXX', '.X.'];
+  var CROSS = ['.....X.....', '....XXX....', '.....X.....', '.....X.....', '.X...X...X.', 'XXXXXXXXXXX', '.X...X...X.', '.....X.....', '.....X.....', '....XXX....', '.....X.....'];
+  /* 英勇靈氣（持有者）：腳下兩圈同心圓＋地上的十字；圓和十字各自呼吸發光 */
+  function crossRing(ctx, x, y, s, t, d, A, K) {
+    var b1 = .5 + .5 * Math.sin(t / 650), b2 = .5 + .5 * Math.sin(t / 930 + 1.3);
+    [[15.5, 4.9, d.c[1], .35 + .45 * b1], [12, 3.8, d.c[0], .3 + .4 * b1]].forEach(function (r) { var n = Math.round(r[0] * 4 * K); for (var i = 0; i < n; i++) { var an = i / n * Math.PI * 2; px(ctx, x + Math.cos(an) * r[0] * K, y + Math.sin(an) * r[1] * K, s, r[2], A * r[3]) } });
+    for (var j = 0; j < CROSS.length; j++) for (var i = 0; i < CROSS[j].length; i++) if (CROSS[j].charAt(i) === 'X') { var cx = x + (i - 5) * 2 * K, cy = y + 1 + (j - 5) * .7 * K; px(ctx, cx, cy, s, b2 > .75 ? d.c[0] : d.c[1], A * (.45 + .55 * b2)); px(ctx, cx + 1, cy, s, b2 > .75 ? d.c[0] : d.c[1], A * (.35 + .5 * b2)) }
+    ctx.globalAlpha = 1;
+  }
   /* 腳下光環：橢圓（寬 rx、高 ry），一圈淡色＋兩段亮的轉動弧；狂熱會一跳一跳 */
   function ring(ctx, x, y, s, t, list, faint, K) {
     K = K || 1; var q = pick(list, t); if (!q) return; var d = q.d, A = q.a * (faint ? .45 : 1), rx = 10 * K, ry = 3.2 * K, N = Math.round(40 * K);
+    if (d.m === 'cross' && !faint) { crossRing(ctx, x, y, s, t, d, A, K); return }
     /* 持有者：外面再一圈更大的同心光環（反方向轉、比較淡，用第三個顏色：審判是紅、虔誠是深藍） */
     if (!faint) for (var o = 0; o < Math.round(56 * K); o++) { var ao = o / Math.round(56 * K) * Math.PI * 2, so = -t / 1300, ho = Math.pow(Math.max(0, Math.cos(ao - so), Math.cos(ao - so - Math.PI)), 6);
       px(ctx, x + Math.cos(ao) * 14.5 * K, y + Math.sin(ao) * 4.6 * K, s, d.m === 'rainbow' ? d.c[Math.floor((o / 56 * 7 - t / 700 + 70) % 7)] : (ho > .5 ? d.c[1] : d.c[2]), q.a * (.25 + .45 * ho)) }
