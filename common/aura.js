@@ -42,10 +42,13 @@
       px(ctx, xx, yy, s, ri ? d.c[0] : G, A * (.5 + .2 * h)); if (h > .02) px(ctx, xx, yy, s, W, A * h * .9) } });
     var L = 18 * K, V = 6 * K, p = (1 - Math.cos(t / 750)) / 2, glow = function (r) { return Math.exp(-Math.pow((r - p) / .2, 2)) };
     function dot(xx, yy, r, a0) { px(ctx, xx, yy, s, G, A * a0); var g = glow(r); if (g > .02) px(ctx, xx, yy, s, W, A * g * .95) }
-    for (var i = -L; i <= L; i++) { var r = Math.abs(i) / L; dot(x + i, y, r, .75); px(ctx, x + i, y + 1, s, d.c[2], A * .3) }
-    for (var j = -V; j <= V; j += .5) dot(x, y + j, Math.abs(j) / V, .75);
-    [[L + 1, 0], [-L - 1, 0], [L, -1], [L, 1], [-L, -1], [-L, 1]].forEach(function (q) { dot(x + q[0], y + q[1], 1, .8) }); /* 十字臂端的圓頭 */
-    [[0, V + 1], [0, -V - 1], [-1, V], [1, V], [-1, -V], [1, -V]].forEach(function (q) { dot(x + q[0], y + q[1], 1, .8) });
+    /* 十字：每一臂是兩條平行線的外輪廓（中間淡淡填金），臂端是三瓣梅花狀的圓頭輪廓 */
+    for (var i = 2; i <= L - 2; i++) [-1, 1].forEach(function (sg) { var r = i / L; dot(x + sg * i, y - 1, r, .8); dot(x + sg * i, y + 1, r, .8); px(ctx, x + sg * i, y, s, G, A * .25) });
+    for (var j = 1.5; j <= V - 1.5; j += .5) [-1, 1].forEach(function (sg) { var r = j / V; dot(x - 2, y + sg * j, r, .8); dot(x + 2, y + sg * j, r, .8); px(ctx, x - 1, y + sg * j, s, G, A * .25); px(ctx, x, y + sg * j, s, G, A * .25); px(ctx, x + 1, y + sg * j, s, G, A * .25) });
+    for (var c = -1; c <= 1; c++) px(ctx, x + c, y, s, G, A * .3);
+    function lobe(cx, cy, rx, ry) { for (var k = 0; k < 10; k++) { var an = k / 10 * Math.PI * 2; dot(cx + Math.cos(an) * rx, cy + Math.sin(an) * ry, 1, .85) } px(ctx, cx, cy, s, G, A * .35) }
+    [-1, 1].forEach(function (sg) { lobe(x + sg * (L + 1.5), y, 1.8, 1.2); lobe(x + sg * (L - .5), y - 1.8, 1.6, 1); lobe(x + sg * (L - .5), y + 1.8, 1.6, 1);
+      lobe(x, y + sg * (V + 1.2), 1.8, 1); lobe(x - 2.4, y + sg * (V - .3), 1.5, .9); lobe(x + 2.4, y + sg * (V - .3), 1.5, .9) });
     ctx.globalAlpha = 1;
   }
   /* 腳下光環：橢圓（寬 rx、高 ry），一圈淡色＋兩段亮的轉動弧；狂熱會一跳一跳 */
