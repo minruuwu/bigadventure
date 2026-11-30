@@ -501,3 +501,6 @@ status_name,polarity,effect,value,base,element,dmg_type,status_desc
 樹之恩,buff,no_dispel,,,,,
 餘音,buff,sure_crit_next,1,,,,下一次攻擊必定暴擊，且暴擊傷害 +100%
 餘音,buff,crit_damage_rate,1,,,,
+討伐,debuff,hunt_taken,0.1,,,,受到的傷害 +10%（持續傷害除外，可與易傷疊加）；攻擊牠的人奧義值 +5，不是插旗者本人時插旗者再 +2（每次行動一次）；無法驅散，一位軍團長同時只有一面戰旗
+討伐,debuff,hunt_flag,1,,,,
+討伐,debuff,no_dispel,1,,,,

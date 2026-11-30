@@ -678,3 +678,4 @@ skill564,明心鏡止水,job27,20,combat,self,,heal,,,,,,,,,心如明鏡止水�
 skill565,白虎凶牙噬,job27,30,combat,enemy_single,random,damage,,,p,,2.8,,,,背後浮現白虎，連斬刻出「凶」字後炸裂；單體無屬性物理傷害並刻上一道「劍痕」；目標生命低於 50% 時，暴擊傷害額外 +200%,whitetiger,,,4,single,,4,2,,,,,,,
 skill566,無我天地滅,job27,35,ultimate,enemy_single,boss_high,damage,,,p,,4.5,,,,奧義：腳下金紅光芒綻放後連斬 14 下（每下 25%），躍至高空俯衝下劈（100%），共 15 段無屬性物理傷害、每段獨立判定暴擊；最後引爆全場敵人身上的「劍痕」（不論幾道都視為 3 道）,mugen,15,,1,single,,,,,,,,,,
 skill567,劍心通明,job27,25,passive,,,passive,,,,,,,,,心如明鏡：免疫「魅惑」「恐懼」「混亂」「睡眠」「目盲」，七屬性抗性各 +10%,,,,,,,,,,,,,,,
+skill568,破曉戰旗,job28,1,combat,enemy_single,random,damage,,,p,light,2.2,,,,身上光圈收束、金光綻放後，擲出光明戰旗插在敵人身上；單體光屬性物理傷害，並使目標陷入「討伐」3 回合,dawnflag,,,4,single,,4,1,,,,,,,
