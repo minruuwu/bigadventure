@@ -33,7 +33,7 @@
       if (r.part3_dmg) parts.push({ d: r.part3_dmg, e: r.part3_element || '', r: num(r.part3_ratio) });
       if (r.part4_dmg) parts.push({ d: r.part4_dmg, e: r.part4_element || '', r: num(r.part4_ratio) }); /* 精靈真儀：四段 */
       D.SK[r.skill_id] = { id: r.skill_id, n: r.skill_name, j: r.job, lv: parseInt(r.job_level, 10) || 0, kind: r.kind, t: r.target, p: r.pick, ty: r.type,
-        cr: num(r.extra_crit_rate), cd: num(r.extra_crit_damage), parts: parts, rand4: parts.some(function (x) { return x.e === 'rand4' }) /* 每一下隨機冰火雷風（混沌風暴） */, vfx: r.vfx || '', hits: parseInt(r.hits, 10) || 1, sure: r.sure_hit === '1', ds: r.skill_desc || '', raw: r /* 原始欄位（戰棋讀 range / area / area_size / cost） */ };
+        cr: num(r.extra_crit_rate), cd: num(r.extra_crit_damage), parts: parts, rand4: parts.some(function (x) { return x.e === 'rand4' }) /* 每一下隨機冰火雷風（混沌風暴） */, vfx: r.vfx || '', hits: parseInt(r.hits, 10) || 1, gb: parseInt(r.guard_break, 10) || 0 /* 這招對每個目標總共扣幾層防盾（0 = 一段一層） */, gp: r.guard_pierce === '1' /* 無視防盾減傷 */, sure: r.sure_hit === '1', ds: r.skill_desc || '', raw: r /* 原始欄位（戰棋讀 range / area / area_size / cost） */ };
     });
     D.SK.atk = { id: 'atk', n: '普通攻擊', kind: 'combat', t: 'enemy_single', p: 'random', ty: 'damage', cr: 0, cd: 0, parts: [{ d: 'p', e: '', r: 1 }], vfx: '', hits: 1, atk: true, sp: 0, cdN: 0 };
     /* SP 消耗：skill_info 的 sp 欄有填就用；空白 = 單體 1、群體（enemy_all／ally_all／ally_others）2。冷卻 = cost 欄（自己的行動次數） */
@@ -421,7 +421,8 @@
 
     /* --- 傷害 --- */
     var SEGN = 0; /* 每一段攻擊（每個傷害數字）一個編號：防盾一段只扣一層 */
-    function dmgOnce(a, d, parts, sk, o) { SEGN++;
+    var GSK = null; /* 這一段傷害來自哪一招（防盾用） */
+    function dmgOnce(a, d, parts, sk, o) { SEGN++; GSK = sk && sk.id ? sk : null;
       /* o: {mult, extraCrit, sure, noReact} → {miss, crit, amt, blocked, absorbed, txt} */
       o = o || {};
       if (swallowed(d)) return { amt: 0, void: true };
@@ -502,7 +503,12 @@
       if (undy && amt >= d.hp) { amt = Math.max(0, Math.ceil(d.hp) - 1); var ue = ev[ev.length - 1]; if (ue && !ue._undy) { ue._undy = 1; (ue._x = ue._x || []).push(d.name + ' 的「不滅供奉」護住了最後一口氣') } }
       if (NC && NC.el === 'fire' && amt > 0) { var ftk = 0; d.st.forEach(function (s9) { if (!s9.paused) s9.rows.forEach(function (r9) { if (r9.k === 'fire_taken') ftk = Math.max(ftk, r9.v) }) }); /* 被兩隻狗各毒一次也只算一次 */ if (ftk) amt = Math.round(amt * (1 + ftk)) } /* 硫磺毒：受到的火焰傷害 ×(1+v)（技能、持續傷害、焦土、殉爆……只要是火焰都算） */
       /* 防盾值：擋次數的效果之後、扣量護盾之前；每一段傷害 ×0.2（減 80%，跟減傷分開乘），一段扣一層；持續傷害不吃也不扣 */
-      if (!dot && d.side === 'm' && d.gmax && d.guard > 0 && src && src.side !== d.side && amt > 0 && !d.dead) { amt = Math.max(1, Math.round(amt * 0.2)); /* 有盾：該段傷害減 80% */ if (d._gS !== SEGN) { d._gS = SEGN; d.guard--; if (d.guard <= 0) guardBreak(d, src) } }
+      if (!dot && d.side === 'm' && d.gmax && d.guard > 0 && src && src.side !== d.side && amt > 0 && !d.dead) {
+        var gk = GSK; if (!(gk && gk.gp)) amt = Math.max(1, Math.round(amt * 0.2)); /* 有盾：該段傷害減 80%（無視防盾的招式不減） */
+        if (d._gS !== SEGN) { d._gS = SEGN; if (d._gA !== ACTN) { d._gA = ACTN; d._gN = 0; d._gK = null }
+          var take = 1; if (gk && gk.gb) { var key = gk.id + '@' + ACTN; take = d._gK === key ? 0 : gk.gb; d._gK = key } /* 指定破盾層數的招式：整招對這個目標扣一次 */
+          take = Math.min(take, 3 - d._gN, d.guard); /* 每次行動最多扣 3 層 */
+          if (take > 0) { d._gN += take; d.guard -= take; if (d.guard <= 0) guardBreak(d, src) } } }
       if (!dot && src && amt > 0 && src.side !== d.side) huntUg(src, d); /* 討伐：打插旗的敵人加奧義值 */
       var left = amt; if (src && amt > 0 && src !== d) d._lh = src; /* 記下最後打到牠的人（擊殺 +1 SP） */
       var shg = 0; d.st.slice().sort(function (p1, p2) { return shOrd(p1) - shOrd(p2) }).forEach(function (s) { if (left > 0 && s.shield > 0) { var x = Math.min(s.shield, left); s.shield -= x; left -= x; s.rows.forEach(function (r) { if (r.k === 'shield_heal') shg += x * (r.v || 0) }) } }); /* 血羽庇護：擋下的傷害一部分轉成回血 */

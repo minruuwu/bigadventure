@@ -11,7 +11,7 @@
   function pc(x) { return Math.round(parseFloat(x) * 100) + '%' }
   function fromRow(r) {
     return { id: r.skill_id, n: r.skill_name, j: r.job, lv: parseInt(r.job_level, 10) || 0, k: r.kind, t: r.target, p: r.pick, ty: r.type, cr: r.extra_crit_rate, cd: r.extra_crit_damage,
-      d: r.part1_dmg, e: r.part1_element, r: r.part1_ratio, d2: r.part2_dmg, e2: r.part2_element, r2: r.part2_ratio, h: parseInt(r.hits, 10) || 1, sh: r.sure_hit === '1', ds: r.skill_desc || '' };
+      d: r.part1_dmg, e: r.part1_element, r: r.part1_ratio, d2: r.part2_dmg, e2: r.part2_element, r2: r.part2_ratio, h: parseInt(r.hits, 10) || 1, sh: r.sure_hit === '1', ds: r.skill_desc || '', gb: parseInt(r.guard_break, 10) || 0, gp: r.guard_pierce === '1' };
   }
   /* 第一個狀態列當作「附加的狀態」；治療列（value 有數字）都接在說明後面 */
   function fromEff(rows) {
@@ -33,6 +33,7 @@
     var a = (SKT[sk.t] || '') + (sk.p === 'random_each' ? '（' + SKP[sk.p] + '）' : ''), o = '', r = parseFloat(sk.r) || 0;
     if (sk.ty === 'damage') { o = '對' + a + '造成 ' + pc(r) + ' ' + (SKEL[sk.e] || '') + (sk.d === 'm' ? '魔法' : '物理') + '傷害' + (sk.h > 1 ? ' × ' + sk.h + ' 次' : ''); if (parseFloat(sk.r2)) o += ' + ' + pc(sk.r2) + ' ' + (SKEL[sk.e2] || '') + (sk.d2 === 'm' ? '魔法' : '物理') + '傷害' }
     else if (sk.ty === 'heal' && r > 0) o = '恢復' + a + '魔法攻擊力 ' + pc(r) + ' 的生命'; else o = '對' + a + '施放';
+    if (sk.gb) o += '，破盾 ' + sk.gb + ' 層'; if (sk.gp) o += '，無視防盾減傷'; /* 防盾值 */
     if (sk.sh) o += '，必定命中'; if (parseFloat(sk.cr)) o += '，暴擊率 +' + pc(sk.cr); if (parseFloat(sk.cd)) o += '，暴擊傷害 +' + pc(sk.cd);
     if (st) { var sd = (stDesc && stDesc(st.n)) || sk.ds; o += '；' + (sk.ty === 'damage' && st.tg === 'self' ? '自身' : '') + (st.ch < 1 ? Math.round(st.ch * 100) + '% 機率' : '') + '附加「' + st.n + '」' + (st.turns === 'attack' ? '，持續到下次攻擊' : st.turns ? st.turns + ' 回合' : '') + (sd ? '：' + sd : '') }
     else if (sk.ds) o += '；' + sk.ds;
