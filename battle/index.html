@@ -3704,25 +3704,37 @@ function pgRow(k,live,n,t){var P=pgPos(k);if(!P)return;var st=3,rw=(n-1)*st+5,sx
   if(B&&B.ev&&t!=null)B.ev.forEach(function(e){if(e.dside!=='p'&&e.side!=='p'&&!e.pgg)return;var g=pgGainAt(e,k);if(!g)return;var d=t-e.t-g.t;if(d>=0&&d<500){fl=1-d/500;flI=g.pg-1}});
   for(var c=n-1;c>=0;c--)pgSeg(sx+c*st,top,c<live,c===flI?fl:0)}
 var DWAT={pil:420,rise:780,tick:980,end:1700};
-function dwatCenter(){var xs=0,ys=1e9,n=0;party.forEach(function(p,k){var P=posOf(k);if(!P)return;xs+=P[0];ys=Math.min(ys,P[1]);n++});return n?[xs/n+(n===1?-15:4),ys-6]:null}/* 一個人時放在身後一點，免得擋住角色 *//* 我方陣型中央，稍微靠後 */
-/* 日輪翼徽圖騰：短金柱、柱頂日輪（中間十字）、左右展開金翅；glow = 生效時發光、翅膀微微張開 */
-function obelisk(x,gy,a,rune,t,glow){if(a<=0)return;var fa=FXA;FXA=1,by=Math.round(gy),bx=Math.round(x),sy=by-26,sp=glow>0?glow:0;
-  glowAt(bx,by+4,7,'rgba(255,240,190,.45)','rgba(255,200,80,.12)',a*.7);for(var q0=0;q0<3;q0++){var u0=((t+q0*400)%1200)/1200;VP(bx-3+q0*3,by+3-u0*6,'#fff2c0',a*(1-u0)*.8)}/* 懸浮：底下淡金光、往上飄的光點 */
-  glowAt(bx,sy,14+sp*8,'rgba(255,240,190,.5)','rgba(255,200,80,.22)',a*(.3+.6*sp));
-  /* 柱：下端尖飾 → 柱身 → 柱頂托座 */for(var y0=0;y0<4;y0++){var hw0=y0<1?0:y0<3?1:2;for(var x0=-hw0;x0<=hw0;x0++)VP(bx+x0,by-y0,x0<0?'#ffe590':x0===0?'#e8c050':'#b88a2c',a)}
-  for(var y1=4;y1<19;y1++){for(var x1=-1;x1<=1;x1++)VP(bx+x1,by-y1,x1<0?'#fff1b8':x1===0?'#e6be4e':'#a87c26',a);if(y1%5===0){VP(bx-2,by-y1,'#c99a34',a);VP(bx+2,by-y1,'#c99a34',a)}}
-  for(var x2=-3;x2<=3;x2++){VP(bx+x2,by-19,'#b88a2c',a);VP(bx+x2,by-20,Math.abs(x2)===3?'#b88a2c':'#ffe590',a)}
-  /* 翅膀：每邊 5 根羽毛，上長下短，往外上方展開 */for(var sd=-1;sd<=1;sd+=2){for(var f=0;f<5;f++){var L=15-f*2.4+sp*2,an=(-.28-f*.2+(sp*.25))*1,ox=bx+sd*5,oy=sy+1+f*1.6;for(var l=0;l<=L;l+=.6){var px=ox+sd*Math.cos(an)*l,py=oy+Math.sin(an)*l*(1-f*.08),tip=l>L-2.5,col=tip?'#fff6d0':f===0?'#ffe590':f<3?'#f2cf5e':'#d4a640';VP(px,py,col,a);if(f<4&&l<L-1)VP(px,py+1,f===0?'#d4a640':'#b88a2c',a*.9)}}}
-  /* 日輪：外圈金、內白金、中間白十字，外面一圈短光芒 */for(var q=0;q<12;q++){var an2=q/12*6.283+t/2400,r0=7.5,r1=9.5+(q%2?0:1.5)+sp*2;bLine(bx+Math.cos(an2)*r0,sy+Math.sin(an2)*r0,bx+Math.cos(an2)*r1,sy+Math.sin(an2)*r1,q%2?'#ffe9a0':'#ffd24a',a*.85,1)}
-  for(var yy=-6;yy<=6;yy++)for(var xx=-6;xx<=6;xx++){var dd=Math.sqrt(xx*xx+yy*yy);if(dd>6.4)continue;var col2=dd>5.2?'#b88a2c':dd>4.2?'#ffd24a':'#f2c950';VP(bx+xx,sy+yy,col2,a)}
-  var cr=.75+.25*Math.sin(t/260);for(var c=-3;c<=3;c++){VP(bx+c,sy,'#ffffff',a*cr);VP(bx,sy+c,'#ffffff',a*cr)}VP(bx,sy,'#ffffff',a);glowAt(bx,sy,3,'rgba(255,255,245,.7)','rgba(255,220,120,.2)',a*.35*cr);
-  FXA=fa}
-function dwatFx(e,d){if(d<0||d>DWAT.end)return;var C=dwatCenter();if(!C)return;var fa=FXA;FXA=1;
-  if(d<DWAT.pil+200){var k=Math.min(1,d/120),ap=d<DWAT.pil?1:1-(d-DWAT.pil)/200,hw=4;pctx.save();pctx.globalCompositeOperation='lighter';var gr=pctx.createLinearGradient((C[0]-hw*2)*U,0,(C[0]+hw*2)*U,0);gr.addColorStop(0,'rgba(255,200,60,0)');gr.addColorStop(.3,'rgba(255,215,100,.6)');gr.addColorStop(.5,'rgba(255,255,240,1)');gr.addColorStop(.7,'rgba(255,215,100,.6)');gr.addColorStop(1,'rgba(255,200,60,0)');pctx.globalAlpha=ap;pctx.fillStyle=gr;pctx.fillRect(Math.round((C[0]-hw*2)*U),0,Math.round(hw*4*U),Math.round(lerp(0,C[1],k)*U));pctx.restore();if(d>=120&&d<500){var u=(d-120)/380;bRing(C[0],C[1],4+u*16,'#ffe08a',(1-u)*.9,.35)}}/* 一道光柱落在我方中央 */
-  if(d>=DWAT.pil-60&&d<DWAT.end){var u2=Math.min(1,(d-DWAT.pil+60)/(DWAT.rise-DWAT.pil+60)),hv=-6-Math.sin(d/420)*1.5,ry=lerp(18,0,ease(u2)),a2=d>DWAT.end-300?Math.min(1,u2)*1:Math.min(1,u2*1.4);obelisk(C[0],C[1]+hv+ry,a2,(d-DWAT.rise)/90,d,d>=DWAT.tick&&d<DWAT.tick+300?1-(d-DWAT.tick)/300:0)}/* 碑從地面升起、浮起來；之後交給常駐圖層畫 */
+/* 晨曦守望：軍團長背後浮著一座帶圓環的聖十字（他給的輪廓），上方一圈半圓晨曦光芒；畫在軍團長身後的圖層 */
+var DCRS=null;function dcrossMask(){if(DCRS)return DCRS;var W=35,H=47,cx=17,cy=15,M=[];
+  function inn(x,y){var dx=x-cx,dy=y-cy,r=Math.sqrt(dx*dx+dy*dy);
+    if(r>=5.2&&r<=7.4)return 2;/* 圓環 */
+    if(Math.abs(dx)<=1.5&&y>=4&&y<=42)return 1;if(Math.abs(dy)<=1.5&&Math.abs(dx)<=13)return 1;/* 直、橫 */
+    function fin(ax,ay,ux,uy){var px=x-ax,py=y-ay,al=px*ux+py*uy,pr=Math.abs(px*uy-py*ux);/* al: 往外的距離 */if(al>=-1&&al<=1.5&&pr<=3.5-Math.max(0,al))return 1;if(al>1.5&&al<=4&&pr<=1.4-(al-1.5)*.5)return 1;if(al>=-3&&al<-1&&pr<=2.2+al*.4&&pr>=1.4)return 0;return 0}
+    return fin(cx,4,0,-1)||fin(cx,42,0,1)||fin(cx-13,cy,-1,0)||fin(cx+13,cy,1,0)?1:0}/* 四個末端：花苞形尖飾 */
+  for(var y=0;y<H;y++){M.push([]);for(var x=0;x<W;x++)M[y].push(inn(x,y))}return DCRS={W:W,H:H,cx:cx,cy:cy,M:M}}
+function dcross(x,gy,a,t,glow){if(a<=0)return;var D=dcrossMask(),x0=Math.round(x-D.cx),y0=Math.round(gy-D.H),fl=.72+.18*Math.sin(t/330)+(hsh((t/140)|0,3)>.92?.1:0),A=a*Math.min(1,fl+glow*.3);/* 漂浮閃爍 */
+  glowAt(x,y0+D.cy,16+glow*8,'rgba(255,246,210,.6)','rgba(255,200,80,.2)',a*(.45+.5*glow));
+  var hy=y0+4,ra=11;for(var q=0;q<15;q++){var an=Math.PI+q/14*Math.PI,r0=ra-3,r1=ra+(q%2?2:4)+Math.sin(t/300+q)*.8+glow*2;bLine(x+Math.cos(an)*r0,hy+Math.sin(an)*r0,x+Math.cos(an)*r1,hy+Math.sin(an)*r1,q%2?'#ffe9a0':'#ffd24a',a*.75,1)}for(var q2=0;q2<=24;q2++){var an2=Math.PI+q2/24*Math.PI;VP(x+Math.cos(an2)*(ra-3),hy+Math.sin(an2)*(ra-3),'#fff6d0',a*.9)}/* 十字架上方：半圓＋光芒 */
+  var M=D.M;for(var yy=0;yy<D.H;yy++)for(var xx=0;xx<D.W;xx++){var v=M[yy][xx];if(!v)continue;var ed=!(M[yy-1]&&M[yy-1][xx])||!(M[yy+1]&&M[yy+1][xx])||!M[yy][xx-1]||!M[yy][xx+1],col=ed?'#b88a2c':v===2?'#ffd24a':(xx<D.cx?'#fffbea':'#f0e2b0');var sh=Math.sin((xx+yy)*.45-t/240)>.93;VP(x0+xx,y0+yy,sh&&!ed?'#ffffff':col,A*(ed?1:.92))}
+  glowAt(x,y0+D.cy,4,'rgba(255,255,245,.9)','rgba(255,220,120,.3)',A*.5)}
+function dwatPos(k){var P=posOf(k);return P?[P[0]-3,P[1]+5]:null}/* 軍團長背後 */
+function dwatFx(e,d){if(d<0||d>DWAT.end)return;var C=dwatPos(e.a);if(!C)return;var fa=FXA;FXA=1;
+  if(d<DWAT.pil+200){var k=Math.min(1,d/120),ap=d<DWAT.pil?1:1-(d-DWAT.pil)/200,hw=4;pctx.save();pctx.globalCompositeOperation='lighter';var gr=pctx.createLinearGradient((C[0]-hw*2)*U,0,(C[0]+hw*2)*U,0);gr.addColorStop(0,'rgba(255,200,60,0)');gr.addColorStop(.3,'rgba(255,215,100,.6)');gr.addColorStop(.5,'rgba(255,255,240,1)');gr.addColorStop(.7,'rgba(255,215,100,.6)');gr.addColorStop(1,'rgba(255,200,60,0)');pctx.globalAlpha=ap;pctx.fillStyle=gr;pctx.fillRect(Math.round((C[0]-hw*2)*U),0,Math.round(hw*4*U),Math.round(lerp(0,C[1],k)*U));pctx.restore();if(d>=120&&d<500){var u=(d-120)/380;bRing(C[0],C[1]-5,4+u*16,'#ffe08a',(1-u)*.9,.35)}}/* 一道光柱落在軍團長身上 */
   dawnPulse(e,d-DWAT.tick);FXA=fa}
-function dawnPulse(e,d){if(d<0||d>700)return;var C=dwatCenter();if(!C)return;var u=d/700;bRing(C[0],C[1],6+u*48,'#ffe08a',(1-u)*.85,.35);bRing(C[0],C[1],3+u*40,'#ffffff',(1-u)*.6,.35);glowAt(C[0],C[1]-36,16,'rgba(255,250,220,.9)','rgba(255,200,80,.35)',(1-u)*.8);/* 光環亮一下、金色光波往全隊擴散 */
+function dawnPulse(e,d){if(d<0||d>700)return;var C=dwatPos(e.a);if(!C)return;var u=d/700;bRing(C[0],C[1]-5,6+u*48,'#ffe08a',(1-u)*.85,.35);bRing(C[0],C[1]-5,3+u*40,'#ffffff',(1-u)*.6,.35);/* 金色光波往全隊擴散 */
   party.forEach(function(p,k){var P=posOf(k);if(!P||!p.vis)return;for(var z=0;z<6;z++){var uu=Math.max(0,Math.min(1,(d-80-z*40)/500));if(uu<=0||uu>=1)continue;VP(P[0]-6+((z*5)%13),P[1]-4-uu*22,z%2?'#b8ffb0':'#ffffff',(1-uu)*.9)}})}/* 隊友身上冒回復光點 */
+/* 十字架畫在軍團長身後的圖層（每人一張畫布，z 比本人低 1） */
+function backCv(p){var W=frame.clientWidth,H=frame.clientHeight;if(!p.xc||!p.xc.isConnected){var c=document.createElement('canvas');c.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none';frame.appendChild(c);els.push(c);p.xc=c;p.xcx=c.getContext('2d')}
+  if(p.xc.width!==W||p.xc.height!==H){p.xc.width=W;p.xc.height=H}else p.xcx.clearRect(0,0,W,H);p.xc.style.zIndex=Math.max(0,(parseInt(p.f.style.zIndex,10)||0)-1);return p.xcx}
+var DWV={};
+function dwatBack(now,t){if(!B)return;party.forEach(function(p,k){if(!p||!p.f)return;var sp=B.stNow&&B.stNow.p&&B.stNow.p[k],on=sp&&sp.some(function(x){return String(x).split('|')[0]==='晨曦守望'}),ce=null;
+    if(t!=null&&B.ev)B.ev.forEach(function(e){if(e.dwat&&e.a===k&&t-e.t>=0&&t-e.t<DWAT.end)ce=e});
+    if(on)DWV[k]=now;var fade=on?1:DWV[k]?1-(now-DWV[k])/450:0,a=0,rise=0,pl=0;
+    if(ce){var d=t-ce.t,u=Math.max(0,Math.min(1,(d-DWAT.pil+60)/(DWAT.rise-DWAT.pil+60)));a=Math.min(1,u*1.4);rise=(1-ease(u))*14;if(d>=DWAT.tick&&d<DWAT.tick+400)pl=1-(d-DWAT.tick)/400}
+    else a=Math.max(0,fade);
+    if(t!=null&&B.ev)B.ev.forEach(function(e){if(e.dawn&&!e.dwat&&e.a===k){var dd=t-e.t-120;if(dd>=0&&dd<400)pl=Math.max(pl,1-dd/400)}});
+    if(a<=0||p.vis===false){if(p.xc&&p.xcd){p.xcx.clearRect(0,0,p.xc.width,p.xc.height);p.xcd=0}return}
+    var cx=backCv(p);p.xcd=1;var spb=pctx,fa=FXA;pctx=cx;FXA=1;try{var C=dwatPos(k);if(C)dcross(C[0],C[1]-4-Math.sin(now/420)*1.5+rise,a,now,pl)}finally{pctx=spb;FXA=fa}})}
 var HREV={sh:260,fire:420,hit:560,end:1150};
 function hrevFx(e,d){if(d<0||d>HREV.end)return;var H=supHome(e),t=e.hrev;if(!H||!t)return;var fa=FXA;FXA=1;var T=t[0]==='m'?j21Mon(t[1]):null,tp=T?[T.x-T.tw*.15,T.gy-T.th*.45]:(t[0]==='p'&&posOf(t[1])?[posOf(t[1])[0],posOf(t[1])[1]-17]:null),sx=H[0]+12,sy=H[1]-17;
   var sa=d<120?d/120:d<HREV.fire+140?1:Math.max(0,1-(d-HREV.fire-140)/300);holyShield(sx,sy,22,sa*.95,d);if(d<HREV.sh){pctx.globalCompositeOperation='lighter';holyShield(sx,sy,24,(1-d/HREV.sh)*.7,d);pctx.globalCompositeOperation='source-over'}/* 身前浮現銀金聖盾 */
@@ -3731,13 +3743,9 @@ function hrevFx(e,d){if(d<0||d>HREV.end)return;var H=supHome(e),t=e.hrev;if(!H||
     pctx.save();pctx.globalCompositeOperation='lighter';pctx.translate(sx*U,sy*U);pctx.rotate(ang);var L=Math.hypot(bx-sx,by-sy)*U,hw=(d<HREV.hit?3:3*(fo))*U,gr=pctx.createLinearGradient(0,-hw*1.8,0,hw*1.8);gr.addColorStop(0,'rgba(255,200,60,0)');gr.addColorStop(.3,'rgba(255,220,120,.7)');gr.addColorStop(.5,'rgba(255,255,245,1)');gr.addColorStop(.7,'rgba(255,220,120,.7)');gr.addColorStop(1,'rgba(255,200,60,0)');pctx.globalAlpha=fo;pctx.fillStyle=gr;pctx.fillRect(0,-hw*1.8,L,hw*3.6);pctx.restore();if(d<HREV.hit)glowAt(bx,by,7,'rgba(255,255,240,.95)','rgba(255,210,90,.45)',1)}/* 聖盾射出金色光束 */
   if(tp&&d>=HREV.hit&&d<HREV.hit+520){var u=(d-HREV.hit)/520;if(u<.2)glowAt(tp[0],tp[1],20,'rgba(255,255,255,1)','rgba(255,215,90,.5)',1-u/.2);glowAt(tp[0],tp[1],10+u*8,'rgba(255,250,220,.9)','rgba(255,200,70,.35)',1-u);bRing(tp[0],tp[1],4+u*18,'#ffe08a',1-u,.8);var sl=(14+u*6)*(1-u*.4);bLine(tp[0]-sl,tp[1],tp[0]+sl,tp[1],'#ffffff',(1-u),1);bLine(tp[0],tp[1]-sl,tp[0],tp[1]+sl,'#ffffff',(1-u),1);for(var r=0;r<10;r++){var an=hsh(r,7)*6.283,r0=3+u*6,r1=r0+5+hsh(7,r)*8;bLine(tp[0]+Math.cos(an)*r0,tp[1]+Math.sin(an)*r0,tp[0]+Math.cos(an)*r1,tp[1]+Math.sin(an)*r1,r%2?'#ffe9a0':'#ffffff',(1-u)*.9,1)}if(d-HREV.hit<160)shakeX=Math.round(Math.sin((d-HREV.hit)/8)*1.6*U*(1-(d-HREV.hit)/160))}/* 命中：十字聖光爆開 */
   FXA=fa}
-var DWV={};/* 方尖碑常駐：記住最後一次看到「晨曦守望」的時間，狀態消失後淡出 */
 function j28Persist(now,t){if(!B)return;var fa=FXA;FXA=1;
   party.forEach(function(p,k){if(!p||!p.vis)return;var q=B.hpNow&&B.hpNow.pg&&B.hpNow.pg[k];if(VFXT&&k===0&&!q&&$('vtc2')&&($('vtc2').selectedOptions[0]||{}).text==='聖光軍團長'){pgRow(k,VT.pgL==null?3:Math.max(1,VT.pgL),5,t);return}/* 測試頁：軍團長顯示 3/5 */if(!q||!q[1]||!(B.hpNow.p&&B.hpNow.p[k]>0)||apdVis('p',k)<.5)return;pgRow(k,q[0],q[1],t)});/* 防盾條：銀金色，腳下 */
-  var on=-1;party.forEach(function(p,k){var sp=B.stNow&&B.stNow.p&&B.stNow.p[k];if(sp&&sp.some(function(x){return String(x).split('|')[0]==='晨曦守望'}))on=k});
-  var casting=t!=null&&B.ev&&B.ev.some(function(e){return e.dwat&&t-e.t>=0&&t-e.t<DWAT.end});
-  if(on>=0)DWV.last=now;var fade=on>=0?1:DWV.last?1-(now-DWV.last)/450:0;
-  if(fade>0&&!casting){var C=dwatCenter();if(C){var pl=0;if(t!=null&&B.ev)B.ev.forEach(function(e){if(e.dawn&&!e.dwat){var dd=t-e.t-120;if(dd>=0&&dd<300)pl=Math.max(pl,1-dd/300)}});obelisk(C[0],C[1]-6-Math.sin(now/420)*1.5,fade,9,now,pl)}}
+  dwatBack(now,t);
   if(t!=null&&B.ev)B.ev.forEach(function(e){if(e.dawn&&!e.dwat)dawnPulse(e,t-e.t-120)});/* 之後每回合生效：光波＋回復光點 */
   if(t!=null&&B.ev)B.ev.forEach(function(e){if(!e.pgl)return;e.pgl.forEach(function(z){var P=pgPos(z[0]);if(!P)return;var d=t-e.t-(e.hit||180)-(z[2]||0)*(e.hg||130);if(d<0||d>420)return;var u=d/420,x=P[0]-6+z[1]*3+2,y=P[1]-3;for(var r=0;r<6;r++){var an=hsh(r,z[1]+2)*6.283;VP(x+Math.cos(an)*u*7,y+Math.sin(an)*u*4+u*u*5,r%2?'#f0e2a8':'#ffffff',1-u)}})});/* 扣一層：那一格碎成金銀小碎片 */
   if(t!=null&&B.ev)B.ev.forEach(function(e){var cand=[];party.forEach(function(p,k){var g=pgGainAt(e,k);if(g)cand.push([k,g])});cand.forEach(function(c){var P=pgPos(c[0]);if(!P)return;var d=t-e.t-c[1].t;if(d<0||d>600)return;var u=d/600;bRing(P[0],P[1]-1,10-u*7,'#ffe08a',(1-u)*.85,.35);bRing(P[0],P[1]-1,12-u*8,'#ffffff',(1-u)*.5,.35);for(var z=0;z<5;z++){var uu=Math.max(0,Math.min(1,(d-z*50)/400));VP(P[0]-5+z*2.5,P[1]-uu*14,z%2?'#f0e2a8':'#ffffff',(1-uu)*.9)}})});/* 得到一層：腳下金色光環往上收 */
