@@ -98,7 +98,7 @@ skill096,斧專精,job06,3,passive,,,passive,,,,,,,,,裝備斧時物理攻擊力
 skill097,健壯,job06,10,passive,,,passive,,,,,,,,,生命力 +10%,,,,,,,,,,,,,,,,,
 skill098,血氣昇華,job06,25,passive,,,passive,,,,,,,,,體質的50%加到物理攻擊力,,,,,,,,,,,,,,,,,
 skill099,冰雪暴,job07,1,combat,enemy_all,,damage,,,m,frost,0.23,,,,,frostfall,5,,4,diamond,2,3,1,,,,,,,,,
-skill100,閃電雷雲,job07,5,combat,enemy_all,,damage,,,m,lightning,1.15,,,,,missile,,,4,diamond,2,3,1,,,,,,,,,
+skill100,閃電雷雲,job07,5,combat,enemy_all,,damage,,,m,lightning,1.15,,,,,thundercloud,,,4,diamond,2,3,1,,,,,,,,,
 skill101,龍捲塵沙嵐,job07,8,combat,enemy_all,,damage,,,m,wind,1.05,,,,20%機率目盲2回合,duststorm,,,4,diamond,2,3,,,,,,,,,,
 skill102,元素屏障,job07,12,combat,self,,buff,,,,,,,,,火焰、冰霜、雷電、疾風抗性各+40%，持續3回合,,,,0,single,,3,,,,,,,,,,
 skill103,魔力紊亂,job07,15,combat,enemy_single,random,debuff,,,,,,,,,對敵方隨機一名施加封禁3回合（對Boss機率減半）,,,,4,single,,3,,,,,,,,,,
