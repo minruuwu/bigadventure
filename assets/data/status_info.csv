@@ -506,3 +506,5 @@ status_name,polarity,effect,value,base,element,dmg_type,status_desc
 討伐,debuff,no_dispel,1,,,,
 破防,debuff,guard_break,1,,,,防盾被打破；持續期間沒有防盾，結束時防盾回滿（無法驅散）
 破防,debuff,no_dispel,1,,,,
+晨曦守望,buff,dawn_watch,0.07,,,,晨曦方尖碑守望中：自己的回合開始時，全隊恢復各自最大生命 7%，自己防盾值 +1
+晨曦守望,buff,no_dispel,1,,,,
