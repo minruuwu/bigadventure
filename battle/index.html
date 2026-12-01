@@ -2926,15 +2926,16 @@ function jsprFx(e,d){if(d<0||d>JSPR.end)return;var H=supHome(e),q=j21Mon((e.tg||
     if(dh<220)shakeX=Math.round(Math.sin(dh/7)*2.2*U*(1-dh/220))}
   FXA=fa}
 /* 戰旗引爆：插在目標身後的戰旗發光 → 掃出一圈金色衝擊波打全體 */
-var HBST={glow:380,wipe:560,hit:620,end:1500};
-function hbstFx(e,d){if(d<0||d>HBST.end)return;var m=mons[e.hbst];if(!m||m.lx==null)return;var fa=FXA;FXA=1;var MZ=msz(m.k),w=Math.min(30,MZ[0]*m.sc*.6),top=m.gy-MZ[1]*m.sc*(m.k==='dragon'?.8:1),px=m.lx+Math.round(w*.4)+3,gy=m.gy,fy=Math.round(top)-24,fh=gy-fy;
-  if(d<HBST.wipe){var ga=Math.min(1,d/HBST.glow),wy=d<HBST.glow?fy-2:lerp(fy-2,gy+2,(d-HBST.glow)/(HBST.wipe-HBST.glow));pctx.save();pctx.beginPath();pctx.rect(0,wy*U,pfx.width,pfx.height);pctx.clip();hflagDraw(m.lx,gy,top,w,d);pctx.globalCompositeOperation='lighter';pctx.globalAlpha=ga;hflagDraw(m.lx,gy,top,w,d);pctx.restore();/* 戰旗發光 → 從上到下快速消失 */
-    var cx=px+6,cyy=fy+8;glowAt(cx,cyy,16+ga*10,'rgba(255,252,230,.95)','rgba(255,210,80,.45)',ga*(d<HBST.glow?1:1-(d-HBST.glow)/(HBST.wipe-HBST.glow)));
-    if(d<HBST.wipe){var kr=Math.min(1,d/HBST.glow),Ar=d<HBST.glow?kr:1-(d-HBST.glow)/(HBST.wipe-HBST.glow);for(var r=0;r<12;r++){var an=r/12*6.283+.2,r0=5+kr*4,r1=r0+6+kr*18*(r%2?.6:1);bLine(cx+Math.cos(an)*r0,cyy+Math.sin(an)*r0,cx+Math.cos(an)*r1,cyy+Math.sin(an)*r1,r%2?'#ffe08a':'#ffd040',Ar,1);VP(cx+Math.cos(an)*r1,cyy+Math.sin(an)*r1,'#ffffff',Ar)}}/* 旗子上金色光線綻放 */
-    if(d>=HBST.glow)VR(px-3,wy-1,16,2,'#ffffff',.9)}/* 消失的那條亮線 */
-  var dh=d-HBST.hit;if(dh>=0&&dh<880){var u=dh/880,R0=8+ease(u)*120;onGround(function(){bRing(px,gy,R0,'#ffe08a',(1-u)*.95,.32);bRing(px,gy,R0*.86,'#ffffff',(1-u)*.6,.32);bRing(px,gy,R0*.7,'#ffd24a',(1-u)*.4,.32)});/* 爆出金色圓圈擴散 */
-    for(var k=0;k<20;k++){var an2=k/20*Math.PI*2,rx=px+Math.cos(an2)*R0,ry=gy+Math.sin(an2)*R0*.32;VR(rx,ry-6*(1-u),1,6*(1-u)+1,'#fff2b8',(1-u)*.8)}
-    if(dh<110)glowAt(px,gy-8,26,'rgba(255,255,255,1)','rgba(255,215,90,.5)',1-dh/110);if(dh<200)shakeX=Math.round(Math.sin(dh/8)*1.6*U*(1-dh/200))}
+var HBST={glow:420,hit:440,end:1500};
+function hbstFx(e,d){if(d<0||d>HBST.end)return;var m=mons[e.hbst];if(!m||m.lx==null)return;var fa=FXA;FXA=1;var MZ=msz(m.k),w=Math.min(30,MZ[0]*m.sc*.6),top=m.gy-MZ[1]*m.sc*(m.k==='dragon'?.8:1),px=m.lx+Math.round(w*.4)+3,gy=m.gy,fy=Math.round(top)-24,cx=px+5,cyy=Math.round((fy+gy)/2)-4;/* cyy：旗子中段 */
+  if(d<HBST.glow){var ga=d/HBST.glow;hflagDraw(m.lx,gy,top,w,d);pctx.save();pctx.globalCompositeOperation='lighter';pctx.globalAlpha=ga;hflagDraw(m.lx,gy,top,w,d);pctx.restore();glowAt(cx,fy+8,16+ga*10,'rgba(255,252,230,.95)','rgba(255,210,80,.45)',ga);
+    for(var r=0;r<12;r++){var an=r/12*6.283+.2,r0=5+ga*4,r1=r0+6+ga*18*(r%2?.6:1);bLine(cx+Math.cos(an)*r0,fy+8+Math.sin(an)*r0,cx+Math.cos(an)*r1,fy+8+Math.sin(an)*r1,r%2?'#ffe08a':'#ffd040',ga,1);VP(cx+Math.cos(an)*r1,fy+8+Math.sin(an)*r1,'#ffffff',ga)}}/* 戰旗發光、旗上金色光線綻放 */
+  var dh=d-HBST.hit;if(dh>=0&&dh<900){var u=dh/900;
+    if(dh<160)glowAt(cx,cyy,34,'rgba(255,255,255,1)','rgba(255,215,90,.55)',1-dh/140);
+    if(dh<620){var uf=dh/620;for(var k=0;k<56;k++){var fl2=k<34,sy0=fl2?fy+hsh(k,1)*16:fy+hsh(k,1)*(gy-fy),sx0=fl2?px+hsh(k,7)*13:px,an2=Math.atan2(sy0-cyy+.01,sx0-cx+(hsh(k,5)-.5)*4)+(hsh(k,3)-.5)*.9,sp=24+hsh(k,9)*46,x=sx0+Math.cos(an2)*sp*ease(uf),y=sy0+Math.sin(an2)*sp*ease(uf)*.8+uf*uf*22,sz=hsh(k,11)>.5?3:2;VR(x,y,sz,sz-1,k%3===0?'#ffffff':k%3===1?'#ffe08a':'#e8b84a',(1-uf));VP(x+sz-1,y+sz-1,'#b88a2c',(1-uf)*.8);if(uf<.3&&k%4===0)glowAt(x,y,3,'rgba(255,250,220,.8)','rgba(255,200,70,.3)',1-uf/.3)}/* 旗面多、旗桿少 */}/* 戰旗炸裂成金色碎片往外飛、往下掉 */
+    var R0=6+ease(u)*110;bRing(cx,cyy,R0,'#ffe08a',(1-u)*.95,.55);bRing(cx,cyy,R0*.85,'#ffffff',(1-u)*.65,.55);bRing(cx,cyy,R0*.68,'#ffd24a',(1-u)*.45,.55);/* 從旗子中段擴散的金色光圈 */
+    for(var k2=0;k2<18;k2++){var an3=k2/18*Math.PI*2,rx=cx+Math.cos(an3)*R0,ry=cyy+Math.sin(an3)*R0*.55;VP(rx,ry,'#fff6d0',(1-u)*.9)}
+    if(dh<220)shakeX=Math.round(Math.sin(dh/8)*1.8*U*(1-dh/220))}
   FXA=fa}
 
 /* == 聖光軍勢（聖光軍團長 Lv7）：身上光圈內縮、金光綻放 → 中間空地四道金色光柱輪流落下 → 光散去後是四名半透明的金甲士兵（背後金色光暈）
