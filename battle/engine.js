@@ -414,6 +414,7 @@
     function choose(list, pick, stn) {
       if (pick === 'boss_high') { var bl = list.filter(function (x) { return x.boss }); return (bl.length ? bl : list).reduce(function (b, x) { return x.hp > b.hp ? x : b }) } /* 王獵閃光：優先打王，沒有王打血最多的 */
       if (pick === 'boss_debuff') { var bl2 = list.filter(function (x) { return x.boss }); if (bl2.length) return bl2.reduce(function (b, x) { return x.hp > b.hp ? x : b }); var mx = Math.max.apply(null, list.map(function (x) { return debuffs(x).length })); return pickOne(list.filter(function (x) { return debuffs(x).length === mx })) } /* 質量崩解：優先打王，沒有王打負面狀態最多的 */
+      if (pick === 'prefer_hunt') { var hf = list.filter(function (x) { return x.st && x.st.some(function (q) { return !q.paused && q.rows.some(function (r) { return r.k === 'hunt_flag' }) }) }); if (hf.length) return hf.reduce(function (b, x) { return x.hp > b.hp ? x : b }) } /* 審判之槍：優先打插著戰旗的目標 */
       if (pick === 'lowest_hp') return list.reduce(function (b, x) { return x.hp / x.b.mhp < b.hp / b.b.mhp ? x : b }, list[0]);
       if (pick === 'prefer_without_status' && stn) { var w = list.filter(function (x) { return !x.st.some(function (s) { return s.n === stn }) }); if (w.length) return pickOne(w) }
       if (pick === 'prefer_with_debuff') { var d = list.filter(function (x) { return debuffs(x).length }); if (d.length) return pickOne(d) }
@@ -474,6 +475,17 @@
     /* 討伐（聖光軍團長 破曉戰旗）：打有戰旗的敵人，出手的人奧義值 +5；不是插旗者本人時插旗者再 +2；同一個人每次行動只算一次 */
     function pgAdd(u, n, e, why) { if (!u.pgm || u.dead || !(n > 0)) return 0; var p0 = u.pg | 0; u.pg = Math.min(u.pgm, p0 + n); var got = u.pg - p0; if (got > 0 && e) { (e.pgg = e.pgg || []).push([u.i, u.pg, got]); (e._x = e._x || []).push((why ? '「' + why + '」' : '') + u.name + ' 防盾值 +' + got + '（' + u.pg + ' 層）') } return got } /* 聖光軍團長：獲得防盾值 */
     function dawnTick(u, e, nm) { /* 晨曦守望：全隊回復各自最大生命 7%（不吃治療加成、不暴擊），自己防盾值 +1 */ var tot = 0; friends(u).forEach(function (q) { if (banished(q)) return; var g = heal(u, q, q.b.mhp * 0.07, null, true); if (g) { tot += g; addStat(e, u, 'heal', g, nm || '晨曦守望') } }); var pg = pgAdd(u, 1, null); e.dawn = [u.i, u.pg]; (e._x = e._x || []).push('「' + (nm || '晨曦守望') + '」全隊恢復生命' + (pg ? '，' + u.name + ' 防盾值 +1（' + u.pg + ' 層）' : '')); if (pg) (e.pgg = e.pgg || []).push([u.i, u.pg, pg]) }
+    function huntFlags(t) { return t && t.st ? t.st.filter(function (q) { return !q.paused && q.rows.some(function (r) { return r.k === 'hunt_flag' }) }) : [] }
+    function huntBurstPre(u, sk, tg) { if (!(D.EFF[sk.id] || []).some(function (r) { return r.effect_kind === 'bonus' && r.effect === 'hunt_burst' })) return null; var t = tg && tg[0]; return t && t.side !== u.side && huntFlags(t).length ? t : null }
+    function hburstLine(u, t0, sk) { /* 審判之槍：移除討伐、奧義值 +10，戰旗爆出一圈衝擊波打敵方全體 0.5 倍光屬性物理 */
+      var r0 = (D.EFF[sk.id] || []).filter(function (r) { return r.effect_kind === 'bonus' && r.effect === 'hunt_burst' })[0], v = num(r0 && r0.value) || 0.5;
+      huntFlags(t0).forEach(function (q) { removeStatus(t0, q) }); ugAdd(u, 10);
+      var L = foes(u).filter(function (t) { return !t.dead && !banished(t) && !airborne(t) }), out = [];
+      var r = line({ side: u.side, a: u.i, rk: 'hburst', hf: t0.i, ty: 'damage', tg: L.filter(function (t) { return t.side === 'm' }).map(function (t) { return t.i }), txt: '' });
+      L.forEach(function (t) { var x = dmgOnce(u, t, [{ d: 'p', e: 'light', r: v }], { cr: 0, cd: 0 }, { noReact: true });
+        if (x.miss) { numAdd(t, 0, 'miss'); out.push(t.name + ' 閃開'); return } if (x.void) { out.push(t.name + ' 無效'); return }
+        NC = { el: 'light', dt: 'p', c: x.crit }; var rl = x.amt ? hurt(t, x.amt, u) : 0; out.push(t.name + (x.crit ? ' 暴擊！' : ' ') + rl); addStat(r, u, 'dmg', rl, sk.n); addStat(r, t, 'taken', rl, u.name + ' ' + sk.n); checkDeath(t, r) });
+      r.txt = u.name + ' 引爆了 ' + t0.name + ' 身上的戰旗（討伐解除、奧義值 +10）：' + out.join('、') + ' 傷害'; flushSt(r); flushRel(r); r.hp = hpSnap() }
     function legionPost(u, sk, e) { (D.EFF[sk.id] || []).forEach(function (r) { if (r.effect_kind !== 'bonus') return; if (r.effect === 'pg_add') pgAdd(u, num(r.value) || 1, e, sk.n); if (r.effect === 'dawn_now') dawnTick(u, e, sk.n) }) }
     function huntUg(src, d) { var fl = d.st.filter(function (q) { return !q.paused && q.rows.some(function (r) { return r.k === 'hunt_flag' }) }); if (!fl.length || src._huntA === ACTN) return; src._huntA = ACTN; ugAdd(src, 5); fl.forEach(function (q) { if (q.src && q.src !== src && q.src.side === src.side) ugAdd(q.src, 2) }) }
     /* 逐風追獵者：一次出手結束後結算（整招打完才上標記；爆擊只疊一層風勢；追獵本能追加一箭） */
@@ -863,7 +875,7 @@
           if (u.mst.sp_on_skill && RND() < u.mst.sp_on_skill.ch) { var q0 = u.sp | 0; u.sp = Math.min(SPMAX, q0 + 1); if (u.sp > q0) { numAdd(u, 1, 'sp'); e._spm = (e._spm || []).concat('「' + u.mst.sp_on_skill.n + '」' + u.name + ' SP +1') } }
           if (u.mst.sp_ally_on_skill && RND() < u.mst.sp_ally_on_skill.ch) { var oa = P.filter(function (q) { return !q.dead && !banished(q) }); if (oa.length) { var ob = pickOne(oa); if ((ob.sp | 0) < SPMAX) { ob.sp = (ob.sp | 0) + 1; numAdd(ob, 1, 'sp') } if (u.mst.sp_ally_on_skill.st) u._yyT = ob; /* 餘韻：含自己；招式結束後再給「餘音」 */ e._spm = (e._spm || []).concat('「' + u.mst.sp_ally_on_skill.n + '」' + ob.name + ' SP +1') } }
         } }
-      arcPre(u, sk, e); u._didHeal = 0; doSkill(u, sk, tg, e); genesisPost(u, sk, e); arcPost(u, sk, e); legionPost(u, sk, e);
+      arcPre(u, sk, e); u._didHeal = 0; var hbT = huntBurstPre(u, sk, tg); doSkill(u, sk, tg, e); genesisPost(u, sk, e); arcPost(u, sk, e); legionPost(u, sk, e);
       if (u._didHeal) holyAdd(u, e); u._didHeal = 0; /* 聖光蓄能：用一招治療技能疊 1 層 */
       if (u.side === 'p' && !u.dead) {
         if (sk.ty === 'damage' && u.special) u.special.forEach(function (x) { if (x.k === 'preheat_atk' && RND() < x.v && applyStatus(u, u, '預熱', 3, 1, null)) e.txt += '，「' + (D.SK[x.id] ? D.SK[x.id].n : '錘專精') + '」預熱 +1' }); /* 錘專精：攻擊時 30% 預熱 */
@@ -877,6 +889,7 @@
       flushRel(e);
       if (!e.hp) e.hp = hpSnap();
       wclFlush(); scarFlush();
+      if (hbT && !u.dead) hburstLine(u, hbT, sk); /* 審判之槍：打中有討伐的目標 → 引爆戰旗 */
       /* 光速連攜（幻獸）：這次攻擊後再重複一次同樣的動作（不耗 SP） */
       if (sk.ty === 'damage' && !u.dead && foes(u).length) { var rpS = u.st.filter(function (q) { return !q.paused && q.rows.some(function (r) { return r.k === 'repeat_next' }) })[0];
         if (rpS) { removeStatus(u, rpS); var t2 = tg.filter(function (x) { return !x.dead && !(x.side !== u.side && airborne(x)) }); if (!t2.length) t2 = pickTargets(u, sk, false, false);
