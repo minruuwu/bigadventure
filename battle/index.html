@@ -4097,15 +4097,15 @@ function bloodSigil(d,i,dm){/* 尤里烏斯腐化：腳下浮現血法陣（慢�
   if(dm){for(var j5=0;j5<5;j5++){var b1=-rot*1.3+j5*Math.PI*4/5-Math.PI/2,b2=b1+Math.PI*4/5,q1x=gx+Math.cos(b1)*RU*.78,q1y=gy+Math.sin(b1)*RU*.78*.32,q2x=gx+Math.cos(b2)*RU*.78,q2y=gy+Math.sin(b2)*RU*.78*.32,L5=Math.ceil(Math.hypot(q2x-q1x,(q2y-q1y)*3));for(var q5=0;q5<=L5;q5++)VP(q1x+(q2x-q1x)*q5/L5,q1y+(q2y-q1y)*q5/L5,'#ff2a2a',a*.95)}for(var k6=0;k6<24;k6++){var a6=k6/24*Math.PI*2-rot*.6;VP(gx+Math.cos(a6)*RU*1.12,gy+Math.sin(a6)*RU*1.12*.32,k6%3?'#5a0010':'#ff4a4a',a)}}/* 惡魔法陣：五芒星＋外圈符文 */else for(var tr=0;tr<2;tr++)for(var j=0;j<3;j++){var a1=-rot*1.3+tr*Math.PI/3+j*Math.PI*2/3,a2=a1+Math.PI*2/3,x1=gx+Math.cos(a1)*RU*.78,y1=gy+Math.sin(a1)*RU*.78*.32,x2=gx+Math.cos(a2)*RU*.78,y2=gy+Math.sin(a2)*RU*.78*.32,L=Math.ceil(Math.hypot(x2-x1,(y2-y1)*3));for(var q=0;q<=L;q++)VP(x1+(x2-x1)*q/L,y1+(y2-y1)*q/L,'#e0182e',a*.85)}/* 六芒星 */
   if(hot>0)for(var k2=0;k2<18;k2++){var uu=((d+hsh(k2,3)*700)%700)/700,an3=hsh(k2,5)*Math.PI*2,rr3=RU*hsh(k2,7);VP(gx+Math.cos(an3)*rr3,gy+Math.sin(an3)*rr3*.32-uu*R*1.4,k2%2?'#ff4a5a':'#ffd0d4',a*hot*Math.sin(uu*Math.PI))}/* 血光往上冒 */
   var dd=d-BLDSW;if(dd>=0&&dd<380){var fa=1-dd/380;pctx.save();pctx.globalAlpha=.5*fa;pctx.fillStyle='#d01028';pctx.fillRect(0,0,pfx.width,pfx.height);pctx.restore();var top=gy-msz(m.k)[1]*m.sc*1.4,pw=Math.round(R*.5*fa);for(var yy=top;yy<gy;yy+=1)for(var xx=-pw;xx<=pw;xx++)VP(gx+xx,yy,Math.abs(xx)<pw*.4?'#ffffff':'#ff4a5a',fa*.8);if(dd<300)shakeY=Math.round(Math.sin(dd/14)*3*U*(1-dd/300))}}
-function holyShield(cx,cy,S,al,t){if(al<=0)return;var W=Math.round(S*.78),H=Math.round(S),x0=Math.round(cx-W/2),y0=Math.round(cy-H/2),hw0=W/2;
-  for(var yy=0;yy<H;yy++){var k=yy/H,hw=k<.42?hw0:hw0*Math.pow(Math.max(0,1-(k-.42)/.58),.75);if(hw<.5)continue;
+function holyShield(cx,cy,S,al,t){if(al<=0)return;al*=.85;/* 2026-12：再透明一點 */var W=Math.round(S*.78),H=Math.round(S),x0=Math.round(cx-W/2),y0=Math.round(cy-H/2),hw0=W/2;
+  for(var yy=0;yy<H;yy++){var k=yy/H,hw=k<.6?hw0:hw0*Math.pow(Math.max(0,1-(k-.6)/.4),.7)/* 上面 3/5 直的，下面 2/5 才收尖 */;if(hw<.5)continue;
     for(var xx=-Math.floor(hw);xx<=Math.floor(hw);xx++){var edge=hw-Math.abs(xx)<1.5||yy<1.5,cr=(Math.abs(xx)<1&&yy>H*.14&&yy<H*.72)||(Math.abs(yy-H*.34)<1&&Math.abs(xx)<hw0*.48),
       sh=Math.sin((xx+yy)*.5-t/260)>.92;/* 一道斜光慢慢掃過 */
-      VP(x0+hw0+xx,y0+yy,edge?'#ffc83a':cr?'#ffd86a':sh?'#ffffff':'#fff4cc',al*(edge?1:cr?.95:sh?.8:.4))}
-    VP(x0+hw0-Math.floor(hw)-1,y0+yy,'#fff0a8',al*.45);VP(x0+hw0+Math.floor(hw)+1,y0+yy,'#fff0a8',al*.45)}}/* 外面再一圈淡金光暈，壓在白甲上也看得出來 */
+      VP(x0+hw0+xx,y0+yy,edge?'#f2d04a':cr?'#ffe27a':sh?'#ffffff':'#fff8d8',al*(edge?1:cr?.95:sh?.8:.4))}
+    VP(x0+hw0-Math.floor(hw)-1,y0+yy,'#fff4b8',al*.45);VP(x0+hw0+Math.floor(hw)+1,y0+yy,'#fff4b8',al*.45)}}/* 外面再一圈淡金光暈，壓在白甲上也看得出來 */
 function holyCast(f,d){/* 施放聖光盾衛：光盾從身上浮現（先放大、閃一下），四周冒金色光點 */if(d>900)return;var S=Math.max(16,f.h*.62),cy=f.y-f.h*.5,u=Math.min(1,d/240),sc=.45+.55*(1-Math.pow(1-u,2))+(d<320?Math.sin(u*Math.PI)*.12:0),al=d<240?u:d<560?1:1-(d-560)/340*.55;
   holyShield(f.x,cy,S*sc,al,d);if(d>120&&d<420){var fa=1-(d-120)/300;pctx.globalCompositeOperation='lighter';holyShield(f.x,cy,S*sc+2,fa*.5,d);pctx.globalCompositeOperation='source-over'}
-  for(var k=0;k<10;k++){var a=k/10*Math.PI*2+k,uu=(d-60-k*25)/520;if(uu<0||uu>1)continue;var rr=S*.35+uu*S*.45;VP(f.x+Math.cos(a)*rr,cy+Math.sin(a)*rr*.8-uu*4,k%2?'#ffe27a':'#ffffff',1-uu)}}
+  for(var k=0;k<10;k++){var a=k/10*Math.PI*2+k,uu=(d-60-k*25)/520;if(uu<0||uu>1)continue;var rr=S*.35+uu*S*.45;VP(f.x+Math.cos(a)*rr,cy+Math.sin(a)*rr*.8-uu*4,k%2?'#ffe88a':'#ffffff',1-uu)}}
 function stDraw(sd,x,gy,top,w,t,lf,lt){var f=sd.fx,by=gy-lf,bc=(top+by)/2,T=Math.PI*2;if(f.hflag)hflagDraw(x,gy,top,w,t);j22St(f,x,gy,top,lf,t);j23St(f,x,gy,top,lf,t);j24St(f,x,gy,top,lf,t);
   if(f.fear){/* 恐懼：漫畫式發抖——身體兩側各三條淡灰白短弧線跟著抖，頭旁邊不時滴下藍白冷汗 */var jt=Math.floor(t/60)%2?1:-1,hw=w*.5+4;
     for(var sg4=-1;sg4<=1;sg4+=2)for(var q4=0;q4<3;q4++){var ax=x+sg4*(hw+q4*2)+jt*(q4%2?1:-1)*.6,ay=top+8+q4*6;for(var k4=-2;k4<=2;k4++)VP(ax-sg4*Math.abs(k4)*.6,ay+k4,'#eef2f8',.8-Math.abs(k4)*.12)}/* 迴圈變數不能叫 sd：會蓋掉參數 sd，後面讀 sd 的狀態時整個畫面當掉 */
