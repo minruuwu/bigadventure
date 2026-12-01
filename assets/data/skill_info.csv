@@ -91,9 +91,9 @@ skill089,權能協調,job11,25,passive,,,passive,,,,,,,,,力量的15%加到魔�
 skill090,暴戾斬,job06,1,combat,enemy_single,random,damage,,,p,,2,,,,20%機率暈眩1回合,bloodslash,,,1,single,,2,,,,,,,,,,
 skill091,血腥暴風,job06,5,combat,enemy_all,,damage,,,p,,0.8,,,,每回合造成物理攻擊力30%的物理傷害，與撕裂傷獨立計算,storm,,,0,diamond,2,3,,血,,,,,,,,
 skill092,嚎叫,job06,8,combat,enemy_all,,damage,,,p,,0.5,,,,自身嘲諷2回合：敵人的單體攻擊優先打自己,,,,0,diamond,4,3,1,,,,,,,,,
-skill093,英勇突進,job06,12,combat,enemy_single,random,damage,,,p,,1.8,,,,自身物理減傷+15%，持續2回合,herocharge,,,2,single,,2,,,,,,,,,3,
+skill093,英勇突進,job06,12,combat,enemy_single,random,damage,,,p,,1.8,,,,自身物理減傷+15%，持續2回合,herocharge,,,2,single,,2,,,,,,,,,,
 skill094,怒意,job06,15,combat,self,,buff,,,,,,,,,物理增傷+40%,,,,0,single,,3,,,,,,,,,,
-skill095,榮耀打擊,job06,20,combat,enemy_single,random,damage,,,p,,2.8,,,,我方全體物理攻擊力+10%，持續3回合,glorystrike,,,1,single,,2,2,,,,,,,,1,1
+skill095,榮耀打擊,job06,20,combat,enemy_single,random,damage,,,p,,2.8,,,,我方全體物理攻擊力+10%，持續3回合,glorystrike,,,1,single,,2,2,,,,,,,,,1
 skill096,斧專精,job06,3,passive,,,passive,,,,,,,,,裝備斧時物理攻擊力+8%,,,,,,,,,,,,,,,,,
 skill097,健壯,job06,10,passive,,,passive,,,,,,,,,生命力 +10%,,,,,,,,,,,,,,,,,
 skill098,血氣昇華,job06,25,passive,,,passive,,,,,,,,,體質的50%加到物理攻擊力,,,,,,,,,,,,,,,,,
@@ -102,7 +102,7 @@ skill100,閃電雷雲,job07,5,combat,enemy_all,,damage,,,m,lightning,1.15,,,,,mi
 skill101,龍捲塵沙嵐,job07,8,combat,enemy_all,,damage,,,m,wind,1.05,,,,20%機率目盲2回合,duststorm,,,4,diamond,2,3,,,,,,,,,,
 skill102,元素屏障,job07,12,combat,self,,buff,,,,,,,,,火焰、冰霜、雷電、疾風抗性各+40%，持續3回合,,,,0,single,,3,,,,,,,,,,
 skill103,魔力紊亂,job07,15,combat,enemy_single,random,debuff,,,,,,,,,對敵方隨機一名施加封禁3回合（對Boss機率減半）,,,,4,single,,3,,,,,,,,,,
-skill104,狂龍怒焰,job07,20,combat,enemy_single,random,damage,,,m,fire,3,,,,,firedragon,,,5,line,,2,2,,,,,,,,2,1
+skill104,狂龍怒焰,job07,20,combat,enemy_single,random,damage,,,m,fire,3,,,,,firedragon,,,5,line,,2,2,,,,,,,,,1
 skill105,魔力增幅,job07,3,passive,,,passive,,,,,,,,,魔法增傷 +10%、暴擊傷害 +100%,,,,,,,,,,,,,,,,,
 skill106,杖專精,job07,10,passive,,,passive,,,,,,,,,裝備杖時魔法攻擊力+8%,,,,,,,,,,,,,,,,,
 skill107,元素護體,job07,25,passive,,,passive,,,,,,,,,火焰、冰霜、雷電、疾風抗性各+10%,,,,,,,,,,,,,,,,,
@@ -117,7 +117,7 @@ skill115,三重箭,job08,20,combat,enemy_single,random,damage,,,p,,0.87,,,,,arro
 skill116,自然之心,job08,25,passive,,,passive,,,,,,,,,敏捷的 10% × 5 加到生命力上,,,,,,,,,,,,,,,,,
 skill117,高階恢復術,job09,1,combat,ally_single,lowest_hp,heal,,,m,,1.8,,,,,,,,3,single,,3,,,,,,,,,,
 skill118,治療專精,job09,3,passive,,,passive,,,,,,,,,治療恢復量 +30%（只加成施放當下的恢復，對持續回血無效）,,,,,,,,,,,,,,,,,
-skill119,天罰,job09,5,combat,enemy_all,,damage,,,m,light,1.2,,,,,pillar,,,3,diamond,2,3,,,,,,,,,2,
+skill119,天罰,job09,5,combat,enemy_all,,damage,,,m,light,1.2,,,,,pillar,,,3,diamond,2,3,,,,,,,,,,
 skill120,禮讚禱言,job09,8,combat,ally_single,prefer_without_status,heal,,,m,,1,,,,,,,,3,single,,3,,,,,,,,,,
 skill121,神恩,job09,10,passive,,,passive,,,,,,,,,死亡時 10% 機率以 10% 生命復活（一場最多一次；復活時清除所有增益與減益）,,,,,,,,,,,,,,,,,
 skill122,淨化禱言,job09,12,combat,ally_single,prefer_with_debuff,heal,,,m,,0.5,,,,清除所有減益,,,,4,single,,3,,,,,,,,,,
@@ -140,25 +140,25 @@ skill138,水銀奔流,job10,8,combat,enemy_all,,damage,,,m,,0.3,,,,,missile,3,,4
 skill139,原理,job10,10,passive,,,passive,,,,,,,,,暴擊傷害 +50%,,,,,,,,,,,,,,,,,
 skill140,零度反應,job10,12,combat,enemy_all,,damage,,,m,frost,0.5,,,,,smash,,,4,diamond,2,3,1,,,,,,,,,
 skill141,分析弱點,job10,15,combat,enemy_single,prefer_without_status,debuff,,,,,,,,,,,,,6,single,,3,0,,,,,,,,,
-skill142,熾熵熱線,job10,20,combat,enemy_single,random,damage,,,m,fire,3,,,,,beam,,,7,line,,2,2,,,,,,,,1,1
+skill142,熾熵熱線,job10,20,combat,enemy_single,random,damage,,,m,fire,3,,,,,beam,,,7,line,,2,2,,,,,,,,,1
 skill143,定律,job10,25,passive,,,passive,,,,,,,,,魔法增傷 +10%,,,,,,,,,,,,,,,,,
-skill144,聖光擊,job13,1,combat,enemy_single,random,damage,,,p,light,1.7,,,,,,,1,1,single,,2,,,,,,,,,2,
+skill144,聖光擊,job13,1,combat,enemy_single,random,damage,,,p,light,1.7,,,,,,,1,1,single,,2,,,,,,,,,,
 skill145,槍專精,job13,3,passive,,,passive,,,,,,,,,裝備槍時物理攻擊力 +6%、物理減傷 +3%、魔法減傷 +3%、暴擊率 +10%,,,,,,,,,,,,,,,,,
 skill146,守護誓言,job13,5,combat,self,,buff,,,,,,,,,,,,,0,single,,3,0,,,,,,,,,
 skill147,聖光盾衛,job13,8,combat,self,,buff,,,,,,,,,,,,,0,single,,3,1,,,,,,,,,
 skill148,虔誠靈氣,job13,10,passive,,,passive,,,,,,,,,全體隊友（含自己）物理減傷 +5%、魔法減傷 +5%（靈氣：同種不疊加，聖騎士倒下時消失）,,,,,,,,,,,,,,,,,
 skill149,祝福之錘,job13,12,combat,enemy_all,,damage,,,p,,1.1,,,,,rosehammer,,,5,diamond,1,3,1,,,,,,,,,
-skill150,神聖衝擊,job13,15,combat,enemy_all,,damage,,,p,lightning,1.2,,,,30% 機率麻痺 1 回合（對 Boss 機率減半）,,,,3,diamond,2,3,,,,,,,,,2,
-skill151,至高打擊,job13,20,combat,enemy_single,random,damage,,,p,light,3,,,,自身恢復物理攻擊力 50% 的生命,supreme,,,1,single,,2,2,,,,,,,,3,1
+skill150,神聖衝擊,job13,15,combat,enemy_all,,damage,,,p,lightning,1.2,,,,30% 機率麻痺 1 回合（對 Boss 機率減半）,,,,3,diamond,2,3,,,,,,,,,,
+skill151,至高打擊,job13,20,combat,enemy_single,random,damage,,,p,light,3,,,,自身恢復物理攻擊力 50% 的生命,supreme,,,1,single,,2,2,,,,,,,,,1
 skill152,抵抗靈氣,job13,25,passive,,,passive,,,,,,,,,全體隊友（含自己）七種抗性各 +15%（靈氣：同種不疊加，聖騎士倒下時消失）,,,,,,,,,,,,,,,,,
-skill153,鍛火錘,job14,1,combat,enemy_single,random,damage,,,p,fire,1.7,,,,自己得到 1 層「預熱」,smash,,,1,single,,2,,,,,,,,,2,
+skill153,鍛火錘,job14,1,combat,enemy_single,random,damage,,,p,fire,1.7,,,,自己得到 1 層「預熱」,smash,,,1,single,,2,,,,,,,,,,
 skill154,錘專精,job14,3,passive,,,passive,,,,,,,,,裝備錘時物理攻擊力 +5%、魔法攻擊力 +5%；攻擊時（一招擲一次）30% 機率得到 1 層「預熱」,,,,,,,,,,,,,,,,,
 skill155,武器研磨,job14,5,combat,self,,buff,,,,,,,,,,,,,0,single,,3,,,,,,,,,,
 skill156,冷凝劑,job14,8,combat,enemy_all,,damage,,,m,frost,0.6,,,,自己得到「冷卻」3 回合：清除「過熱」並在期間免疫「過熱」（爆熱保留）,throw,,,3,diamond,1,3,,,,,,,,,,
 skill157,護甲專精,job14,10,passive,,,passive,,,,,,,,,物理減傷 +5%、魔法減傷 +5%,,,,,,,,,,,,,,,,,
-skill158,狂亂錘打,job14,12,combat,enemy_all,,damage,,,p,,0.47,,,,自己得到 1 層「預熱」,frenzyhammer,3,,0,diamond,2,3,,,,,,,,,3,
-skill159,武器破壞,job14,15,combat,enemy_single,random,damage,,,p,,1.7,,,,,,,,2,single,,2,1,,,,,,,,2,
-skill160,法器破壞,job14,20,combat,enemy_single,random,damage,,,p,,1.7,,,,,,,,2,single,,2,1,,,,,,,,2,
+skill158,狂亂錘打,job14,12,combat,enemy_all,,damage,,,p,,0.47,,,,自己得到 1 層「預熱」,frenzyhammer,3,,0,diamond,2,3,,,,,,,,,,
+skill159,武器破壞,job14,15,combat,enemy_single,random,damage,,,p,,1.7,,,,,,,,2,single,,2,1,,,,,,,,,
+skill160,法器破壞,job14,20,combat,enemy_single,random,damage,,,p,,1.7,,,,,,,,2,single,,2,1,,,,,,,,,
 skill161,鍛造專精,job14,25,passive,,,passive,,,,,,,,,暴擊率 +10%、暴擊傷害 +100%；擔任隊長時，戰鬥勝利有 50% 機率讓整場鍛造石變成 1.5 倍（隊友分到的也一起變多，無條件進位）,,,,,,,,,,,,,,,,,
 skill162,英雄之讚美詩,job15,1,combat,ally_all,,buff,,,,,,,,,,,,,0,diamond,4,3,1,,,,,,,,,
 skill163,靈動,job15,3,passive,,,passive,,,,,,,,,閃避率 +10%、暴擊率 +15%,,,,,,,,,,,,,,,,,
@@ -181,11 +181,11 @@ skill179,知識累積,job16,25,passive,,,passive,,,,,,,,,每次輪到自己行�
 skill180,苦痛魔箭,job17,1,combat,enemy_single,random,damage,,,m,dark,1.6,,,,,arrow,,,7,single,,2,,,,,,,,,,
 skill181,邪能充盈,job17,3,passive,,,passive,,,,,,,,,魔法增傷 +10%、暴擊率 +15%,,,,,,,,,,,,,,,,,
 skill182,魔能爆,job17,5,combat,enemy_all,,damage,,,m,dark,0.8,,,,,smash,,,4,diamond,2,3,1,,,,,,,,,
-skill183,血噬詛咒,job17,8,combat,enemy_single,prefer_without_status,damage,,,m,dark,1.4,,,,,missile,,,5,single,,2,,,,,,,,,2,
+skill183,血噬詛咒,job17,8,combat,enemy_single,prefer_without_status,damage,,,m,dark,1.4,,,,,missile,,,5,single,,2,,,,,,,,,,
 skill184,巫術軀體,job17,10,passive,,,passive,,,,,,,,,魔法減傷 +10%,,,,,,,,,,,,,,,,,
 skill185,異界活力,job17,12,combat,self,,buff,,,,,,,,,,,,,0,single,,3,0,,,,,,,,,
 skill186,死靈低語,job17,15,combat,enemy_all,,damage,,,m,dark,0.8,,,,,storm,,,3,diamond,2,3,,亡靈,,,,,,,,
-skill187,邪法矛,job17,20,combat,enemy_single,random,damage,,,m,dark,2.2,,,,目標身上每有 1 個減益，這招傷害 +20%（最多 +100%）；無視目標 30% 黑暗抗性,beam,,,6,line,,2,2,,,,,,,,3,1
+skill187,邪法矛,job17,20,combat,enemy_single,random,damage,,,m,dark,2.2,,,,目標身上每有 1 個減益，這招傷害 +20%（最多 +100%）；無視目標 30% 黑暗抗性,beam,,,6,line,,2,2,,,,,,,,,1
 skill188,竊取精血,job17,25,passive,,,passive,,,,,,,,,造成傷害時，吸收實際傷害的 5% 恢復生命（全體攻擊取加總；只算主動傷害；不擲暴擊、不吃治療加成）,,,,,,,,,,,,,,,,,
 skill189,罪證烙印,job18,1,combat,enemy_single,random,damage,,,p,light,1.5,,,,,,,,7,single,,2,,,,,,,,,,
 skill190,異端追獵,job18,3,passive,,,passive,,,,,,,,,暴擊傷害 +50%,,,,,,,,,,,,,,,,,
@@ -212,7 +212,7 @@ skill210,萬物復甦,job20,8,combat,ally_all,,buff,,,,,,,,,施放時全隊（�
 skill211,治療大師,job20,10,passive,,,passive,,,,,,,,,治療恢復量 +30%（只加成施放當下的恢復，對持續回血無效）、魔法攻擊力 +10%,,,,,,,,,,,,,,,,,
 skill212,森之庇護,job20,12,combat,ally_all,,buff,,,,,,,,,另外給每人 1 片「樹之恩」（3 回合）,,,,3,diamond,3,3,,,,,,,,,,
 skill213,生命綻放,job20,15,combat,ally_all,,heal,,,m,,1.2,,,,身上有持續回復的隊友，這次多恢復 30%,,,,3,diamond,3,3,,,,,,,,,,
-skill214,大地之怒,job20,20,combat,enemy_single,random,damage,,,m,nature,3,,,,我方全體各恢復魔法攻擊力 40% 的生命,pillar,,,5,diamond,1,2,2,,,,,,,,3,1
+skill214,大地之怒,job20,20,combat,enemy_single,random,damage,,,m,nature,3,,,,我方全體各恢復魔法攻擊力 40% 的生命,pillar,,,5,diamond,1,2,2,,,,,,,,,1
 skill215,樹之恩,job20,25,passive,,,passive,,,,,,,,,每次輪到自己行動時（被暈眩、睡眠也會）得到 1 片「樹之恩」，持續到下次行動：擋下一次新的負面狀態（已經在身上的不會消除）,,,,,,,,,,,,,,,,,
 skill216,酸液,monster,0,combat,enemy_all,,damage,,,p,nature,1.4,,,,怪物技能（比照催化酸雨）,throw,,,3,diamond,2,3,,,,,,,,,,
 skill217,再生,monster,0,combat,ally_single,lowest_hp,heal,,,m,,0,,,,怪物技能（比照再生藥劑）,,,,3,single,,3,,,,,,,,,,

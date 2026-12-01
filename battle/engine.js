@@ -507,7 +507,7 @@
         var gk = GSK; if (!(gk && gk.gp)) amt = Math.max(1, Math.round(amt * 0.2)); /* 有盾：該段傷害減 80%（無視防盾的招式不減） */
         if (d._gS !== SEGN) { d._gS = SEGN; if (d._gA !== ACTN) { d._gA = ACTN; d._gN = 0; d._gK = null }
           var take = 1; if (gk && gk.gb) { var key = gk.id + '@' + ACTN; take = d._gK === key ? 0 : gk.gb; d._gK = key } /* 指定破盾層數的招式：整招對這個目標扣一次 */
-          take = Math.min(take, 3 - d._gN, d.guard); /* 每次行動最多扣 3 層 */
+          take = Math.min(take, 2 - d._gN, d.guard); /* 每次行動最多扣 2 層 */
           if (take > 0) { d._gN += take; d.guard -= take; if (d.guard <= 0) guardBreak(d, src) } } }
       if (!dot && src && amt > 0 && src.side !== d.side) huntUg(src, d); /* 討伐：打插旗的敵人加奧義值 */
       var left = amt; if (src && amt > 0 && src !== d) d._lh = src; /* 記下最後打到牠的人（擊殺 +1 SP） */
