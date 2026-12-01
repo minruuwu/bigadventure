@@ -140,7 +140,7 @@ skill138,水銀奔流,job10,8,combat,enemy_all,,damage,,,m,,0.3,,,,,missile,3,,4
 skill139,原理,job10,10,passive,,,passive,,,,,,,,,暴擊傷害 +50%,,,,,,,,,,,,,,,,,
 skill140,零度反應,job10,12,combat,enemy_all,,damage,,,m,frost,0.5,,,,,smash,,,4,diamond,2,3,1,,,,,,,,,
 skill141,分析弱點,job10,15,combat,enemy_single,prefer_without_status,debuff,,,,,,,,,,,,,6,single,,3,0,,,,,,,,,
-skill142,熾熵熱線,job10,20,combat,enemy_single,random,damage,,,m,fire,3,,,,,beam,,,7,line,,2,2,,,,,,,,,1
+skill142,熾熵熱線,job10,20,combat,enemy_single,random,damage,,,m,fire,3,,,,,heatray,,,7,line,,2,2,,,,,,,,,1
 skill143,定律,job10,25,passive,,,passive,,,,,,,,,魔法增傷 +10%,,,,,,,,,,,,,,,,,
 skill144,聖光擊,job13,1,combat,enemy_single,random,damage,,,p,light,1.7,,,,,,,1,1,single,,2,,,,,,,,,,
 skill145,槍專精,job13,3,passive,,,passive,,,,,,,,,裝備槍時物理攻擊力 +6%、物理減傷 +3%、魔法減傷 +3%、暴擊率 +10%,,,,,,,,,,,,,,,,,
