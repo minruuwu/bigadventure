@@ -109,7 +109,7 @@
       if (e.condition && /^weapon/.test(e.condition) && e.condition !== ws) return;
       var v = num(e.value);
       if (/^status:/.test(e.condition || '')) { cpas.push({ id: id, k: e.effect, v: v, sts: e.condition.slice(7).split('|').map(function (x) { return x.trim() }).filter(Boolean) }); return } /* 怒戰英豪：condition = status:怒意|戰意，身上有其中一個才算（同一招只算一次） */
-      if (e.trigger || ['revive_self', 'forge_bonus', 'exp_bonus', 'apply_status', 'elem_orb', 'deep_freeze', 'sp_elem', 'crit_wind', 'prey_mark', 'over_grace', 'holy_stack', 'sp_support', 'red_refine', 'eq_exchange', 'arc_barrier', 'wpn_infuse', 'arc_burst', 'lushan', 'st_immune', 'preheat_atk', 'cd_ramp', 'leaf_turn', 'pg_turn'].indexOf(e.effect) >= 0) { special.push({ id: id, k: e.effect, v: v, ch: num(e.trigger_chance) || 1, tr: e.trigger, st: e.status_name, turns: e.turns, cond: e.condition, el: e.element, dt: e.dmg_type, tg: e.target }); return }
+      if (e.trigger || ['revive_self', 'forge_bonus', 'exp_bonus', 'apply_status', 'elem_orb', 'deep_freeze', 'sp_elem', 'crit_wind', 'prey_mark', 'over_grace', 'holy_stack', 'sp_support', 'red_refine', 'eq_exchange', 'arc_barrier', 'wpn_infuse', 'arc_burst', 'lushan', 'st_immune', 'preheat_atk', 'cd_ramp', 'leaf_turn', 'pg_turn', 'blood_oath'].indexOf(e.effect) >= 0) { special.push({ id: id, k: e.effect, v: v, ch: num(e.trigger_chance) || 1, tr: e.trigger, st: e.status_name, turns: e.turns, cond: e.condition, el: e.element, dt: e.dmg_type, tg: e.target }); return }
       self[e.effect] = (self[e.effect] || 0) + v;
       if (e.target === 'ally_all') aura.push({ id: id, k: e.effect, v: v });
       else if (['lifesteal', 'extra_dmg', 'heal_echo', 'auto_cleanse'].indexOf(e.effect) >= 0) special.push({ id: id, k: e.effect, v: v, el: e.element, dt: e.dmg_type });
@@ -615,6 +615,8 @@
       if (sf && (u.souls || []).length) { var sv0 = u.souls.shift(); u.hp = Math.max(1, Math.round(u.b.mhp * sf.v)); if (u.gmax) { u.guard = u.gmax; u.st = u.st.filter(function (q) { return q.n !== '破防' }) } /* 魂火復活：防盾值補滿 */ if (e) (e.hz = e.hz || []).push(u.i); /* 打倒他的那一招：血條先歸零 */ reQ.push([u, sv0, u.souls.length, u.hp]); return false } /* 火焰獻祭：吞一顆魂火復活，狀態保留 */
       var g = u.special.filter(function (x) { return x.k === 'revive_self' })[0];
       if (g && !u.flags.grace) { u.flags.grace = 1; if (RND() < g.ch) { revive(u, g.v, D.SK[g.id] ? D.SK[g.id].n : '神恩', e, 1); return false } }
+      if (u.side === 'p' && !swallowed(u) && !(u.flags && u.flags.r17 >= 99)) { var bo = null; P.forEach(function (L) { if (bo || L === u || L.dead || banished(L) || L.hp <= 1) return; var x = (L.special || []).filter(function (q) { return q.k === 'blood_oath' })[0]; if (!x || L.st.some(function (q) { return q.n === '聖血誓約' })) return; if (RND() < x.ch) bo = [L, x] });
+        if (bo) { var L9 = bo[0], cost = Math.min(L9.hp - 1, Math.round(L9.hp * (bo[1].v || 0.3))); L9.hp -= cost; revive(u, 0.3, '聖血誓約', e, 0); applyStatus(L9, L9, '聖血誓約', 3, 1, null, null, true); if (e) { e.boath = [L9.i, u.i]; e.txt += '（' + L9.name + ' 讓渡 ' + cost + ' 生命，獲得「聖血誓約」）' } return false } } /* 聖血誓約：隊友倒下時 20% 讓渡自己當下 30% 生命，讓他以 30% 生命復活 */
       u.dead = true; u.st = []; u.prism = null; u.clone = null; /* 本尊倒下：稜鏡、分身一起消失 */
       redRefine(e, u.side, u.i);
       if (u.side === 'm' && (u.special || []).some(function (x) { return x.k === 'death_boom' })) booms.push(u);
