@@ -1204,6 +1204,7 @@
       var effs = D.EFF[sk.id] || [], parts = [];
       var charmed = ctrl(u, 'charm');
       var bonus = {}; effs.forEach(function (r) { if (r.effect_kind === 'bonus') bonus[r.effect] = r });
+      var gspN = 0; if (bonus.guard_spend && u.pgm) { gspN = u.pg | 0; u.pg = 0; e.gsp = [u.i, gspN]; if (gspN) (e._x = e._x || []).push(u.name + ' 消耗 ' + gspN + ' 層防盾值') } /* 聖戰衝鋒：消耗所有防盾值，每層倍率 +0.2、暴擊率 +15%、暴擊傷害 +50% */
       /* 代價（奉獻詩歌） */
       var sac = 0; effs.forEach(function (r) { if (r.effect_kind === 'cost' && r.effect === 'hp_cur') { sac = Math.max(0, Math.min(Math.floor(u.hp * num(r.value)), Math.ceil(u.hp) - 1)); u.hp -= sac; e.txt += '，犧牲 ' + sac + ' 生命'; if (sac > 0) onHurt(u) } /* 不會扣死；算受到傷害（觸發精通） */ });
       if (sk.ty === 'damage') {
@@ -1246,10 +1247,11 @@
             if (bonus.sure_crit_low_hp && t.hp / t.b.mhp < (num(bonus.sure_crit_low_hp.value) || 0.3)) sc = true;
             if (u.mst && u.mst.dmg_vs_debuffed && debuffs(t).length) mult += u.mst.dmg_vs_debuffed.v; /* 審判之眼 */
             var pvT = u.side === 'p' ? preyV(t, u) : 0; mult += pvT; /* 獵物標記 +15% */
+            if (gspN) { var gsv = String(bonus.guard_spend.value || '0.2/0.15/0.5').split('/').map(Number), rs8 = sk.parts.reduce(function (s, q) { return s + (q.r || 0) }, 0) || 1; mult += gspN * gsv[0] / rs8; xc += gspN * gsv[1] }
             if (u.special) u.special.forEach(function (s9) { if (s9.k === 'lushan') mult += scarN(t, u) * s9.v }); /* 廬山一劍痕：目標身上自己的劍痕每道 +8%（打之前算） */
             if (bonus.wind_stack_dmg) mult += Math.min(windN(u) * num(bonus.wind_stack_dmg.value), num(bonus.wind_stack_dmg.condition) || 9) / ((sk.parts[0] || {}).r || 1); /* 風靈驟雨：每層風勢倍率 +0.1 */
             if (u.mst && u.mst.dmg_vs_low && t.hp / t.b.mhp < (u.mst.dmg_vs_low.v2 || 0.4)) mult += u.mst.dmg_vs_low.v; /* 致命要害 */
-            var x = dmgOnce(u, t, hP, sk, { mult: mult, extraCrit: xc, sureCrit: sc, resPierce: bonus.res_pierce ? num(bonus.res_pierce.value) : 0, redPierce: bonus.red_pierce ? num(bonus.red_pierce.value) : 0, resIgnore: !!bonus.res_ignore, resCut: bonus.res_pierce ? num(bonus.res_pierce.value) : 0, hitAdd: pvT ? 0.1 : 0, cdAdd: bonus.cd_low_hp && t.hp / t.b.mhp < (num(bonus.cd_low_hp.condition) || 0.5) ? num(bonus.cd_low_hp.value) : 0 }); /* res_pierce：計算時視為目標屬性抗性少 value（極光女神之寬恕） */
+            var x = dmgOnce(u, t, hP, sk, { mult: mult, extraCrit: xc, sureCrit: sc, resPierce: bonus.res_pierce ? num(bonus.res_pierce.value) : 0, redPierce: bonus.red_pierce ? num(bonus.red_pierce.value) : 0, resIgnore: !!bonus.res_ignore, resCut: bonus.res_pierce ? num(bonus.res_pierce.value) : 0, hitAdd: pvT ? 0.1 : 0, cdAdd: (bonus.cd_low_hp && t.hp / t.b.mhp < (num(bonus.cd_low_hp.condition) || 0.5) ? num(bonus.cd_low_hp.value) : 0) + (gspN ? gspN * (String(bonus.guard_spend.value || '0.2/0.15/0.5').split('/').map(Number)[2]) : 0) }); /* res_pierce：計算時視為目標屬性抗性少 value（極光女神之寬恕） */
             var rec = perT[t.i + t.side];
             if (x.void) { rec.hs.push('無效'); numAdd(t, 0, 'void', { h: h }); return }
             if (x.miss) { rec.hs.push('閃開'); numAdd(t, 0, 'miss', { h: h }); return }
