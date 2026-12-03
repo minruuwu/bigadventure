@@ -737,8 +737,8 @@ skill564,明心鏡止水,status,明鏡止水,self,99,,,,,,,,,
 skill564,明心鏡止水,use_if,,,,,debuff_or_sp,2,,,,,,
 skill565,白虎凶牙噬,bonus,,,,,scar,1,,,,,,
 skill565,白虎凶牙噬,bonus,,,,,cd_low_hp,2,,,,,,0.5
-skill566,無我天華繚亂,bonus,,,,,seg_split,0.25|0.25|0.25|0.25|0.25|0.25|0.25|0.25|0.25|0.25|0.25|0.25|0.25|0.25|1,,,,,,
-skill566,無我天華繚亂,bonus,,,,,scar_detonate_all,1,,,,,,
+skill566,無想天華繚亂,bonus,,,,,seg_split,0.25|0.25|0.25|0.25|0.25|0.25|0.25|0.25|0.25|0.25|0.25|0.25|0.25|0.25|1,,,,,,
+skill566,無想天華繚亂,bonus,,,,,scar_detonate_all,1,,,,,,
 skill567,劍心通明,passive,,,,,st_immune,1,,,,,,charm|fear|confuse|sleep|魅惑|恐懼|混亂|睡眠|目盲
 skill567,劍心通明,passive,,,,,fire_res_rate,0.1,,,,,,
 skill567,劍心通明,passive,,,,,frost_res_rate,0.1,,,,,,
