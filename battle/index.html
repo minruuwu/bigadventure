@@ -3011,13 +3011,15 @@ function j29Step(e,d){var L=e.lcn?LCN.end:e.fhm?FHM.end:TBL.end;if(d<0||d>L)retu
 function j29Tc(e){var C=null;(e.tg||[]).some(function(i){var q=j21Mon(i);if(q){C=[q.x,q.gy-q.th*.5,q];return true}});return C}
 /* 光鑄大砲：底座、木柱、圓球砲身、斜斜的砲管（全部用光勾邊，內部半透明橘金） */
 function lcnDraw(bx,gy,ang,a,rec,t){if(a<=0)return;var px=bx+2-Math.cos(ang)*rec,py=gy-17-Math.sin(ang)*rec;pctx.save();pctx.globalAlpha=1;pctx.globalCompositeOperation='lighter';
-  pctx.fillStyle='rgba(255,170,60,'+.32*a+')';pctx.strokeStyle='rgba(255,236,180,'+.95*a+')';pctx.lineWidth=1.2*U;
-  pctx.beginPath();pctx.ellipse(bx*U,(gy-2)*U,13*U,3.4*U,0,0,Math.PI*2);pctx.fill();pctx.stroke();/* 底座 */
-  pctx.beginPath();pctx.rect((bx-3)*U,(gy-14)*U,7*U,12*U);pctx.fill();pctx.stroke();/* 木柱 */
-  pctx.save();pctx.translate(px*U,py*U);pctx.rotate(ang);pctx.beginPath();pctx.moveTo(0,-4.2*U);pctx.lineTo(20*U,-3.4*U);pctx.lineTo(20*U,3.4*U);pctx.lineTo(0,4.2*U);pctx.closePath();pctx.fill();pctx.stroke();
-  pctx.beginPath();pctx.rect(19*U,-5.2*U,4*U,10.4*U);pctx.fill();pctx.stroke();pctx.beginPath();pctx.rect(8*U,-4.4*U,2.2*U,8.8*U);pctx.stroke();pctx.restore();/* 砲管＋砲口環＋中間箍 */
-  pctx.beginPath();pctx.arc((px-2)*U,py*U,7*U,0,Math.PI*2);pctx.fill();pctx.stroke();pctx.restore();/* 圓球砲身 */
-  rxGlyph(px-2,py,'fire',a*(.65+.35*Math.sin(t/120)),.6);return[px+Math.cos(ang)*23,py+Math.sin(ang)*23]}
+  pctx.fillStyle='rgba(255,170,60,'+.32*a+')';pctx.strokeStyle='rgba(255,236,180,'+.95*a+')';pctx.lineWidth=1.2*U;pctx.lineJoin='round';
+  pctx.beginPath();pctx.ellipse(bx*U,(gy-2)*U,13*U,3.4*U,0,0,Math.PI*2);pctx.fill();pctx.stroke();/* 最底下圓形底盤 */
+  pctx.beginPath();pctx.moveTo((bx-8)*U,(gy-3)*U);pctx.lineTo((bx+8)*U,(gy-3)*U);pctx.lineTo((bx+4)*U,(gy-15)*U);pctx.lineTo((bx-4)*U,(gy-15)*U);pctx.closePath();pctx.fill();pctx.stroke();/* 上面接梯形座（下寬上窄） */
+  pctx.save();pctx.translate(px*U,py*U);pctx.rotate(ang);
+  pctx.beginPath();pctx.moveTo(-13*U,-4*U);pctx.lineTo(1*U,-7*U);pctx.lineTo(1*U,7*U);pctx.lineTo(-13*U,4*U);pctx.closePath();pctx.fill();pctx.stroke();/* 砲身後段：梯形，短邊在左 */
+  pctx.beginPath();pctx.moveTo(1*U,-4.6*U);pctx.lineTo(21*U,-3.6*U);pctx.lineTo(21*U,3.6*U);pctx.lineTo(1*U,4.6*U);pctx.closePath();pctx.fill();pctx.stroke();
+  pctx.beginPath();pctx.rect(20*U,-5.4*U,4*U,10.8*U);pctx.fill();pctx.stroke();pctx.beginPath();pctx.rect(9*U,-4.4*U,2.2*U,8.8*U);pctx.stroke();pctx.restore();/* 砲管＋砲口環＋中間箍 */
+  pctx.restore();var gx=px+Math.cos(ang)*-6,gyy=py+Math.sin(ang)*-6;rxGlyph(gx,gyy,'fire',a*(.65+.35*Math.sin(t/120)),.6);return[px+Math.cos(ang)*24,py+Math.sin(ang)*24]}
+
 function lcnFx(e,d){var H=posOf(e.a),C=j29Tc(e);if(!H||!C)return;var fa=FXA;FXA=1;var lx=j29Step(e,d)||0,bx=H[0]+lx+24,gy=H[1],now=performance.now(),ang=Math.max(-.5,Math.min(.25,Math.atan2(C[1]-(gy-17),C[0]-(bx+2))));
   if(d>=LCN.ring&&d<LCN.dis+200){var ra=Math.min(1,(d-LCN.ring)/200)*(d<LCN.dis?1:1-(d-LCN.dis)/200);bRing(bx,gy-1,14,'#ffb050',ra*.8,.3);bRing(bx,gy-1,11,'#ffe0a0',ra*.6,.3);for(var r=0;r<8;r++){var an=r/8*6.283+now/600;VP(bx+Math.cos(an)*12.5,gy-1+Math.sin(an)*3.8,'#fff0c0',ra)}}/* 地上的符文陣 */
   var ca=d<LCN.conv?0:d<LCN.convE?ease((d-LCN.conv)/(LCN.convE-LCN.conv)):d<LCN.dis?1:Math.max(0,1-(d-LCN.dis)/(LCN.end-LCN.dis-50));
@@ -3031,12 +3033,16 @@ function lcnFx(e,d){var H=posOf(e.a),C=j29Tc(e);if(!H||!C)return;var fa=FXA;FXA=
   FXA=fa}
 /* 冰錘：握柄一端是支點，錘頭在另一端；轉動角度做出揚起 → 砸下 */
 function fhmGeo(e){if(!e._fg){var xs=[],gys=[],tws=0;(e.tg||[]).forEach(function(i){var q=j21Mon(i);if(q){xs.push(q.x);gys.push(q.gy);tws=Math.max(tws,q.tw)}});if(!xs.length)return null;var cx=(Math.min.apply(null,xs)+Math.max.apply(null,xs))/2,gy=Math.max.apply(null,gys),span=Math.max.apply(null,xs)-Math.min.apply(null,xs)+tws,hw=Math.max(42,Math.min(72,span*.7)),hh=hw*.6,Lh=hw*1.35,I=[cx,gy-hh*.5],Pv=[I[0]-Lh*.76,I[1]-Lh*.64];e._fg={I:I,P:Pv,Lh:Lh,hw:hw,hh:hh,a1:Math.atan2(I[1]-Pv[1],I[0]-Pv[0]),gy:gy,cx:cx,span:span}}return e._fg}
-function fhmDraw(G,ang,a,t){if(a<=0)return;pctx.save();pctx.globalAlpha=1;pctx.translate(G.P[0]*U,G.P[1]*U);pctx.rotate(ang);pctx.globalCompositeOperation='lighter';
-  pctx.fillStyle='rgba(150,215,255,'+.28*a+')';pctx.strokeStyle='rgba(235,250,255,'+.95*a+')';pctx.lineWidth=1.3*U;pctx.beginPath();pctx.rect(0,-2.2*U,(G.Lh-G.hh*.5)*U,4.4*U);pctx.fill();pctx.stroke();/* 握柄 */
-  var x0=(G.Lh-G.hh*.5)*U,w=G.hh*U,h=G.hw*U;pctx.fillStyle='rgba(170,225,255,'+.42*a+')';pctx.beginPath();pctx.moveTo(x0,-h/2+3*U);pctx.lineTo(x0+3*U,-h/2);pctx.lineTo(x0+w-3*U,-h/2);pctx.lineTo(x0+w,-h/2+3*U);pctx.lineTo(x0+w,h/2-3*U);pctx.lineTo(x0+w-3*U,h/2);pctx.lineTo(x0+3*U,h/2);pctx.lineTo(x0,h/2-3*U);pctx.closePath();pctx.fill();pctx.stroke();/* 錘頭：切角的方塊 */
-  pctx.strokeStyle='rgba(255,255,255,'+.55*a+')';pctx.lineWidth=.8*U;pctx.beginPath();pctx.moveTo(x0+w*.25,-h/2);pctx.lineTo(x0+w*.5,-h*.1);pctx.lineTo(x0+w*.3,h/2);pctx.moveTo(x0+w*.5,-h*.1);pctx.lineTo(x0+w*.85,h*.2);pctx.stroke();/* 冰晶紋 */
-  var fl=(t/90)%1;pctx.fillStyle='rgba(255,255,255,'+.35*a+')';pctx.fillRect(x0+w*fl*.8,-h/2,w*.12,h);pctx.restore();/* 表面流光 */
-  var hc=[G.P[0]+Math.cos(ang)*G.Lh,G.P[1]+Math.sin(ang)*G.Lh];rxGlyph(hc[0],hc[1],'frost',a*(.6+.4*Math.sin(t/140)),1);return hc}
+function fhmDraw(G,ang,a,t){if(a<=0)return;pctx.save();pctx.globalAlpha=1;pctx.translate(G.P[0]*U,G.P[1]*U);pctx.rotate(ang);pctx.globalCompositeOperation='lighter';pctx.lineJoin='round';
+  var st='rgba(235,250,255,'+.95*a+')',fA='rgba(150,215,255,'+.3*a+')',fB='rgba(200,240,255,'+.5*a+')',L=G.Lh,W=G.hw,T=G.hh,cw=T*.55,ew=T,el=W*.24,hx=L-cw/2;
+  function rr(x,y,w,h,r,f){pctx.beginPath();pctx.moveTo((x+r)*U,y*U);pctx.lineTo((x+w-r)*U,y*U);pctx.quadraticCurveTo((x+w)*U,y*U,(x+w)*U,(y+r)*U);pctx.lineTo((x+w)*U,(y+h-r)*U);pctx.quadraticCurveTo((x+w)*U,(y+h)*U,(x+w-r)*U,(y+h)*U);pctx.lineTo((x+r)*U,(y+h)*U);pctx.quadraticCurveTo(x*U,(y+h)*U,x*U,(y+h-r)*U);pctx.lineTo(x*U,(y+r)*U);pctx.quadraticCurveTo(x*U,y*U,(x+r)*U,y*U);pctx.closePath();pctx.fillStyle=f;pctx.fill();pctx.strokeStyle=st;pctx.lineWidth=1.2*U;pctx.stroke()}
+  pctx.beginPath();pctx.moveTo(-2.5*U,3.2*U);pctx.lineTo(0,-1.8*U);pctx.lineTo(0,1.8*U);pctx.closePath();
+  rr(-3,-3,4,6,1.2,fB);/* 柄尾的小圓頭 */rr(0,-1.8,hx,3.6,1,fA);/* 握柄 */rr(L*.12,-2.4,3,4.8,.8,fB);rr(hx-T*.5,-2.4,3,4.8,.8,fB);/* 握柄上兩道箍 */
+  rr(L-cw/2,-W/2+el*.6,cw,W-el*1.2,1.5,fB);/* 錘頭中段 */rr(L-ew/2,-W/2,ew,el,ew*.3,fA);rr(L-ew/2,W/2-el,ew,el,ew*.3,fA);/* 兩端的圓鼓錘面（比中段粗） */
+  pctx.strokeStyle='rgba(255,255,255,'+.55*a+')';pctx.lineWidth=.8*U;pctx.beginPath();pctx.moveTo((L-ew*.3)*U,(-W/2+el*.3)*U);pctx.lineTo((L+ew*.2)*U,(-W/2+el*.7)*U);pctx.moveTo((L-ew*.25)*U,(W/2-el*.6)*U);pctx.lineTo((L+ew*.25)*U,(W/2-el*.25)*U);pctx.stroke();/* 冰晶紋 */
+  var fl=(t/90)%1;pctx.fillStyle='rgba(255,255,255,'+.3*a+')';pctx.fillRect((L-ew/2)*U,(-W/2+W*fl*.85)*U,ew*U,W*.1*U);pctx.restore();/* 表面流光 */
+  var hc=[G.P[0]+Math.cos(ang)*L,G.P[1]+Math.sin(ang)*L];rxGlyph(hc[0],hc[1],'frost',a*(.6+.4*Math.sin(t/140)),1);return hc}
+
 function fhmFx(e,d){var G=fhmGeo(e);if(!G)return;var fa=FXA;FXA=1;var now=performance.now(),a0=-Math.PI*.56,a2=-Math.PI*.66,ang=d<FHM.hold?a0:d<FHM.swing?lerp(a0,a2,ease((d-FHM.hold)/(FHM.swing-FHM.hold))):lerp(a2,G.a1,Math.pow(Math.min(1,(d-FHM.swing)/(FHM.hit-FHM.swing)),2));
   if(d>=FHM.conv-150&&d<FHM.convE){for(var p=0;p<26;p++){var u=Math.min(1,Math.max(0,(d-FHM.conv+150-hsh(p,4)*250)/420)),sx=G.P[0]+(hsh(p,2)-.5)*G.span*1.4,sy=G.P[1]+(hsh(2,p)-.3)*G.Lh,tt=.55+hsh(p,9)*.5,tx=G.P[0]+Math.cos(a0)*G.Lh*tt,ty=G.P[1]+Math.sin(a0)*G.Lh*tt;if(u>0&&u<1)VP(lerp(sx,tx,ease(u)),lerp(sy,ty,ease(u)),p%2?'#ffffff':'#9fe0ff',1-u*.3)}}/* 光點匯聚 */
   var ca=d<FHM.conv?0:d<FHM.convE?ease((d-FHM.conv)/(FHM.convE-FHM.conv)):d<FHM.hit?1:0;if(ca>0){var hc=fhmDraw(G,ang,ca,now);if(d>=FHM.hold&&d<FHM.swing)for(var f=0;f<6;f++){var fu=((now+f*170)%900)/900;VP(hc[0]+(hsh(f,6)-.5)*G.hw,hc[1]+fu*26,'#e8f8ff',(1-fu)*.8)}/* 頓住時霜屑往下飄 */
@@ -3047,15 +3053,17 @@ function fhmFx(e,d){var G=fhmGeo(e);if(!G)return;var fa=FXA;FXA=1;var now=perfor
     if(dh<1050){var fa3=dh<200?dh/200:1-(dh-200)/850;pctx.save();pctx.globalAlpha=Math.max(0,fa3)*.32;pctx.fillStyle='#dff4ff';pctx.beginPath();pctx.ellipse(G.cx*U,(G.gy-1)*U,G.span*.6*U,5*U,0,0,Math.PI*2);pctx.fill();pctx.restore()}}/* 地上殘留薄霜 */
   FXA=fa}
 /* 雷電迴旋刃 */
-function tblDisc(x,y,a,t,r){if(a<=0)return;r=r||5;var sp=t/40;glowAt(x,y,r+4,'rgba(255,250,210,.8)','rgba(255,220,60,.3)',a*.8);for(var k=0;k<24;k++){var an=k/24*6.283+sp,rr=r+(k%3===0?1.4:0);VP(x+Math.cos(an)*rr,y+Math.sin(an)*rr,k%3===0?'#ffffff':'#ffe34d',a)}for(var s=0;s<3;s++){var an2=s/3*6.283+sp*1.3;bLine(x,y,x+Math.cos(an2)*(r-1.5),y+Math.sin(an2)*(r-1.5),'#fff6b0',a*.8,1)}VP(x,y,'#ffffff',a)}
-function tblPos(e,j,d){var H=posOf(e.a),C=j29Tc(e);if(!H||!C)return null;var lx=j29Step(e,d)||0,S=[H[0]+lx+16,H[1]-26+j*7],T=[C[0],C[1]],t0=TBL.thr+j*TBL.gap,q=d-t0;if(q<0)return{p:S,ph:0};var off=[-40,36,0,-70][j];
+function tblDisc(x,y,a,t,r){if(a<=0)return;r=r||10;var sp=t/40,N=Math.round(r*5);glowAt(x,y,r+6,'rgba(255,250,210,.85)','rgba(255,220,60,.32)',a*.85);for(var k=0;k<N;k++){var an=k/N*6.283+sp,spk=k%Math.max(3,Math.round(N/8))===0,rr=r+(spk?2.4:0);VP(x+Math.cos(an)*rr,y+Math.sin(an)*rr,spk?'#ffffff':'#ffe34d',a);if(!spk)VP(x+Math.cos(an)*(r-1),y+Math.sin(an)*(r-1),'#fff6b0',a*.6)}/* 刃緣＋刃尖 */
+  for(var s2=0;s2<4;s2++){var an2=s2/4*6.283+sp*1.3;bLine(x,y,x+Math.cos(an2)*(r-2),y+Math.sin(an2)*(r-2),'#fff6b0',a*.85,1)}for(var k2=0;k2<12;k2++){var a3=k2/12*6.283-sp;VP(x+Math.cos(a3)*r*.4,y+Math.sin(a3)*r*.4,'#ffe34d',a*.8)}VR(x-1,y-1,2,2,'#ffffff',a);if((Math.floor(t/60))%2)bLine(x+r*.2,y-r*.9,x-r*.3,y-r*1.4,'#ffffff',a*.7,1)}
+
+function tblPos(e,j,d){var H=posOf(e.a),C=j29Tc(e);if(!H||!C)return null;var lx=j29Step(e,d)||0,S=[H[0]+lx+24+(j===1||j===2?7:0),H[1]-52+j*15],T=[C[0],C[1]],t0=TBL.thr+j*TBL.gap,q=d-t0;if(q<0)return{p:S,ph:0};var off=[-40,36,0,-70][j];
   if(q<TBL.fly){var u=q/TBL.fly,mx=(S[0]+T[0])/2,my=(S[1]+T[1])/2+off;return{p:[(1-u)*(1-u)*S[0]+2*u*(1-u)*mx+u*u*T[0],(1-u)*(1-u)*S[1]+2*u*(1-u)*my+u*u*T[1]],ph:1,u:u}}
   if(q<TBL.fly+TBL.back){var u2=(q-TBL.fly)/TBL.back,my2=(S[1]+T[1])/2-off*.5;return{p:[lerp(T[0],S[0],u2),lerp(T[1],S[1],u2)+Math.sin(u2*Math.PI)*-off*.3],ph:2,u:u2}}return{p:S,ph:3}}
 function tblFx(e,d){var fa=FXA;FXA=1;var now=performance.now(),C=j29Tc(e);if(!C){FXA=fa;return}
   for(var j=0;j<4;j++){var P=tblPos(e,j,d);if(!P)continue;var a=d<TBL.form?0:d<TBL.formE?ease((d-TBL.form-j*60)/(TBL.formE-TBL.form-180)):1;a=Math.max(0,Math.min(1,a));if(P.ph===2)a*=1-P.u;if(P.ph===3)a=0;if(a<=0)continue;
     if(d<TBL.formE&&a<1)glowAt(P.p[0],P.p[1],3+a*3,'rgba(255,255,240,1)','rgba(255,220,60,.4)',1-a*.5);
-    if(P.ph>=1)for(var g=1;g<6;g++){var Pg=tblPos(e,j,d-g*22);if(Pg&&Pg.ph>=1&&Pg.ph<3)tblDisc(Pg.p[0],Pg.p[1],a*(1-g/6)*.45,now,6)}/* 黃色電光殘影 */
-    tblDisc(P.p[0],P.p[1],a,now,7);
+    if(P.ph>=1)for(var g=1;g<6;g++){var Pg=tblPos(e,j,d-g*22);if(Pg&&Pg.ph>=1&&Pg.ph<3)tblDisc(Pg.p[0],Pg.p[1],a*(1-g/6)*.45,now,11)}/* 黃色電光殘影 */
+    tblDisc(P.p[0],P.p[1],a,now,12);
     var hq=d-(TBL.thr+j*TBL.gap+TBL.fly);if(hq>=0&&hq<260){var u3=hq/260;glowAt(C[0],C[1],8+u3*6,'rgba(255,255,230,.95)','rgba(255,220,60,.4)',1-u3);for(var k=0;k<7;k++){var an=hsh(k,j+Math.floor(now/60))*6.283,r0=3,r1=6+hsh(j,k)*10;bLine(C[0]+Math.cos(an)*r0,C[1]+Math.sin(an)*r0,C[0]+Math.cos(an)*r1,C[1]+Math.sin(an)*r1,k%2?'#fff6a0':'#ffe34d',1-u3,1)}}}/* 命中迸出電花 */
   if(d>=TBL.formE-100&&d<TBL.thr+TBL.gap*3){for(var j2=0;j2<3;j2++){var A=tblPos(e,j2,d),Bq=tblPos(e,j2+1,d);if(!A||!Bq||A.ph||Bq.ph)continue;if((Math.floor(now/70)+j2)%2)continue;var my=(A.p[1]+Bq.p[1])/2;bLine(A.p[0],A.p[1],A.p[0]+2,my,'#fff6a0',.8,1);bLine(A.p[0]+2,my,Bq.p[0],Bq.p[1],'#ffe34d',.8,1)}}/* 刃之間電流亂跳 */
   FXA=fa}
