@@ -486,7 +486,9 @@ function koAt(k,t){var L=(B&&B.pkl&&B.pkl[k])||[],r={ko:false,t:null};L.forEach(
 var WALK=2400;
 /* 某個時間點附近的動作進度（0~1，超出區間回 -1） */
 function win(t,te,len){var u=(t-te)/len;return u<0||u>1?-1:u}
-function tick(now){
+/* 某個特效出錯時只跳過這一格，畫面迴圈不停（以前一出錯整場停住、同一頁之後的戰鬥也畫不出來） */
+function tick(now){try{tickRun(now)}catch(err){if(!tick.erN){tick.erN=1;try{console.error(err)}catch(e2){}}FXA=1;if(view==='battle')raf=requestAnimationFrame(tick)}}
+function tickRun(now){
   if(view!=='battle'){raf=0;return}
   sizeU();var t=now-B.t0,walk=t<WALK,spawn=ease(t/WALK);
   var dtm=Math.min(60,now-lastNow);lastNow=now;if(walk&&!BG[cur].fix)off+=dtm*0.09;$('bg').style.backgroundPosition=(-off)+'px 0';if(BG[cur].mask){var mp=(-off)+'px 0';$('sky2').style.webkitMaskPosition=mp;$('sky2').style.maskPosition=mp}drawSky(now);$('fgl').style.backgroundPosition=(-off*1.35)+'px 0';
