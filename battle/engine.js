@@ -109,7 +109,7 @@
       if (e.condition && /^weapon/.test(e.condition) && e.condition !== ws) return;
       var v = num(e.value);
       if (/^status:/.test(e.condition || '')) { cpas.push({ id: id, k: e.effect, v: v, sts: e.condition.slice(7).split('|').map(function (x) { return x.trim() }).filter(Boolean) }); return } /* 怒戰英豪：condition = status:怒意|戰意，身上有其中一個才算（同一招只算一次） */
-      if (e.trigger || ['revive_self', 'forge_bonus', 'exp_bonus', 'apply_status', 'elem_orb', 'deep_freeze', 'sp_elem', 'crit_wind', 'prey_mark', 'over_grace', 'holy_stack', 'sp_support', 'red_refine', 'eq_exchange', 'arc_barrier', 'wpn_infuse', 'arc_burst', 'lushan', 'st_immune', 'preheat_atk', 'cd_ramp', 'leaf_turn', 'pg_turn', 'blood_oath'].indexOf(e.effect) >= 0) { special.push({ id: id, k: e.effect, v: v, ch: num(e.trigger_chance) || 1, tr: e.trigger, st: e.status_name, turns: e.turns, cond: e.condition, el: e.element, dt: e.dmg_type, tg: e.target }); return }
+      if (e.trigger || ['revive_self', 'forge_bonus', 'exp_bonus', 'apply_status', 'elem_orb', 'deep_freeze', 'sp_elem', 'crit_wind', 'prey_mark', 'over_grace', 'holy_stack', 'sp_support', 'red_refine', 'eq_exchange', 'arc_barrier', 'wpn_infuse', 'arc_burst', 'lushan', 'st_immune', 'preheat_atk', 'cd_ramp', 'leaf_turn', 'pg_turn', 'blood_oath', 'rune_sonata', 'rune_amp'].indexOf(e.effect) >= 0) { special.push({ id: id, k: e.effect, v: v, ch: num(e.trigger_chance) || 1, tr: e.trigger, st: e.status_name, turns: e.turns, cond: e.condition, el: e.element, dt: e.dmg_type, tg: e.target }); return }
       self[e.effect] = (self[e.effect] || 0) + v;
       if (e.target === 'ally_all') aura.push({ id: id, k: e.effect, v: v });
       else if (['lifesteal', 'extra_dmg', 'heal_echo', 'auto_cleanse'].indexOf(e.effect) >= 0) special.push({ id: id, k: e.effect, v: v, el: e.element, dt: e.dmg_type });
@@ -502,6 +502,27 @@
         if (hs.length) out.push(a.name + '：' + hs.join('、')) });
       NC = null; if (out.length) (e._x = e._x || []).push('號令隊友進攻 → ' + out.join('；'))
     }
+    /* ===== 符文鍛造者：刻符文 → 用相剋元素打觸發反應 =====
+       火＋冰＝融化（冰屬性物理 1.0、熔蝕 2 回合）、火＋雷＝超載（火屬性物理 1.5）、冰＋雷＝磁導（雷屬性物理 1.0、磁化 2 回合）；
+       一隻敵人同時只有一枚符文；觸發會消耗符文；同一次行動對同一隻只觸發一次；持續傷害不觸發；反應傷害用刻符者的數值、算在刻符者身上 */
+    var RUNE_N = { fire: '火焰符文', frost: '冰霜符文', lightning: '雷電符文' }, RXT = { 'fire>frost': 'melt', 'frost>fire': 'melt', 'fire>lightning': 'over', 'lightning>fire': 'over', 'frost>lightning': 'mag', 'lightning>frost': 'mag' };
+    var RXD = { melt: { n: '融化', e: 'frost', r: 1.0, st: '熔蝕' }, over: { n: '超載', e: 'fire', r: 1.5 }, mag: { n: '磁導', e: 'lightning', r: 1.0, st: '磁化' } }, RXB = 0;
+    function runeOf(d) { return d.st.filter(function (s) { return !s.paused && s.rows.some(function (r) { return r.k === 'rune_mark' }) })[0] || null }
+    function runeReact(d, src, el, h) {
+      if (RXB || d.side !== 'm' || d.dead || d.hp <= 0 || d._rxA === ACTN) return; var rs = runeOf(d); if (!rs) return; var rel = (rs.rows.filter(function (r) { return r.k === 'rune_mark' })[0] || {}).el, rk = RXT[rel + '>' + el]; if (!rk) return;
+      var C = rs.src; if (!C || C.dead) return; d._rxA = ACTN; removeStatus(d, rs); var X = RXD[rk], amp = 0; (C.special || []).forEach(function (x) { if (x.k === 'rune_amp') amp += x.v || 0 });
+      var e = ev[ev.length - 1], NC0 = NC; RXB = 1;
+      var x = dmgOnce(C, d, [{ d: 'p', e: X.e, r: X.r * (1 + amp) }], { id: 'rune_rx', n: X.n }, { noReact: true, sure: true });
+      if (!x.void && x.amt > 0) { NC = { el: X.e, dt: 'p', c: x.crit, h: h, rx: 1 }; var rl = hurt(d, x.amt, C); if (e) { addStat(e, C, 'dmg', rl, '符文反應‧' + X.n); addStat(e, d, 'taken', rl, C.name + ' ' + X.n); (e._x = e._x || []).push(d.name + ' 的「' + rs.n + '」觸發【' + X.n + '】' + (x.crit ? '暴擊 ' : '') + rl) } }
+      if (e) (e.rxL = e.rxL || []).push([d.i, rk, rel, h || 0]);
+      NC = null; if (X.st && !d.dead && d.hp > 0) applyStatus(C, d, X.st, 2, 1, e, X.n);
+      var so = (C.special || []).filter(function (q) { return q.k === 'rune_sonata' })[0];
+      if (so && !C.dead) { if (SPM && C._rxR !== rounds) { C._rxR = rounds; var s0 = C.sp | 0; C.sp = Math.min(SPMAX, s0 + 1); if (C.sp > s0) { NC = null; numAdd(C, 1, 'sp') } }
+        var nw = C.st.filter(function (q) { return q.n === '戰鋒符文' }).length; if (nw < 5) applyStatus(C, C, '戰鋒符文', 4, 1, e, so.n || '符文奏鳴'); C.st.forEach(function (q) { if (q.n === '戰鋒符文') { q.turns = 4; q.fresh = C === nowAct } }); /* 全部一起刷新 */ if (e) (e.wfr = e.wfr || []).push([C.i, Math.min(5, nw + 1), h || 0]) }
+      RXB = 0; NC = NC0
+    }
+    function runeCarve(u, sk, tg, e) { var r0 = (D.EFF[sk.id] || []).filter(function (r) { return r.effect_kind === 'bonus' && r.effect === 'rune_carve' })[0]; if (!r0) return; var el = r0.element || r0.value, nm = RUNE_N[el]; if (!nm) return;
+      (tg || []).forEach(function (t) { if (!t || t.dead || t.hp <= 0 || t.side === u.side || t._hitA !== ACTN) return; t.st = t.st.filter(function (q) { return !q.rows.some(function (r) { return r.k === 'rune_mark' }) }); if (applyStatus(u, t, nm, 3, 1, e, sk.n) && e) (e.rmk = e.rmk || []).push([t.i, el]) }) }
     function legionPost(u, sk, e) { (D.EFF[sk.id] || []).forEach(function (r) { if (r.effect_kind !== 'bonus') return; if (r.effect === 'pg_add') pgAdd(u, num(r.value) || 1, e, sk.n); if (r.effect === 'dawn_now') dawnTick(u, e, sk.n) }) }
     function huntUg(src, d) { var fl = d.st.filter(function (q) { return !q.paused && q.rows.some(function (r) { return r.k === 'hunt_flag' }) }); if (!fl.length || src._huntA === ACTN) return; src._huntA = ACTN; ugAdd(src, 5); fl.forEach(function (q) { if (q.src && q.src !== src && q.src.side === src.side) ugAdd(q.src, 2) }) }
     /* 逐風追獵者：一次出手結束後結算（整招打完才上標記；爆擊只疊一層風勢；追獵本能追加一箭） */
@@ -569,6 +590,7 @@
       }
       if (shg > 0 && d.hp > 0) { var sg = heal(d, d, shg, null, true); var se = ev[ev.length - 1]; if (sg && se) { (se._x = se._x || []).push(d.name + ' 的「血羽庇護」轉化恢復 ' + sg); (se.bfh = se.bfh || []).push([d.side, d.i]) } }
       if (left > 0 && !dot) d.st = d.st.filter(function (s) { return !s.rows.some(function (r) { return r.k === 'sleep' }) });
+      if (!dot && amt > 0 && src && src.side !== d.side && d.side === 'm') { d._hitA = ACTN; if (NC && NC.el && !NC.rx) runeReact(d, src, NC.el, NC.h) } /* 符文鍛造者：被冰火雷打到觸發反應 */
       return left;
     }
     /* 算出來的治療數字（含目標的受治療加成、禁療，但不扣「已滿血」）：鹿之守護、月之淨化用這個，溢出也算 */
@@ -893,7 +915,7 @@
           if (u.mst.sp_on_skill && RND() < u.mst.sp_on_skill.ch) { var q0 = u.sp | 0; u.sp = Math.min(SPMAX, q0 + 1); if (u.sp > q0) { numAdd(u, 1, 'sp'); e._spm = (e._spm || []).concat('「' + u.mst.sp_on_skill.n + '」' + u.name + ' SP +1') } }
           if (u.mst.sp_ally_on_skill && RND() < u.mst.sp_ally_on_skill.ch) { var oa = P.filter(function (q) { return !q.dead && !banished(q) }); if (oa.length) { var ob = pickOne(oa); if ((ob.sp | 0) < SPMAX) { ob.sp = (ob.sp | 0) + 1; numAdd(ob, 1, 'sp') } if (u.mst.sp_ally_on_skill.st) u._yyT = ob; /* 餘韻：含自己；招式結束後再給「餘音」 */ e._spm = (e._spm || []).concat('「' + u.mst.sp_ally_on_skill.n + '」' + ob.name + ' SP +1') } }
         } }
-      arcPre(u, sk, e); u._didHeal = 0; var hbT = huntBurstPre(u, sk, tg); gloryAllies(u, sk, e); doSkill(u, sk, tg, e); genesisPost(u, sk, e); arcPost(u, sk, e); legionPost(u, sk, e);
+      arcPre(u, sk, e); u._didHeal = 0; var hbT = huntBurstPre(u, sk, tg); gloryAllies(u, sk, e); doSkill(u, sk, tg, e); genesisPost(u, sk, e); arcPost(u, sk, e); legionPost(u, sk, e); runeCarve(u, sk, tg, e);
       if (u._didHeal) holyAdd(u, e); u._didHeal = 0; /* 聖光蓄能：用一招治療技能疊 1 層 */
       if (u.side === 'p' && !u.dead) {
         if (sk.ty === 'damage' && u.special) u.special.forEach(function (x) { if (x.k === 'preheat_atk' && RND() < x.v && applyStatus(u, u, '預熱', 3, 1, null)) e.txt += '，「' + (D.SK[x.id] ? D.SK[x.id].n : '錘專精') + '」預熱 +1' }); /* 錘專精：攻擊時 30% 預熱 */
