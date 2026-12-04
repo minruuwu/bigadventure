@@ -505,17 +505,29 @@
     /* ===== 符文鍛造者：刻符文 → 用相剋元素打觸發反應 =====
        火＋冰＝融化（冰屬性物理 1.0、融甲 2 回合）、火＋雷＝超載（火屬性物理 1.5）、冰＋雷＝磁導（雷屬性物理 1.0、磁化 2 回合）；
        一隻敵人同時只有一枚符文；觸發會消耗符文；同一次行動對同一隻只觸發一次；持續傷害不觸發；反應傷害用刻符者的數值、算在刻符者身上 */
-    var RUNE_N = { fire: '火焰符文', frost: '冰霜符文', lightning: '雷電符文' }, RXT = { 'fire>frost': 'melt', 'frost>fire': 'melt', 'fire>lightning': 'over', 'lightning>fire': 'over', 'frost>lightning': 'mag', 'lightning>frost': 'mag' };
-    var RXD = { melt: { n: '融化', e: 'frost', r: 1.0, st: '融甲' }, over: { n: '超載', e: 'fire', r: 1.5 }, mag: { n: '磁導', e: 'lightning', r: 1.0, st: '磁化' } }, RXB = 0;
+    var RUNE_N = { fire: '火焰符文', frost: '冰霜符文', lightning: '雷電符文', doom: '厄運符文' }, RXT = { 'fire>frost': 'melt', 'frost>fire': 'melt', 'fire>lightning': 'over', 'lightning>fire': 'over', 'frost>lightning': 'mag', 'lightning>frost': 'mag', 'fire>fire': 'burn', 'frost>frost': 'seal', 'lightning>lightning': 'chain' },
+      CURSE_N = { fire: '火焰詛咒', frost: '冰霜詛咒', lightning: '雷電詛咒', wind: '疾風詛咒', nature: '自然詛咒', light: '光明詛咒', dark: '暗影詛咒' }; /* 同屬性：火＋火爆燃、冰＋冰冰封、雷＋雷雷鏈；厄運符文：任何元素都觸發「災厄應驗」 */
+    var RXD = { melt: { n: '融化', e: 'frost', r: 1.0, st: '融甲' }, over: { n: '超載', e: 'fire', r: 1.5 }, mag: { n: '磁導', e: 'lightning', r: 1.0, st: '磁化' },
+      burn: { n: '爆燃', e: 'fire', r: 1.2, aoe: 1 } /* 火＋火：全體 1.2 倍火焰物理 */, seal: { n: '冰封', e: 'frost', r: 1.0, ctl: '凍結', ch: 0.3 } /* 冰＋冰：30% 凍結 1 回合（首領減半） */,
+      chain: { n: '雷鏈', e: 'lightning', r: 1.0, bn: 2, br: 0.5, ctl: '麻痺', ch: 0.3 } /* 雷＋雷：再彈到另外 2 隻（0.5 倍），被打到的各 30% 麻痺 1 回合（首領減半） */,
+      doom: { n: '災厄應驗', r: 1.2, aoe: 1, curse: 1 } /* 厄運符文：觸發元素的全體 1.2 倍物理＋該元素詛咒 3 回合 */ }, RXB = 0;
     function runeOf(d) { return d.st.filter(function (s) { return !s.paused && s.rows.some(function (r) { return r.k === 'rune_mark' }) })[0] || null }
     function runeReact(d, src, el, h) {
-      if (RXB || d.side !== 'm' || d.dead || d.hp <= 0 || d._rxA === ACTN) return; var rs = runeOf(d); if (!rs) return; var rel = (rs.rows.filter(function (r) { return r.k === 'rune_mark' })[0] || {}).el, rk = RXT[rel + '>' + el]; if (!rk) return;
+      if (RXB || d.side !== 'm' || d.dead || d.hp <= 0 || d._rxA === ACTN) return; var rs = runeOf(d); if (!rs) return; var rel = (rs.rows.filter(function (r) { return r.k === 'rune_mark' })[0] || {}).el, rk = rel === 'doom' ? (CURSE_N[el] ? 'doom' : null) : RXT[rel + '>' + el]; if (!rk) return;
       var C = rs.src; if (!C || C.dead) return; d._rxA = ACTN; removeStatus(d, rs); var X = RXD[rk], amp = 0; (C.special || []).forEach(function (x) { if (x.k === 'rune_amp') amp += x.v || 0 });
       var e = ev[ev.length - 1], NC0 = NC; RXB = 1;
-      var x = dmgOnce(C, d, [{ d: 'p', e: X.e, r: X.r * (1 + amp) }], { id: 'rune_rx', n: X.n }, { noReact: true, sure: true });
-      if (!x.void && x.amt > 0) { NC = { el: X.e, dt: 'p', c: x.crit, h: h, rx: 1 }; var rl = hurt(d, x.amt, C); if (e) { addStat(e, C, 'dmg', rl, '符文反應‧' + X.n); addStat(e, d, 'taken', rl, C.name + ' ' + X.n); (e._x = e._x || []).push(d.name + ' 的「' + rs.n + '」觸發【' + X.n + '】' + (x.crit ? '暴擊 ' : '') + rl) } }
-      if (e) (e.rxL = e.rxL || []).push([d.i, rk, rel, h || 0]);
+      var XE = X.e || el, oth = [], hitL = [d], ex = [];
+      if (X.aoe) oth = M.filter(function (o) { return o !== d && !o.dead && o.hp > 0 && !banished(o) && !swallowed(o) });
+      else if (X.bn) { var pool = M.filter(function (o) { return o !== d && !o.dead && o.hp > 0 && !banished(o) && !swallowed(o) }); for (var bi = 0; bi < X.bn && pool.length; bi++) oth.push(pool.splice(Math.floor(RND() * pool.length), 1)[0]) }
+      var one = function (t, r, hh) { var x = dmgOnce(C, t, [{ d: 'p', e: XE, r: r * (1 + amp) }], { id: 'rune_rx', n: X.n }, { noReact: true, sure: true }); if (x.void || !(x.amt > 0)) return ''; NC = { el: XE, dt: 'p', c: x.crit, h: hh, rx: 1 }; var rl = hurt(t, x.amt, C); NC = null;
+        if (e) { addStat(e, C, 'dmg', rl, '符文反應‧' + X.n); addStat(e, t, 'taken', rl, C.name + ' ' + X.n) } return (x.crit ? '暴擊 ' : '') + rl };
+      var t1 = one(d, X.r, h || 0); if (e && t1) (e._x = e._x || []).push(d.name + ' 的「' + rs.n + '」觸發【' + X.n + '】' + t1);
+      oth.forEach(function (o, k) { var tx = one(o, X.bn ? X.br : X.r, X.bn ? (h || 0) + 1 + k : (h || 0)); if (tx) { ex.push(o.name + ' ' + tx); hitL.push(o) } if (o.hp <= 0 && !o.dead) checkDeath(o, e) });
+      if (e && ex.length) (e._x = e._x || []).push('【' + X.n + '】波及 ' + ex.join('、'));
+      if (e) (e.rxL = e.rxL || []).push([d.i, rk, rel, h || 0, XE, oth.map(function (o) { return o.i })]);
       NC = null; if (X.st && !d.dead && d.hp > 0) applyStatus(C, d, X.st, 2, 1, e, X.n);
+      if (X.ctl) hitL.forEach(function (t) { if (!t.dead && t.hp > 0 && RND() < X.ch) applyStatus(C, t, X.ctl, 1, 1, e, X.n) /* 首領機率減半由 applyStatus 處理 */ });
+      if (X.curse && CURSE_N[XE]) hitL.forEach(function (t) { if (!t.dead && t.hp > 0) applyStatus(C, t, CURSE_N[XE], 3, 1, e, X.n) });
       var so = (C.special || []).filter(function (q) { return q.k === 'rune_sonata' })[0];
       if (so && !C.dead) { if (SPM && C._rxR !== rounds) { C._rxR = rounds; var s0 = C.sp | 0; C.sp = Math.min(SPMAX, s0 + 1); if (C.sp > s0) { NC = null; numAdd(C, 1, 'sp') } }
         var nw = C.st.filter(function (q) { return q.n === '戰鋒符文' }).length; if (nw < 5) applyStatus(C, C, '戰鋒符文', 4, 1, e, so.n || '符文奏鳴'); C.st.forEach(function (q) { if (q.n === '戰鋒符文') { q.turns = 4; q.fresh = C === nowAct } }); /* 全部一起刷新 */ if (e) (e.wfr = e.wfr || []).push([C.i, Math.min(5, nw + 1), h || 0]) }

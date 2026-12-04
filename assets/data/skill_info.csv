@@ -693,3 +693,4 @@ skill579,符文奏鳴,job29,5,passive,,,passive,,,,,,,,,自己刻下的符文觸
 skill580,鍛霜巨錘,job29,7,combat,enemy_all,,damage,,,p,frost,1.3,,,,以光凝聚鍛出巨大冰錘砸下；敵方全體冰屬性物理傷害，命中後刻下「冰霜符文」3 回合,frosthammer,,,0,diamond,2,4,2,,,,,,,,,
 skill581,符文增幅,job29,10,passive,,,passive,,,,,,,,,自己刻下的符文觸發的反應（融化、超載、磁導）傷害 +50%，隊友觸發的也算,,,,,,,,,,,,,,,,,
 skill582,飛雷鍛刃,job29,13,combat,enemy_single,random,damage,,,p,lightning,0.55,,,,鍛出四把雷電迴旋刃連續斬擊；敵方單體 4 段雷屬性物理傷害（每段各自判定暴擊），打完刻下「雷電符文」3 回合,thunderblade,4,,4,single,,3,1,,,,,,,,,
+skill583,厄運刻鑄,job29,30,combat,enemy_single,random,damage,,,p,fire,2.6,,,,寫出一枚燃燒的暗紅符文擲向敵人；敵方單體火屬性物理傷害（目標原本有符文會先觸發反應），打完刻下「厄運符文」3 回合,doomcarve,,,4,single,,4,2,,,,,,,,,
