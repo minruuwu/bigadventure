@@ -779,3 +779,5 @@ skill585,熔爐重燃,bonus,,,,,cd_reset,1,,,,,,
 skill586,錘宗師,passive,,,,,p_atk_rate,0.1,,,,,,weapon06
 skill586,錘宗師,passive,,,,,crit_rate,0.1,,,,,,weapon06
 skill586,錘宗師,passive,,,,,preheat_atk,0.3,,,,,,weapon06
+skill587,巨神鍛造,bonus,,,,,split_parts,,,,,,,
+skill587,巨神鍛造,bonus,,,,,giant_forge,0.5/0.2/0.1/1.5,,,,,,

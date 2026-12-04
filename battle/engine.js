@@ -539,6 +539,13 @@
     function forgePost(u, sk, e) { if (!(D.EFF[sk.id] || []).some(function (r) { return r.effect_kind === 'bonus' && r.effect === 'cd_reset' }) || !u.cd) return;
       var best = 0, L = []; Object.keys(u.cd).forEach(function (k) { if (k === sk.id || !(u.cd[k] > 0)) return; if (u.cd[k] > best) { best = u.cd[k]; L = [k] } else if (u.cd[k] === best) L.push(k) });
       if (!L.length) { e.txt += '（沒有冷卻中的技能）'; return } var pk = L[Math.floor(RND() * L.length)]; delete u.cd[pk]; e.cdr = [u.i, pk]; e.txt += '，重置了「' + (D.SK[pk] ? D.SK[pk].n : pk) + '」的冷卻' }
+    /* 巨神鍛造（奧義）：先把敵方身上所有符文吸走（不觸發反應），火／冰／雷三劍各 0.5 倍＋每枚同屬性符文 0.2（厄運符文三劍各 0.1），最後三劍齊落 1.5 倍無屬性；四段各自跳數字 */
+    function giantForgePre(u, sk, e) { var r0 = (D.EFF[sk.id] || []).filter(function (r) { return r.effect_kind === 'bonus' && r.effect === 'giant_forge' })[0]; if (!r0) return sk;
+      var v = String(r0.value || '0.5/0.2/0.1/1.5').split('/').map(Number), cnt = { fire: 0, frost: 0, lightning: 0, doom: 0 }, ab = [];
+      M.forEach(function (m) { if (m.dead || m.hp <= 0) return; m.st = m.st.filter(function (s9) { var rr = s9.rows.filter(function (r9) { return r9.k === 'rune_mark' })[0]; if (!rr) return true; if (cnt[rr.el] != null) { cnt[rr.el]++; ab.push([m.i, rr.el]) } return false }) });
+      var b = function (el) { return v[0] + cnt[el] * v[1] + cnt.doom * v[2] }; e.gfAb = ab; e.gfR = [b('fire'), b('frost'), b('lightning'), v[3]];
+      if (ab.length) e.txt += '，吸收 ' + ab.length + ' 枚符文（火 ' + cnt.fire + '、冰 ' + cnt.frost + '、雷 ' + cnt.lightning + '、厄運 ' + cnt.doom + '）';
+      return Object.assign({}, sk, { parts: [{ d: 'p', e: 'fire', r: b('fire') }, { d: 'p', e: 'frost', r: b('frost') }, { d: 'p', e: 'lightning', r: b('lightning') }, { d: 'p', e: '', r: v[3] }] }) }
     function legionPost(u, sk, e) { (D.EFF[sk.id] || []).forEach(function (r) { if (r.effect_kind !== 'bonus') return; if (r.effect === 'pg_add') pgAdd(u, num(r.value) || 1, e, sk.n); if (r.effect === 'dawn_now') dawnTick(u, e, sk.n) }) }
     function huntUg(src, d) { var fl = d.st.filter(function (q) { return !q.paused && q.rows.some(function (r) { return r.k === 'hunt_flag' }) }); if (!fl.length || src._huntA === ACTN) return; src._huntA = ACTN; ugAdd(src, 5); fl.forEach(function (q) { if (q.src && q.src !== src && q.src.side === src.side) ugAdd(q.src, 2) }) }
     /* 逐風追獵者：一次出手結束後結算（整招打完才上標記；爆擊只疊一層風勢；追獵本能追加一箭） */
@@ -931,7 +938,7 @@
           if (u.mst.sp_on_skill && RND() < u.mst.sp_on_skill.ch) { var q0 = u.sp | 0; u.sp = Math.min(SPMAX, q0 + 1); if (u.sp > q0) { numAdd(u, 1, 'sp'); e._spm = (e._spm || []).concat('「' + u.mst.sp_on_skill.n + '」' + u.name + ' SP +1') } }
           if (u.mst.sp_ally_on_skill && RND() < u.mst.sp_ally_on_skill.ch) { var oa = P.filter(function (q) { return !q.dead && !banished(q) }); if (oa.length) { var ob = pickOne(oa); if ((ob.sp | 0) < SPMAX) { ob.sp = (ob.sp | 0) + 1; numAdd(ob, 1, 'sp') } if (u.mst.sp_ally_on_skill.st) u._yyT = ob; /* 餘韻：含自己；招式結束後再給「餘音」 */ e._spm = (e._spm || []).concat('「' + u.mst.sp_ally_on_skill.n + '」' + ob.name + ' SP +1') } }
         } }
-      arcPre(u, sk, e); u._didHeal = 0; var hbT = huntBurstPre(u, sk, tg); gloryAllies(u, sk, e); doSkill(u, sk, tg, e); genesisPost(u, sk, e); arcPost(u, sk, e); legionPost(u, sk, e); forgePost(u, sk, e); runeCarve(u, sk, tg, e);
+      arcPre(u, sk, e); u._didHeal = 0; var hbT = huntBurstPre(u, sk, tg); gloryAllies(u, sk, e); sk = giantForgePre(u, sk, e); doSkill(u, sk, tg, e); genesisPost(u, sk, e); arcPost(u, sk, e); legionPost(u, sk, e); forgePost(u, sk, e); runeCarve(u, sk, tg, e);
       if (u._didHeal) holyAdd(u, e); u._didHeal = 0; /* 聖光蓄能：用一招治療技能疊 1 層 */
       if (u.side === 'p' && !u.dead) {
         if (sk.ty === 'damage' && u.special) { var phC = 0, phN = []; u.special.forEach(function (x) { if (x.k === 'preheat_atk') { phC += x.v; phN.push(D.SK[x.id] ? D.SK[x.id].n : '錘專精') } }); if (phC > 0 && RND() < phC && applyStatus(u, u, '預熱', 3, 1, null)) e.txt += '，「' + phN.join('、') + '」預熱 +1' } /* 錘專精、錘宗師：攻擊時各 30% 預熱，兩個都裝時機率相加（擲一次，最多 +1 層） */
