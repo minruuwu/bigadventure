@@ -531,6 +531,13 @@
       var so = (C.special || []).filter(function (q) { return q.k === 'rune_sonata' })[0];
       if (so && !C.dead) { if (SPM && C._rxR !== rounds) { C._rxR = rounds; var s0 = C.sp | 0; C.sp = Math.min(SPMAX, s0 + 1); if (C.sp > s0) { NC = null; numAdd(C, 1, 'sp') } }
         var nw = C.st.filter(function (q) { return q.n === '戰鋒符文' }).length; if (nw < 5) applyStatus(C, C, '戰鋒符文', 4, 1, e, so.n || '符文奏鳴'); C.st.forEach(function (q) { if (q.n === '戰鋒符文') { q.turns = 4; q.fresh = C === nowAct } }); /* 全部一起刷新 */ if (e) (e.wfr = e.wfr || []).push([C.i, Math.min(5, nw + 1), h || 0]) }
+      var mt = C.mst && C.mst.rune_tune, cat = { burn: 'f', over: 'f', seal: 'i', melt: 'i', chain: 'l', mag: 'l', doom: 'd' }[rk]; /* 精通「符文調律」：火焰反應預熱 +1、冰霜反應清除過熱、雷電反應回血、災厄應驗戰鋒符文 +2（每次行動每類最多一次） */
+      if (mt && cat && !C.dead) { C._rtA = C._rtA || {}; if (C._rtA[cat] !== ACTN) { C._rtA[cat] = ACTN; var mn = mt.n || '符文調律', rtx = '', ok = 0;
+        if (cat === 'f') { if (applyStatus(C, C, '預熱', 3, 1, e, mn)) { ok = 1; rtx = '預熱 +1' } }
+        else if (cat === 'i') { if (C.st.some(function (q) { return q.n === '過熱' })) { C.st = C.st.filter(function (q) { return q.n !== '過熱' }); ok = 1; rtx = '清除「過熱」' } else ok = 1 }
+        else if (cat === 'l') { NC = { h: h || 0 }; var hv = heal(C, C, C.b.mhp * (mt.v2 || 0.08), e, true); NC = null; ok = 1; if (hv) { rtx = '恢復 ' + hv + ' 生命'; if (e) addStat(e, C, 'heal', hv, mn) } }
+        else { for (var wk = 0; wk < 2; wk++) { var nw2 = C.st.filter(function (q) { return q.n === '戰鋒符文' }).length; if (nw2 < 5) applyStatus(C, C, '戰鋒符文', 4, 1, e, mn) } C.st.forEach(function (q) { if (q.n === '戰鋒符文') { q.turns = 4; q.fresh = C === nowAct } }); ok = 1; rtx = '戰鋒符文 +2'; if (e) (e.wfr = e.wfr || []).push([C.i, C.st.filter(function (q) { return q.n === '戰鋒符文' }).length, h || 0]) }
+        if (ok && e) { (e.rtn = e.rtn || []).push([C.i, cat, h || 0]); if (rtx) (e._x = e._x || []).push('「' + mn + '」' + C.name + ' ' + rtx) } } }
       RXB = 0; NC = NC0
     }
     function runeCarve(u, sk, tg, e) { var r0 = (D.EFF[sk.id] || []).filter(function (r) { return r.effect_kind === 'bonus' && r.effect === 'rune_carve' })[0]; if (!r0) return; var el = r0.element || r0.value, nm = RUNE_N[el]; if (!nm) return;
