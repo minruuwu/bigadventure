@@ -3071,7 +3071,7 @@ function j29Knock(e,t){var d=t-e.t,hs=e.hts||[e.hit||0];for(var h=0;h<hs.length;
 /* 一般戰鬥：某一行帶著反應（rxL）或新刻的符文（rmk）時，照觸發那一下的時間演出 */
 function rxlFx(e,d){if(e.rxL){if(!e._rxo)e._rxo=e.rxL.map(function(q){return{tg:[q[0]],rxn:q[1],rxOld:q[2],hit:numT(e,{h:q[3],s:'m'})-e.t+90}});e._rxo.forEach(function(o){var dd=d-o.hit;if(dd>=-10&&dd<=RXN.end)rxnFx(o,d)})}
   if(e.rmk){if(!e._rmo){var lt=0;(e.nums||[]).forEach(function(n){if(n.s==='m'){var tt=numT(e,n)-e.t;if(tt>lt)lt=tt}});e._rmo=e.rmk.map(function(q){return{tg:[q[0]],rmc:q[1],t0:lt+(e.rxL?RXN.end*.6:150)}})}e._rmo.forEach(function(o){rmcFx(o,d-o.t0)})}}
-/* ===== 魔法師 風刃亂舞 windblades：身上亮起風色光，一把接一把甩出新月形風刃，各走不同弧線打同一個目標（每把一段傷害）===== */
+/* ===== 魔法師 風刃亂舞 windblades：身上捲起風，一顆接一顆射出風杖的風屬性魔彈（四條不同弧線）打同一個目標，每顆一段傷害 ===== */
 var WBD={first:260,gap:130,fly:230};
 function wbdN(e){return (e.hts&&e.hts.length)||4}
 function wbdPos(e,j,d){var H=posOf(e.a),C=j29Tc(e);if(!H||!C)return null;var S=[H[0]+10,H[1]-16+(j%2?-5:4)],T=[C[0],C[1]],q=d-(WBD.first+j*WBD.gap);if(q<0||q>WBD.fly)return null;var u=q/WBD.fly,off=[-22,18,-34,28,-12,36,-26,14][j%8],mx=(S[0]+T[0])/2,my=(S[1]+T[1])/2+off;
@@ -3082,7 +3082,7 @@ function wbdBlade(x,y,an,a,sz){if(a<=0)return;pctx.save();pctx.globalAlpha=1;pct
   glowAt(x,y,sz+3,'rgba(220,255,235,.6)','rgba(110,230,170,.25)',a*.7)}
 function wbdFx(e,d){var fa=FXA;FXA=1;var H=posOf(e.a),C=j29Tc(e),N=wbdN(e);if(!H||!C){FXA=fa;return}
   if(d<WBD.first+N*WBD.gap){var k0=Math.min(1,d/200);glowAt(H[0],H[1]-16,10+k0*4,'rgba(220,255,235,.7)','rgba(110,230,170,.3)',.7*k0);for(var w=0;w<5;w++){var wu=((d+w*170)%700)/700,wa=hsh(w,3)*6.283+wu*3;VP(H[0]+Math.cos(wa)*(8+wu*6),H[1]-14+Math.sin(wa)*5-wu*10,w%2?'#e8fff4':'#8ff0c0',(1-wu)*k0)}}/* 身上捲起風 */
-  for(var j=0;j<N;j++){var P=wbdPos(e,j,d);if(P){var an=Math.atan2(P.v[1],P.v[0]);for(var g=1;g<5;g++){var Pg=wbdPos(e,j,d-g*22);if(Pg)wbdBlade(Pg.p[0],Pg.p[1],Math.atan2(Pg.v[1],Pg.v[0]),(1-g/5)*.35,8)}wbdBlade(P.p[0],P.p[1],an,1,9)}/* 風刃＋殘影 */
+  for(var j=0;j<N;j++){var P=wbdPos(e,j,d);if(P){var an=Math.atan2(P.v[1],P.v[0]);for(var g=1;g<7;g++){var Pg=wbdPos(e,j,d-g*18);if(Pg)for(var gk=0;gk<2;gk++)VP(Pg.p[0]+(hsh(g,j+gk)-.5)*3,Pg.p[1]+(hsh(j,g+gk)-.5)*3,gk?'#e8fff4':'#7cf0c4',(1-g/7)*.8)}if(!drawMis('wind',P.p[0],P.p[1],an))wbdBlade(P.p[0],P.p[1],an,1,9)}/* 風杖的風屬性魔彈＋淡綠尾跡 */
     var hq=d-(WBD.first+j*WBD.gap+WBD.fly);if(hq>=0&&hq<240){var u3=hq/240,sa=hsh(j,5)*3;glowAt(C[0],C[1],7+u3*7,'rgba(235,255,245,.9)','rgba(110,230,170,.35)',1-u3);for(var c=-1;c<=1;c+=2)bLine(C[0]-Math.cos(sa+c*.6)*(4+u3*10),C[1]-Math.sin(sa+c*.6)*(4+u3*10),C[0]+Math.cos(sa+c*.6)*(4+u3*10),C[1]+Math.sin(sa+c*.6)*(4+u3*10),'#e8fff4',(1-u3)*.9,1)}}/* 命中：交叉風痕 */
   FXA=fa}
 var HCRG={shard:120,shr:700,ray:1100,ph:1150,go:1650,hit:1950,ret:2550,end:3100};
