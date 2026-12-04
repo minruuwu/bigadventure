@@ -33,7 +33,7 @@
     var a = (SKT[sk.t] || '') + (sk.p === 'random_each' ? '（' + SKP[sk.p] + '）' : ''), o = '', r = parseFloat(sk.r) || 0;
     if (sk.ty === 'damage') { o = '對' + a + '造成 ' + pc(r) + ' ' + (SKEL[sk.e] || '') + (sk.d === 'm' ? '魔法' : '物理') + '傷害' + (sk.h > 1 ? ' × ' + sk.h + ' 次' : ''); if (parseFloat(sk.r2)) o += ' + ' + pc(sk.r2) + ' ' + (SKEL[sk.e2] || '') + (sk.d2 === 'm' ? '魔法' : '物理') + '傷害' }
     else if (sk.ty === 'heal' && r > 0) o = '恢復' + a + '魔法攻擊力 ' + pc(r) + ' 的生命'; else o = '對' + a + '施放';
-    if (sk.gb) o += '，破盾 ' + sk.gb + ' 層'; if (sk.gp) o += '，無視防盾減傷'; /* 防盾值 */
+    if (sk.gb) o += '，破盾 ' + sk.gb + ' 層'; if (sk.gp) o += '，無視防盾值（打有防盾值的敵人不會被減 80% 傷害，照樣扣層）'; /* 防盾值 */
     if (sk.sh) o += '，必定命中'; if (parseFloat(sk.cr)) o += '，暴擊率 +' + pc(sk.cr); if (parseFloat(sk.cd)) o += '，暴擊傷害 +' + pc(sk.cd);
     if (st) { var sd = (stDesc && stDesc(st.n)) || sk.ds; o += '；' + (sk.ty === 'damage' && st.tg === 'self' ? '自身' : '') + (st.ch < 1 ? Math.round(st.ch * 100) + '% 機率' : '') + '附加「' + st.n + '」' + (st.turns === 'attack' ? '，持續到下次攻擊' : st.turns ? st.turns + ' 回合' : '') + (sd ? '：' + sd : '') }
     else if (sk.ds) o += '；' + sk.ds;
