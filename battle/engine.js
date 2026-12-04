@@ -503,10 +503,10 @@
       NC = null; if (out.length) (e._x = e._x || []).push('號令隊友進攻 → ' + out.join('；'))
     }
     /* ===== 符文鍛造者：刻符文 → 用相剋元素打觸發反應 =====
-       火＋冰＝融化（冰屬性物理 1.0、熔蝕 2 回合）、火＋雷＝超載（火屬性物理 1.5）、冰＋雷＝磁導（雷屬性物理 1.0、磁化 2 回合）；
+       火＋冰＝融化（冰屬性物理 1.0、融甲 2 回合）、火＋雷＝超載（火屬性物理 1.5）、冰＋雷＝磁導（雷屬性物理 1.0、磁化 2 回合）；
        一隻敵人同時只有一枚符文；觸發會消耗符文；同一次行動對同一隻只觸發一次；持續傷害不觸發；反應傷害用刻符者的數值、算在刻符者身上 */
     var RUNE_N = { fire: '火焰符文', frost: '冰霜符文', lightning: '雷電符文' }, RXT = { 'fire>frost': 'melt', 'frost>fire': 'melt', 'fire>lightning': 'over', 'lightning>fire': 'over', 'frost>lightning': 'mag', 'lightning>frost': 'mag' };
-    var RXD = { melt: { n: '融化', e: 'frost', r: 1.0, st: '熔蝕' }, over: { n: '超載', e: 'fire', r: 1.5 }, mag: { n: '磁導', e: 'lightning', r: 1.0, st: '磁化' } }, RXB = 0;
+    var RXD = { melt: { n: '融化', e: 'frost', r: 1.0, st: '融甲' }, over: { n: '超載', e: 'fire', r: 1.5 }, mag: { n: '磁導', e: 'lightning', r: 1.0, st: '磁化' } }, RXB = 0;
     function runeOf(d) { return d.st.filter(function (s) { return !s.paused && s.rows.some(function (r) { return r.k === 'rune_mark' }) })[0] || null }
     function runeReact(d, src, el, h) {
       if (RXB || d.side !== 'm' || d.dead || d.hp <= 0 || d._rxA === ACTN) return; var rs = runeOf(d); if (!rs) return; var rel = (rs.rows.filter(function (r) { return r.k === 'rune_mark' })[0] || {}).el, rk = RXT[rel + '>' + el]; if (!rk) return;

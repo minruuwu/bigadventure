@@ -522,7 +522,7 @@ status_name,polarity,effect,value,base,element,dmg_type,status_desc
 火焰符文,debuff,rune_mark,1,,fire,,刻著火焰符文：被冰屬性攻擊觸發「融化」、被雷屬性攻擊觸發「超載」（持續傷害不觸發）
 冰霜符文,debuff,rune_mark,1,,frost,,刻著冰霜符文：被火屬性攻擊觸發「融化」、被雷屬性攻擊觸發「磁導」（持續傷害不觸發）
 雷電符文,debuff,rune_mark,1,,lightning,,刻著雷電符文：被火屬性攻擊觸發「超載」、被冰屬性攻擊觸發「磁導」（持續傷害不觸發）
-熔蝕,debuff,p_reduce_rate,-0.2,,,,物理減傷 −20%
+融甲,debuff,p_reduce_rate,-0.2,,,,物理減傷 −20%（符文反應「融化」）
 磁化,debuff,m_reduce_rate,-0.2,,,,魔法減傷 −20%
 戰鋒符文,buff,crit_damage_rate,0.2,,,,每枚暴擊傷害 +20%（最多 5 枚；每多一枚全部刷新回合）
 戰鋒符文,buff,each,,,,,
