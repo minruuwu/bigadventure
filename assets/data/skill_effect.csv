@@ -772,3 +772,10 @@ skill580,鍛霜巨錘,bonus,,,,,rune_carve,frost,,frost,,,,
 skill581,符文增幅,passive,,,,,rune_amp,0.5,,,,,,
 skill582,飛雷鍛刃,bonus,,,,,rune_carve,lightning,,lightning,,,,
 skill583,厄運刻鑄,bonus,,,,,rune_carve,doom,,doom,,,,
+skill584,熔火迴擊,reaction,,attacker,,,counter,1,p_atk,fire,p,hit_any,0.2,carve:fire
+skill585,熔爐重燃,status,熔爐符文,self,3,1,,,,,,,,
+skill585,熔爐重燃,status,預熱,self,3,1,,,,,,,,
+skill585,熔爐重燃,bonus,,,,,cd_reset,1,,,,,,
+skill586,錘宗師,passive,,,,,p_atk_rate,0.1,,,,,,weapon06
+skill586,錘宗師,passive,,,,,crit_rate,0.1,,,,,,weapon06
+skill586,錘宗師,passive,,,,,preheat_atk,0.3,,,,,,weapon06

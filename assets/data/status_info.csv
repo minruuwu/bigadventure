@@ -529,3 +529,4 @@ status_name,polarity,effect,value,base,element,dmg_type,status_desc
 戰鋒符文,buff,cap,5,,,,
 厄運符文,debuff,rune_mark,1,,doom,,刻著厄運符文：被任何元素攻擊命中都會觸發「災厄應驗」——對敵方全體造成該元素 1.2 倍物理傷害，並附加該元素的詛咒 3 回合（持續傷害、無屬性攻擊不觸發）
 暗影詛咒,debuff,dark_res_rate,-0.3,,,,暗影抗性 −30%
+熔爐符文,buff,p_damage_rate,0.2,,,,物理傷害 +20%（熔爐重燃）
