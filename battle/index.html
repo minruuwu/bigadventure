@@ -3144,13 +3144,17 @@ var CHNP=['....#..','....##.','....#.#','....#..','....#..','.####..','#####..',
 /* 像素八分音符：(x,y) 是符頭中心；s 像素大小；wob 扭曲 */
 function chNote(x,y,s,col,a,wob,ph){if(a<=0)return;for(var r=0;r<8;r++){var ox=wob?Math.sin(r*.9+(ph||0))*wob:0;for(var c=0;c<7;c++)if(CHNP[r][c]==='#')VR(x+(c-2)*s+ox,y+(r-6.5)*s,s,s,col,a)}}
 /* 一組音程：兩顆音符一高一低（大三度間距大一點） */
-/* 五線譜片段：(x,y) 是第一線（E）左右中央；ns＝[[位置,升降]]，位置以第一線 E 為 0、一格（線↔間）為 1；中音 C＝−2（加線） */
+/* 音符（不畫五線譜）：(x,y) 是 E 的位置；ns＝[[位置,升降]]，E＝0、每個音級 1 格；中音 C＝−2、G＝2 */
 var CHWN=['..####..','.##..###','##....##','###..##.','..####..'],CHFL=['#..','#..','#..','###','#.#','##.','#..'],CHSH=['.#.#.','#####','.#.#.','.#.#.','#####','.#.#.'];
 function chPix(P,x,y,s,col,a){for(var r=0;r<P.length;r++)for(var c=0;c<P[r].length;c++)if(P[r][c]==='#')VR(x+c*s,y+r*s,s,s,col,a)}
-function chStaff(x,y,ns,s,col,a){if(a<=0)return;var L=5*s,W=28*s,x0=x-W/2,yb=y,nx=x+1*s;glowAt(x+2*s,y-L,W*.45,'rgba(255,255,255,.45)',col,a*.4);
-  for(var l=0;l<5;l++)VR(x0,yb-l*L,W,Math.max(1,s*.5),'#f4f4ff',a*.85);
-  var acc=0;ns.forEach(function(n){var ny=yb-n[0]*L/2;if(n[0]<=-2)VR(nx-2*s,yb+L-(n[0]===-2?0:0),11*s,Math.max(1,s*.5),'#f4f4ff',a*.9);/* 中音 C 的加線 */
-    chPix(CHWN,nx,ny-2.5*s,s,col,a);if(n[1]){var ax=nx-(n[1]==='#'?7:5)*s-acc*4*s;acc++;if(n[1]==='b')chPix(CHFL,ax,ny-4.5*s,s,col,a);else chPix(CHSH,ax,ny-3*s,s,col,a)}})}
+function chStaff(x,y,ns,s,col,a){if(a<=0)return;var L=5*s,nx=x+s,cyy=y-L*.4;glowAt(nx,cyy,9*s,'rgba(255,255,255,.5)',col,a*.45);
+  pctx.save();pctx.globalAlpha=a;pctx.lineCap='round';var acc=0;
+  ns.forEach(function(n){var ny=y-n[0]*L/2,X=nx*U,Y=ny*U,S=s*U;/* 全音符：外橢圓＋斜的內孔 */
+    pctx.beginPath();pctx.ellipse(X,Y,3.2*S,2.2*S,0,0,2*Math.PI);pctx.ellipse(X,Y,1.9*S,1.05*S,-1.05,0,2*Math.PI);pctx.fillStyle=col;pctx.fill('evenodd');pctx.lineWidth=.45*S;pctx.strokeStyle='rgba(255,255,255,.85)';pctx.beginPath();pctx.ellipse(X,Y,3.4*S,2.4*S,0,0,2*Math.PI);pctx.stroke();
+    if(n[1]){var ax=X-(6+acc*4.5)*S;acc++;pctx.strokeStyle=col;
+      if(n[1]==='b'){pctx.lineWidth=.75*S;pctx.beginPath();pctx.moveTo(ax,Y-6.5*S);pctx.lineTo(ax,Y+1.8*S);pctx.stroke();pctx.lineWidth=1*S;pctx.beginPath();pctx.moveTo(ax,Y+1.8*S);pctx.bezierCurveTo(ax+3.6*S,Y-.2*S,ax+2.8*S,Y-3*S,ax,Y-1.3*S);pctx.stroke()}/* 降記號 */
+      else{pctx.lineWidth=.6*S;pctx.beginPath();pctx.moveTo(ax-1*S,Y-4.2*S);pctx.lineTo(ax-1*S,Y+4.6*S);pctx.moveTo(ax+1*S,Y-4.6*S);pctx.lineTo(ax+1*S,Y+4.2*S);pctx.stroke();pctx.lineWidth=1.1*S;pctx.beginPath();pctx.moveTo(ax-2.4*S,Y-1*S);pctx.lineTo(ax+2.4*S,Y-2.2*S);pctx.moveTo(ax-2.4*S,Y+2.2*S);pctx.lineTo(ax+2.4*S,Y+1*S);pctx.stroke()}}})/* 升記號 */
+  pctx.restore()}
 /* 一組音程：大三度 C–E（藍）、小三度 C–E♭（紅） */
 function chIv(x,y,maj,s,a){chStaff(x,y,[[-2,''],[0,maj?'':'b']],s,CHIC[maj?1:0],a)}
 /* 和弦：大 C–E–G、小 C–E♭–G、減 C–E♭–G♭、增 C–E–G♯ */
