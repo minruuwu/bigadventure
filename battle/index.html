@@ -3144,16 +3144,25 @@ var CHNP=['....#..','....##.','....#.#','....#..','....#..','.####..','#####..',
 /* 像素八分音符：(x,y) 是符頭中心；s 像素大小；wob 扭曲 */
 function chNote(x,y,s,col,a,wob,ph){if(a<=0)return;for(var r=0;r<8;r++){var ox=wob?Math.sin(r*.9+(ph||0))*wob:0;for(var c=0;c<7;c++)if(CHNP[r][c]==='#')VR(x+(c-2)*s+ox,y+(r-6.5)*s,s,s,col,a)}}
 /* 一組音程：兩顆音符一高一低（大三度間距大一點） */
-function chIv(x,y,maj,s,a){var col=CHIC[maj?1:0];glowAt(x+2*s,y-3*s,7*s,'rgba(255,255,255,.55)',maj?'rgba(90,168,255,.3)':'rgba(255,74,90,.3)',a*.8);chNote(x,y,s,col,a);chNote(x+4*s,y-(maj?6:5)*s,s,col,a)}
-/* 和弦：三顆音符疊起來 */
-function chTri(x,y,s,col,a){glowAt(x+4*s,y-6*s,12*s,'rgba(255,255,255,.8)',col,a*.7);for(var n=0;n<3;n++)chNote(x+n*4*s,y-n*5*s,s,col,a);for(var n2=0;n2<3;n2++)chNote(x+n2*4*s,y-n2*5*s,Math.max(1,s*.5),'#ffffff',a*.35)}
+/* 五線譜片段：(x,y) 是第一線（E）左右中央；ns＝[[位置,升降]]，位置以第一線 E 為 0、一格（線↔間）為 1；中音 C＝−2（加線） */
+var CHWN=['..####..','.##..###','##....##','###..##.','..####..'],CHFL=['#..','#..','#..','###','#.#','##.','#..'],CHSH=['.#.#.','#####','.#.#.','.#.#.','#####','.#.#.'];
+function chPix(P,x,y,s,col,a){for(var r=0;r<P.length;r++)for(var c=0;c<P[r].length;c++)if(P[r][c]==='#')VR(x+c*s,y+r*s,s,s,col,a)}
+function chStaff(x,y,ns,s,col,a){if(a<=0)return;var L=5*s,W=28*s,x0=x-W/2,yb=y,nx=x+1*s;glowAt(x+2*s,y-L,W*.45,'rgba(255,255,255,.45)',col,a*.4);
+  for(var l=0;l<5;l++)VR(x0,yb-l*L,W,Math.max(1,s*.5),'#f4f4ff',a*.85);
+  var acc=0;ns.forEach(function(n){var ny=yb-n[0]*L/2;if(n[0]<=-2)VR(nx-2*s,yb+L-(n[0]===-2?0:0),11*s,Math.max(1,s*.5),'#f4f4ff',a*.9);/* 中音 C 的加線 */
+    chPix(CHWN,nx,ny-2.5*s,s,col,a);if(n[1]){var ax=nx-(n[1]==='#'?7:5)*s-acc*4*s;acc++;if(n[1]==='b')chPix(CHFL,ax,ny-4.5*s,s,col,a);else chPix(CHSH,ax,ny-3*s,s,col,a)}})}
+/* 一組音程：大三度 C–E（藍）、小三度 C–E♭（紅） */
+function chIv(x,y,maj,s,a){chStaff(x,y,[[-2,''],[0,maj?'':'b']],s,CHIC[maj?1:0],a)}
+/* 和弦：大 C–E–G、小 C–E♭–G、減 C–E♭–G♭、增 C–E–G♯ */
+var CHNS={maj:[[-2,''],[0,''],[2,'']],min:[[-2,''],[0,'b'],[2,'']],dim:[[-2,''],[2,'b'],[0,'b']],aug:[[-2,''],[0,''],[2,'#']]};
+function chTri(x,y,s,col,a,k){chStaff(x,y,CHNS[k||'maj'],s,col,a)}
 function chdFx(e,d){var p=party[e.a],H=posOf(e.a);if(!p||!H)return;var D=CHD[e.chd],now=performance.now(),fa=FXA;FXA=1;var hx=H[0]+(p.lx||0),hy=H[1]-30,iv=D.iv;
   if(window.Sfx){try{Sfx.init(BASE);if(!e._s1&&d>=0){e._s1=1;Sfx.play(iv[0]?'iv_M3':'iv_m3',{force:VFXT})}if(!e._s2&&d>=CHT.iv2){e._s2=1;Sfx.play(iv[1]?'iv_M3':'iv_m3',{force:VFXT})}if(!e._s3&&d>=CHT.mg+250){e._s3=1;Sfx.play('ch_'+e.chd,{force:VFXT})}}catch(er){}}
   /* 音程拋在頭旁邊 */
   if(d<CHT.mg+400){var mk=d<CHT.mg?0:ease(Math.min(1,(d-CHT.mg)/400)),fx0=hx+16,fy0=hy-6;
-    [0,1].forEach(function(j){var t0=j?CHT.iv2:0;if(d<t0)return;var pop=Math.min(1,(d-t0)/150),bx=j?hx-22:hx+12,by=hy-4-Math.abs(Math.sin((d-t0)/260*Math.PI))*6,x=lerp(bx,fx0+(j?10:-2),mk),y=lerp(by,fy0-(j?6:0),mk),s=1.5+mk*.9;if(pop<1)glowAt(x+2,y-3,10*(1-pop)+4,'rgba(255,255,255,.9)',CHIC[iv[j]],1-pop);chIv(x,y,iv[j],s,(.4+.6*pop)*(d>CHT.mg+250?1-(d-CHT.mg-250)/150:1))})}
+    [0,1].forEach(function(j){var t0=j?CHT.iv2:0;if(d<t0)return;var pop=Math.min(1,(d-t0)/150),bx=j?hx-26:hx+24,by=hy-10-Math.abs(Math.sin((d-t0)/260*Math.PI))*5,x=lerp(bx,hx+22,mk),y=lerp(by,hy-14,mk),s=1+mk*.8;if(pop<1)glowAt(x+2,y-3,10*(1-pop)+4,'rgba(255,255,255,.9)',CHIC[iv[j]],1-pop);chIv(x,y,iv[j],s,(.4+.6*pop)*(d>CHT.mg+250?1-(d-CHT.mg-250)/150:1))})}
   /* 放大組合成和弦 */
-  var dm=d-(CHT.mg+250);if(dm>=0&&dm<CHT.fx-CHT.mg-250+300){var fl=dm<120?1-dm/120:0;if(fl>0)glowAt(hx+22,hy-12,30*fl+10,'rgba(255,255,255,1)',D.c,fl);chTri(hx+14,hy-4,2.4,D.c,Math.min(1,dm/80)*(dm>CHT.fx-CHT.mg-250?1-(dm-(CHT.fx-CHT.mg-250))/300:1))}
+  var dm=d-(CHT.mg+250);if(dm>=0&&dm<CHT.fx-CHT.mg-250+300){var fl=dm<120?1-dm/120:0;if(fl>0)glowAt(hx+22,hy-12,30*fl+10,'rgba(255,255,255,1)',D.c,fl);chTri(hx+22,hy-14,1.8,D.c,Math.min(1,dm/80)*(dm>CHT.fx-CHT.mg-250?1-(dm-(CHT.fx-CHT.mg-250))/300:1),e.chd)}
   var q=d-CHT.fx;if(q<0){FXA=fa;return}var u=Math.min(1,q/1500),fo=q<1200?1:Math.max(0,1-(q-1200)/300),tg=e.tg||[];
   if(e.chd==='maj'){/* 綠色光環籠罩我方回血＋音符往上往旁飄散 */
     var al=[];party.forEach(function(pp,i){var P=posOf(i);if(P&&pp)al.push([P[0]+(pp.lx||0),P[1]])});
