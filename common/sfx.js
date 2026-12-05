@@ -33,7 +33,16 @@
     s.connect(f); f.connect(gn); gn.connect(out || master); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.05) }
   function bell(f, t, dur, v) { tone('sine', f, f, t, dur, v, 0.004); tone('sine', f * 2.01, f * 2.01, t, dur * 0.5, v * 0.3, 0.004) }
   var N = { /* 音名 → 頻率 */ C5: 523.3, D5: 587.3, E5: 659.3, G5: 784, A5: 880, C6: 1046.5, E6: 1318.5, G6: 1568, A6: 1760, C7: 2093 };
+  /* 命運頌唱者：C 調的三度音程與三和弦（撥弦音） */
+  var CF = { C: 523.3, Eb: 622.3, E: 659.3, Gb: 740, G: 784, Gs: 830.6 };
+  function pluck(f, t, dur, v) { tone('triangle', f, f, t, dur, v, 0.004); tone('sine', f * 2, f * 2, t, dur * 0.45, v * 0.3, 0.003); tone('sine', f * 3.01, f * 3.01, t, dur * 0.2, v * 0.1, 0.002) }
+  function chord(ns, t) { ns.forEach(function (n, i) { pluck(CF[n], t + i * 0.07, 0.9, 0.16) }); ns.forEach(function (n) { pluck(CF[n], t + ns.length * 0.07 + 0.05, 1.4, 0.13) }) }
+  var SYN = { iv_M3: 1, iv_m3: 1, ch_maj: 1, ch_min: 1, ch_dim: 1, ch_aug: 1 };
   var S = {
+    iv_M3: function (t) { pluck(CF.C, t, 0.6, 0.18); pluck(CF.E, t + 0.11, 0.7, 0.18) },
+    iv_m3: function (t) { pluck(CF.C, t, 0.6, 0.18); pluck(CF.Eb, t + 0.11, 0.7, 0.18) },
+    ch_maj: function (t) { chord(['C', 'E', 'G'], t) }, ch_min: function (t) { chord(['C', 'Eb', 'G'], t) },
+    ch_dim: function (t) { chord(['C', 'Eb', 'Gb'], t) }, ch_aug: function (t) { chord(['C', 'E', 'Gs'], t) },
     slash: function (t) { noise(t, 0.16, 0.5, 'bandpass', 4200, 700, 1.2, 0.003); tone('triangle', 1400, 500, t, 0.07, 0.12) },
     stab: function (t) { noise(t, 0.05, 0.45, 'highpass', 2500, 2500, 0.7, 0.002); tone('triangle', 1100, 260, t + 0.01, 0.09, 0.3); noise(t + 0.06, 0.05, 0.25, 'lowpass', 900, 300, 0.7) },
     blunt: function (t) { tone('sine', 190, 45, t, 0.18, 0.8, 0.003); noise(t, 0.1, 0.45, 'lowpass', 900, 200, 0.8, 0.002); tone('square', 120, 70, t, 0.06, 0.08) },
@@ -68,7 +77,7 @@
   function playBuf(n, t) { var s = AC.createBufferSource(), gn = AC.createGain(); s.buffer = BUF[n]; gn.gain.value = 1; s.connect(gn); gn.connect(master); s.start(t) }
   function preload() { if (!ctx()) return; Object.keys(FILES).forEach(loadFile) }
   function play(name, o) {
-    o = o || {}; if ((!S[name] && !FILES[name]) || (!o.force && (!isOn() || !FILES[name]))) return; var c = ctx(); if (!c) return; /* 遊戲裡只播音效檔；合成音只在特效測試頁試聽 */
+    o = o || {}; if ((!S[name] && !FILES[name]) || (!o.force && (!isOn() || !(FILES[name] || SYN[name])))) return; var c = ctx(); if (!c) return; /* 遊戲裡只播音效檔；合成音只在特效測試頁試聽 */
     var now = c.currentTime, pr = PRI[name] || 1;
     if (!o.force && now - last.t < 0.08 && pr <= last.pr) return; /* 同一瞬間只留最重要的一個 */
     last = { t: now, pr: pr }; master.gain.value = vol();
