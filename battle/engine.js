@@ -280,12 +280,12 @@
     function stat(u, k) {
       var b = u.b;
       switch (k) {
-        case 'patk': return (1 + sv(u, 'patk_x')) /* 爆熱：物攻 2 倍 */ * (b.patk + apaAdj(u, 'pB') + sv(u, 'atk_flat') /* 星夜掠奪：偷來的攻擊力 */) * (1 + sv(u, 'p_atk_rate') + auraVal(u, 'p_atk_rate') /* 英勇靈氣 */ + 0.5 * sv(u, 'str_rate') + (u.hstk ? u.hstk * u.hstkV : 0) /* 苦修 */ + (u.fstk ? u.fstk * u.fstkV : 0) /* 墮天 */ + (u.runes.indexOf('rune18') >= 0 ? u.dragon : 0));
-        case 'matk': return (b.matk + apaAdj(u, 'mB') + sv(u, 'atk_flat') + sv(u, 'int_flat') * (u.mpi || 1) /* 光明：智力 +30 */) * (1 + sv(u, 'm_atk_rate') + auraVal(u, 'm_atk_rate') /* 英勇靈氣 */ + (u.clone && u.mst && u.mst.gold_requiem ? u.mst.gold_requiem.v : 0) /* 黃金鎮魂曲：分身在場魔攻 +15% */ + 0.5 * sv(u, 'int_rate') + (u.fstk ? u.fstk * u.fstkV : 0) /* 墮天 */ + (u.runes.indexOf('rune18') >= 0 ? u.dragon : 0));
+        case 'patk': return (1 + sv(u, 'patk_x')) /* 爆熱：物攻 2 倍 */ * (b.patk + apaAdj(u, 'pB') + sv(u, 'atk_flat') /* 星夜掠奪：偷來的攻擊力 */) * (1 + sv(u, 'p_atk_rate') + auraVal(u, 'p_atk_rate') /* 英勇靈氣 */ + cpV(u, 'p_atk_rate') /* 調性共鳴 */ + 0.5 * sv(u, 'str_rate') + (u.hstk ? u.hstk * u.hstkV : 0) /* 苦修 */ + (u.fstk ? u.fstk * u.fstkV : 0) /* 墮天 */ + (u.runes.indexOf('rune18') >= 0 ? u.dragon : 0));
+        case 'matk': return (b.matk + apaAdj(u, 'mB') + sv(u, 'atk_flat') + sv(u, 'int_flat') * (u.mpi || 1) /* 光明：智力 +30 */) * (1 + sv(u, 'm_atk_rate') + auraVal(u, 'm_atk_rate') /* 英勇靈氣 */ + cpV(u, 'm_atk_rate') + (u.clone && u.mst && u.mst.gold_requiem ? u.mst.gold_requiem.v : 0) /* 黃金鎮魂曲：分身在場魔攻 +15% */ + 0.5 * sv(u, 'int_rate') + (u.fstk ? u.fstk * u.fstkV : 0) /* 墮天 */ + (u.runes.indexOf('rune18') >= 0 ? u.dragon : 0));
         case 'pdmg': return b.pdmg + sv(u, 'p_damage_rate') + auraVal(u, 'p_damage_rate') + (u.arc || 0) * 0.01; /* 奧術充能：每層物理增傷 +1% */
         case 'mdmg': return b.mdmg + sv(u, 'm_damage_rate') + auraVal(u, 'm_damage_rate') + (u.arc || 0) * 0.01; /* 奧術充能：每層魔法增傷 +1% */
-        case 'pred': if (sv(u, 'zero_red')) return 0; /* 汽化：減傷歸零 */ return b.pred + sv(u, 'p_reduce_rate') + auraVal(u, 'p_reduce_rate') - acidRed(u);
-        case 'mred': if (sv(u, 'zero_red')) return 0; return b.mred + sv(u, 'm_reduce_rate') + auraVal(u, 'm_reduce_rate');
+        case 'pred': if (sv(u, 'zero_red')) return 0; /* 汽化：減傷歸零 */ return b.pred + sv(u, 'p_reduce_rate') + auraVal(u, 'p_reduce_rate') + cpV(u, 'p_reduce_rate') - acidRed(u);
+        case 'mred': if (sv(u, 'zero_red')) return 0; return b.mred + sv(u, 'm_reduce_rate') + auraVal(u, 'm_reduce_rate') + cpV(u, 'm_reduce_rate');
         case 'eva': return sv(u, 'no_eva') ? 0 : b.eva + sv(u, 'eva_rate'); /* 妖火：閃避率直接變 0 */
         case 'crit': return b.crit + sv(u, 'crit_rate') + auraVal(u, 'crit_rate') + cpV(u, 'crit_rate') + (u.pg > 0 && u.mst && u.mst.guard_edge ? u.pg * u.mst.guard_edge.v : 0) /* 聖盾鋒芒：每層防盾暴擊率 +5% */;
         case 'cdmg': return b.cdmg + sv(u, 'crit_damage_rate') + cpV(u, 'crit_damage_rate') + (u.pg > 0 && u.mst && u.mst.guard_edge ? u.pg * u.mst.guard_edge.v2 : 0) /* 聖盾鋒芒：每層暴傷 +30% */ + (u._cdr || 0) /* 知識累積：每回合爆傷 +30% */;
@@ -299,7 +299,7 @@
     function acidRed(u) { var t = 0; u.st.forEach(function (s) { if (!s.paused && s.stk) s.rows.forEach(function (r) { if (r.k === 'acid') t += r.v * s.stk }) }); return t }
     /* 觀眾熱情：開戰時已照隊友人數算進攻擊力；隊友倒下（或復活）時即時調整 */
     function apaAdj(u, k) { if (!u.apa) return 0; var n = Math.min(3, P.filter(function (x) { return x !== u && !x.dead }).length); return u[k] * u.apa * (n - u.apaN) }
-    function resOf(u, el) { if (!el) return u.b.res.none || 0; /* 無屬性：只有怪物有隱藏的無屬性抗性（monster_info 的 none_res_rate），玩家為 0；真實傷害不經過這裡 */ var r = (u.b.res[el] || 0) + sv(u, el + '_res_rate') + auraVal(u, el + '_res_rate') + (u.arc && ARC7.indexOf(el) >= 0 ? u.arc * 0.03 : 0); /* 奧術充能：每層七屬性抗性 +3% */ u.st.forEach(function (s) { if (s.randEl === el) r += s.randV; if (el === 'fire') s.rows.forEach(function (q) { if (q.k === 'scorch') r -= q.v * (u.scorch || 1) }) /* 焦土：每層火抗 −v */ }); return r }
+    function resOf(u, el) { if (!el) return u.b.res.none || 0; /* 無屬性：只有怪物有隱藏的無屬性抗性（monster_info 的 none_res_rate），玩家為 0；真實傷害不經過這裡 */ var r = (u.b.res[el] || 0) + sv(u, el + '_res_rate') + auraVal(u, el + '_res_rate') + cpV(u, el + '_res_rate') /* 調性共鳴：小三度時全抗 */ + (u.arc && ARC7.indexOf(el) >= 0 ? u.arc * 0.03 : 0); /* 奧術充能：每層七屬性抗性 +3% */ u.st.forEach(function (s) { if (s.randEl === el) r += s.randV; if (el === 'fire') s.rows.forEach(function (q) { if (q.k === 'scorch') r -= q.v * (u.scorch || 1) }) /* 焦土：每層火抗 −v */ }); return r }
 
     /* --- 戰報 --- */
     function line(o) { ev.push(o); NC = null; return o }
@@ -945,7 +945,7 @@
           if (u.mst.sp_on_skill && RND() < u.mst.sp_on_skill.ch) { var q0 = u.sp | 0; u.sp = Math.min(SPMAX, q0 + 1); if (u.sp > q0) { numAdd(u, 1, 'sp'); e._spm = (e._spm || []).concat('「' + u.mst.sp_on_skill.n + '」' + u.name + ' SP +1') } }
           if (u.mst.sp_ally_on_skill && RND() < u.mst.sp_ally_on_skill.ch) { var oa = P.filter(function (q) { return !q.dead && !banished(q) }); if (oa.length) { var ob = pickOne(oa); if ((ob.sp | 0) < SPMAX) { ob.sp = (ob.sp | 0) + 1; numAdd(ob, 1, 'sp') } if (u.mst.sp_ally_on_skill.st) u._yyT = ob; /* 餘韻：含自己；招式結束後再給「餘音」 */ e._spm = (e._spm || []).concat('「' + u.mst.sp_ally_on_skill.n + '」' + ob.name + ' SP +1') } }
         } }
-      arcPre(u, sk, e); u._didHeal = 0; var hbT = huntBurstPre(u, sk, tg); gloryAllies(u, sk, e); sk = giantForgePre(u, sk, e); doSkill(u, sk, tg, e); genesisPost(u, sk, e); arcPost(u, sk, e); legionPost(u, sk, e); forgePost(u, sk, e); runeCarve(u, sk, tg, e);
+      arcPre(u, sk, e); u._didHeal = 0; var hbT = huntBurstPre(u, sk, tg); gloryAllies(u, sk, e); sk = giantForgePre(u, sk, e); doSkill(u, sk, tg, e); genesisPost(u, sk, e); arcPost(u, sk, e); legionPost(u, sk, e); forgePost(u, sk, e); ivPost(u, sk, e); runeCarve(u, sk, tg, e);
       if (u._didHeal) holyAdd(u, e); u._didHeal = 0; /* 聖光蓄能：用一招治療技能疊 1 層 */
       if (u.side === 'p' && !u.dead) {
         if (sk.ty === 'damage' && u.special) { var phC = 0, phN = []; u.special.forEach(function (x) { if (x.k === 'preheat_atk') { phC += x.v; phN.push(D.SK[x.id] ? D.SK[x.id].n : '錘專精') } }); if (phC > 0 && RND() < phC && applyStatus(u, u, '預熱', 3, 1, null)) e.txt += '，「' + phN.join('、') + '」預熱 +1' } /* 錘專精、錘宗師：攻擊時各 30% 預熱，兩個都裝時機率相加（擲一次，最多 +1 層） */
@@ -970,6 +970,7 @@
       beastTurn(u);
       prismRay(u);
       arcBurstCheck(u);
+      chordCheck(u);
       /* 翠嵐順風：這次行動結束後立刻再行動一次（插在行動順序裡自己的下一位） */
       if (u._again) { u._again = false; var j9 = curOrder ? curOrder.lastIndexOf(u) : -1; if (j9 >= 0 && !u.dead) { curOrder.splice(j9 + 1, 0, u); u._xtra = true } }
     }
@@ -1038,6 +1039,25 @@
       var rr = ab.v || 1.3; D.SK.arc_burst.parts = [{ d: 'p', e: '', r: rr }, { d: 'm', e: '', r: rr }];
       var e = line({ side: 'p', a: u.i, abst: 1, sk: 'arc_burst', ty: 'damage', txt: u.name + ' 的「奧術爆裂」' }); var na = nowAct; nowAct = null;
       doSkill(u, D.SK.arc_burst, tg, e); delete e._rq; delete e._th; delete e._rn; delete e._bc; delete e._pz; flushSt(e); flushRel(e); e.hp = hpSnap(); nowAct = na; flushBoom() }
+    /* ===== 命運頌唱者：三度音程與和弦 =====
+       技能（bonus interval：M 大三度、m 小三度、rand 隨機）在自己身上放一個音程（不限回合、不能驅散）；
+       已經有一個音程時，行動結束後兩個音程組成和弦觸發（兩個都還在身上時結算，讓調性共鳴兩邊都算），然後一起清掉。
+       大→小 大三和弦：全隊回復（物攻×0.3＋魔攻×0.3，吃治療加成、可暴擊）＋夏之調 3 回合；小→大 小三和弦：敵方全體秋之調 3 回合；
+       小→小 減三和弦：敵方全體冬之調 3 回合；大→大 增三和弦：敵方全體 物理 0.8＋魔法 0.8 */
+    var CHORDK = { Mm: 'maj', mM: 'min', mm: 'dim', MM: 'aug' }, CHORDN = { maj: '大三和弦', min: '小三和弦', dim: '減三和弦', aug: '增三和弦' };
+    if (!D.SK.chord_aug) { D.SK.chord_aug = { id: 'chord_aug', n: '增三和弦', t: 'enemy_all', p: '', ty: 'damage', kind: 'summon', parts: [{ d: 'p', e: '', r: 0.8 }, { d: 'm', e: '', r: 0.8 }], hits: 1, sp: 0, cdN: 0 }; D.EFF.chord_aug = [{ effect_kind: 'bonus', effect: 'split_parts', value: '' }] }
+    function ivPost(u, sk, e) { if (!u || u.side !== 'p' || u.dead) return; var r = (D.EFF[sk.id] || []).filter(function (x) { return x.effect_kind === 'bonus' && x.effect === 'interval' })[0]; if (!r) return;
+      var iv = r.value === 'M' ? 'M' : r.value === 'm' ? 'm' : (RND() < 0.5 ? 'M' : 'm'); u._ivQ = iv; if (e) { e.ivAdd = [u.i, iv]; e.txt += '，產生「' + (iv === 'M' ? '大三度' : '小三度') + '」' } }
+    function chordCheck(u) { var iv = u && u._ivQ; if (!iv) return; u._ivQ = null; if (u.dead) return; var nm = iv === 'M' ? '大三度' : '小三度', cur = u.st.filter(function (s) { return s.n === '大三度' || s.n === '小三度' })[0];
+      if (!cur) { applyStatus(u, u, nm, 99, 1, null); return }
+      var k = CHORDK[(cur.n === '大三度' ? 'M' : 'm') + iv]; if (cur.n !== nm) u.st.push({ n: nm, src: u, turns: 99, rows: [{ k: 'no_dispel', v: 1 }], pol: 'buff' }); /* 第二個音程先放上去：結算時兩邊的調性共鳴都算（同一種只算一次） */
+      var tgM = foes(u).filter(function (x) { return !banished(x) && !swallowed(x) });
+      var e = line({ side: 'p', a: u.i, chd: k, sk: k === 'aug' ? 'chord_aug' : '', ty: k === 'aug' ? 'damage' : k === 'maj' ? 'heal' : 'debuff', tg: k === 'maj' ? [] : tgM.map(function (x) { return x.i }), txt: u.name + ' 的音程組成【' + CHORDN[k] + '】' }); var na = nowAct; nowAct = null;
+      if (k === 'aug') { if (tgM.length) doSkill(u, D.SK.chord_aug, tgM, e) }
+      else if (k === 'maj') { var hl = []; friends(u).forEach(function (f) { if (f.side !== 'p') return; var c = RND() < stat(u, 'crit'), v = (stat(u, 'patk') * 0.3 + stat(u, 'matk') * 0.3) * (1 + u.b.heal) * (c ? 1 + stat(u, 'cdmg') : 1); NC = { c: c }; var g = skHeal(u, f, v, e); NC = null; addStat(e, u, 'heal', g, '大三和弦'); if (g) hl.push(f.name + (c ? ' 暴擊！' : ' ') + g); applyStatus(u, f, '夏之調', 3, 1, e) }); if (hl.length) (e._x = e._x || []).push('恢復 ' + hl.join('、')); e.hl = friends(u).filter(function (f) { return f.side === 'p' }).map(function (f) { return f.i }) }
+      else tgM.forEach(function (m) { applyStatus(u, m, k === 'min' ? '秋之調' : '冬之調', 3, 1, e) });
+      u.st = u.st.filter(function (s) { return s.n !== '大三度' && s.n !== '小三度' });
+      delete e._rq; delete e._th; delete e._rn; delete e._bc; delete e._pz; flushSt(e); flushRel(e); if (e._x) { e.txt += '，' + e._x.join('，'); delete e._x } e.hp = hpSnap(); nowAct = na; flushBoom() }
     /* ===== 劍聖 ===== */
     /* 劍痕：每個劍聖各算各的，4 回合（再刻刷新）、不能驅散；湊滿 3 道 → 這次行動結算完後爆發（物攻 150% 無屬性物理、可暴擊、不吃廬山），歸零 */
     var ACTN = 0, SCARQ = [], WCQ = [];

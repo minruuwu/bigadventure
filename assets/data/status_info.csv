@@ -530,3 +530,11 @@ status_name,polarity,effect,value,base,element,dmg_type,status_desc
 厄運符文,debuff,rune_mark,1,,doom,,刻著厄運符文：被任何元素攻擊命中都會觸發「災厄應驗」——對敵方全體造成該元素 1.2 倍物理傷害，並附加該元素的詛咒 3 回合（持續傷害、無屬性攻擊不觸發）
 暗影詛咒,debuff,dark_res_rate,-0.3,,,,暗影抗性 −30%
 熔爐符文,buff,p_damage_rate,0.2,,,,物理傷害 +20%（熔爐重燃）
+大三度,buff,no_dispel,1,,,,命運頌唱者的大三度音程（藍，C–E）：再產生一個音程就組成和弦——接小三度成大三和弦、接大三度成增三和弦
+小三度,buff,no_dispel,1,,,,命運頌唱者的小三度音程（紅，C–E♭）：再產生一個音程就組成和弦——接大三度成小三和弦、接小三度成減三和弦
+夏之調,buff,p_damage_rate,0.15,,,,大三和弦：物理、魔法增傷 +15%
+夏之調,buff,m_damage_rate,0.15,,,,
+秋之調,debuff,p_reduce_rate,-0.15,,,,小三和弦：物理、魔法減傷 −15%
+秋之調,debuff,m_reduce_rate,-0.15,,,,
+冬之調,debuff,p_damage_rate,-0.15,,,,減三和弦：造成的物理、魔法傷害 −15%
+冬之調,debuff,m_damage_rate,-0.15,,,,
