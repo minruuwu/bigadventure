@@ -3205,7 +3205,7 @@ function fplCard(x,y,sx,face,a,iv){if(a<=0||Math.abs(sx)<.02)return;var W=16,H=2
       pctx.beginPath();pctx.moveTo(q(-2.8),q(4.3+oy));pctx.quadraticCurveTo(0,q(.4+oy),q(2.8),q(4.3+oy));pctx.quadraticCurveTo(0,q(2.4+oy),q(-2.8),q(4.3+oy));pctx.fill()}/* 往下彎的嘴 */
     pctx.fillStyle='#f0d890';pctx.fillRect(-4*U,Y+h-5*U,8*U,.6*U)}
   pctx.restore()}
-function fplFx(e,d){var p=party[e.a],H=posOf(e.a);if(!p||!H)return;var fa=FXA;FXA=1;var now=performance.now(),iv=e.fpl||'M',cx=H[0]+(p.lx||0)+20,cy=H[1]-24,col=CHIC[iv==='M'?1:0];
+function fplFx(e,d){var p=party[e.a],H=posOf(e.a);if(!p||!H)return;var fa=FXA;FXA=1;var now=performance.now(),iv=e.fpl||'M',cx=H[0]+(p.lx||0)+20,cy=H[1]-24,col=CHIC[iv==='M'?1:0];songRibbon(H[0]+(p.lx||0),H[1]-20,d,Math.min(1,d/200)*(d<FPL.fly?1:Math.max(0,1-(d-FPL.fly)/250)));
   if(d<FPL.fly+60){var ap=Math.min(1,d/FPL.app),fy=cy-(1-ease(ap))*8+Math.sin(d/180)*1;glowAt(cx,fy,14+ap*4,'rgba(255,240,200,.6)','rgba(120,60,180,.3)',ap*.8);
     if(d<FPL.spin){var ang=Math.max(0,d-FPL.app)/(FPL.spin-FPL.app)*4*Math.PI*ease(Math.min(1,d/FPL.spin));fplCard(cx,fy,Math.cos(ang)||.05,0,ap)}
     else if(d<FPL.flip){var k=(d-FPL.spin)/(FPL.flip-FPL.spin);fplCard(cx,fy,k<.5?Math.cos(k*Math.PI):Math.sin((k-.5)*Math.PI),k>=.5,1,iv)}/* 最後半圈翻成正面 */
@@ -3217,9 +3217,14 @@ function fplFx(e,d){var p=party[e.a],H=posOf(e.a);if(!p||!H)return;var fa=FXA;FX
     glowAt(hx,hy,8,'rgba(255,255,255,.9)',col,1);for(var n=0;n<4;n++){var nu=Math.max(0,u-.05-n*.08),nx=lerp(cx,tx,ease(nu))+Math.sin(nu*12+n)*5,ny=lerp(cy,ty,ease(nu))+Math.cos(nu*10+n*2)*5;if(nu>0)chNote(nx,ny,1,n%2?'#ffffff':col,.9*(1-n/5))}}
   if(m){var hd=d-FPL.hit;if(hd>=0&&hd<500){var hu=hd/500,tx2=m.x,ty2=m.gy-m.th*.5;glowAt(tx2,ty2,Math.max(m.tw,m.th)*.45*(1-hu*.3),'rgba(255,255,255,.95)',col,1-hu);for(var f=0;f<8;f++){var a2=f/8*6.283+.3,r2=6+ease(hu)*22;chNote(tx2+Math.cos(a2)*r2,ty2+Math.sin(a2)*r2*.7-hu*6,1,f%2?'#ffffff':col,1-hu)}}}
   FXA=fa}
+/* 命運頌唱者的歌曲技能：角色身邊一條彎曲飄動的金色五線譜帶（帶幾顆音符），表示歌曲發動 */
+function songRibbon(x,y,d,a){if(a<=0)return;var N=44,P=[],ph=d/520;for(var i=0;i<=N;i++){var t=i/N,cx=x-30+t*62,cy=y+8-30*Math.sin(t*Math.PI*.85)+5*Math.sin(t*7-ph*2),tw=Math.cos(t*3.2-ph)*(.35+.65*Math.sin(t*Math.PI)),dx=62/N,dy=(i?cy-P[i-1][1]:-1),ln=Math.hypot(dx,dy)||1;P.push([cx,cy,-dy/ln,dx/ln,tw])}
+  pctx.save();pctx.lineCap='round';for(var l=0;l<5;l++){var off=(l-2)*1.9;pctx.beginPath();for(var j=0;j<=N;j++){var q=P[j],o=off*q[4],X=(q[0]+q[2]*o)*U,Y=(q[1]+q[3]*o)*U;j?pctx.lineTo(X,Y):pctx.moveTo(X,Y)}
+    var g=pctx.createLinearGradient((x-30)*U,0,(x+32)*U,0);g.addColorStop(0,'rgba(240,200,80,0)');g.addColorStop(.15,'rgba(250,214,110,.9)');g.addColorStop(.85,'rgba(255,226,130,.9)');g.addColorStop(1,'rgba(240,200,80,0)');pctx.strokeStyle=g;pctx.globalAlpha=a;pctx.lineWidth=.5*U;pctx.stroke()}pctx.restore();
+  for(var k=0;k<5;k++){var sk=((k/5+d/3200)%1),jj=Math.round(sk*N),q2=P[jj],o2=((k*2)%5-2)*1.9*q2[4];if(sk<.08||sk>.92)continue;chNote(q2[0]+q2[2]*o2,q2[1]+q2[3]*o2,.9,'#ffd860',a*Math.sin(sk*Math.PI))}}
 /* 天蠍詠嘆調：紫紅音符一顆顆浮到頭上 → 像流星拖著直直的紫紅尾巴射向敵人 → 敵人晃動閃紫紅、音波震盪 */
 var SCA={n:12,app:55,fire:760,gap:34,fly:250,hit:1390,end:2100},SCAC='#d0308a';
-function scaFx(e,d){var p=party[e.a],H=posOf(e.a);if(!p||!H)return;var fa=FXA;FXA=1;var hx=H[0]+(p.lx||0),hy=H[1]-30,tg=(e.tg||[]).map(function(i){return j21Mon(i)}).filter(function(m){return m});
+function scaFx(e,d){var p=party[e.a],H=posOf(e.a);if(!p||!H)return;var fa=FXA;FXA=1;var hx=H[0]+(p.lx||0),hy=H[1]-30,re=SCA.fire+SCA.n*SCA.gap+200;songRibbon(hx,H[1]-20,d,Math.min(1,d/200)*(d<re?1:Math.max(0,1-(d-re)/250)));var tg=(e.tg||[]).map(function(i){return j21Mon(i)}).filter(function(m){return m});
   for(var k=0;k<SCA.n;k++){var t0=k*SCA.app;if(d<t0)continue;var nx=hx+4+(k-(SCA.n-1)/2)*5.5+(hsh(k,11)-.5)*9,ny=hy-6-hsh(11,k)*22+Math.sin(d/220+k)*1.5,ft=SCA.fire+k*SCA.gap,pop=Math.min(1,(d-t0)/140);
     if(d<ft){if(pop<1)glowAt(nx,ny,8*(1-pop)+3,'rgba(255,200,230,.9)',SCAC,1-pop);glowAt(nx,ny-3,5,'rgba(255,170,220,.5)','rgba(200,40,140,.2)',.7);chNote(nx,ny,1.2,k%3?SCAC:'#ff8ac8',.5+.5*pop);continue}
     var m=tg[k%Math.max(1,tg.length)];if(!m)continue;var u=(d-ft)/SCA.fly;if(u>1)continue;var tx=m.x+(hsh(k,3)-.5)*m.tw*.4,ty=m.gy-m.th*(.3+hsh(3,k)*.4),cx=lerp(nx,tx,u*u),cy=lerp(ny,ty,u*u),sx=lerp(nx,tx,Math.max(0,u*u-.7)),sy=lerp(ny,ty,Math.max(0,u*u-.7));
