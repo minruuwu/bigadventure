@@ -540,5 +540,5 @@ status_name,polarity,effect,value,base,element,dmg_type,status_desc
 冬之調,debuff,m_damage_rate,-0.15,,,,
 嘆息,debuff,hit_rate,-0.2,,,,命中率 −20%、閃避率 −20%
 嘆息,debuff,eva_rate,-0.2,,,,
-小夜曲,buff,p_reduce_rate,0.1,,,,雙魚小夜曲：物理、魔法減傷 +10%，持續到該回合結束
-小夜曲,buff,m_reduce_rate,0.1,,,,
+雙魚撫慰,buff,p_reduce_rate,0.1,,,,雙魚小夜曲：物理、魔法減傷 +10%，持續到該回合結束
+雙魚撫慰,buff,m_reduce_rate,0.1,,,,

@@ -799,4 +799,4 @@ skill589,天秤諧音,passive,,,,,crit_damage_rate,1,,,,,,status:大三度
 skill590,天蠍詠嘆調,bonus,,,,,split_parts,,,,,,,
 skill590,天蠍詠嘆調,bonus,,,,,interval,m,,,,,,
 skill590,天蠍詠嘆調,status,嘆息,enemy_all,3,1,,,,,,,,
-skill591,雙魚小夜曲,passive,小夜曲,ally_all,1,,pisces_noc,0.25,,,,,,0.1
+skill591,雙魚小夜曲,passive,雙魚撫慰,ally_all,1,,pisces_noc,0.25,,,,,,0.1

@@ -253,7 +253,7 @@ html,body,*{touch-action:manipulation}
 <script src="../common/aura.js?v=11"></script>
 <script src="../common/wall.js?v=1"></script>
 <script src="../common/nav.js?v=30"></script>
-<script src="engine.js?v=114"></script>
+<script src="engine.js?v=115"></script>
 <script src="../common/skilldesc.js?v=6"></script>
 <script src="tactics.js?v=19"></script>
 <script>
@@ -3251,7 +3251,7 @@ function pncFx(pc,d){if(d<0||d>1900)return;var p=party[pc[0]],H=posOf(pc[0]);if(
 function j30Persist(now,t){if(!B)return;if(t!=null&&B.ev)B.ev.forEach(function(e){if(e.pnc)pncFx(e.pnc,t-e.t)});var fa=FXA;FXA=1;var hasP=function(sp,n){return sp&&sp.some(function(x){return String(x).split('|')[0]===n})};
   party.forEach(function(p,k){var sp=B.stNow&&B.stNow.p&&B.stNow.p[k];if(!sp||!p.vis)return;var P=posOf(k);if(!P)return;var x=P[0]+(p.lx||0),hy=P[1]-30;
     var M3=hasP(sp,'大三度'),m3=hasP(sp,'小三度');if(M3||m3){var by=hy-10-Math.abs(Math.sin(now/260*Math.PI/1.8))*5;chIv(x+24,by,M3,1,1)}/* 音程拋在頭旁邊 */
-    if(hasP(sp,'小夜曲')){var br2=.5+.5*Math.sin(now/400+k);bRing(x,P[1],9+br2*2,'#7fe8ff',.75,.35);bRing(x,P[1],6+br2*1.5,'#c8f6ff',.45,.35);for(var j2=0;j2<3;j2++){var ju=((now/700+j2/3+k*.2)%1),jx=x+(j2-1)*7,jy=P[1]-2-Math.abs(Math.sin(ju*Math.PI))*7;chNote(jx,jy,.9,'#7fe8ff',.85)}}/* 小夜曲：腳下水藍光圈＋跳動的小音符 */
+    if(hasP(sp,'雙魚撫慰')){var br2=.5+.5*Math.sin(now/400+k);bRing(x,P[1],9+br2*2,'#7fe8ff',.75,.35);bRing(x,P[1],6+br2*1.5,'#c8f6ff',.45,.35);for(var j2=0;j2<3;j2++){var ju=((now/700+j2/3+k*.2)%1),jx=x+(j2-1)*7,jy=P[1]-2-Math.abs(Math.sin(ju*Math.PI))*7;chNote(jx,jy,.9,'#7fe8ff',.85)}}/* 雙魚撫慰：腳下水藍光圈＋跳動的小音符 */
     if(hasP(sp,'夏之調'))for(var j=0;j<2;j++){var ku=((now/1600+j*.5+k*.3)%1),nx=x+Math.sin(now/700+j*3+k)*13,ny=P[1]-12-ku*26;chNote(nx,ny,1.4,'#5ee07a',Math.sin(ku*Math.PI)*.95)}});
   mons.forEach(function(mm,i){if(mm.lx==null||mm.alive===false||apdVis('m',i)<.5)return;var sm=B.stNow&&B.stNow.m&&B.stNow.m[i];if(!sm)return;var m=j21Mon(i);if(!m)return;
     if(hasP(sm,'秋之調'))for(var k2=0;k2<3;k2++){var an=now/900+k2*2.094+i,x2=m.x+Math.cos(an)*m.tw*.55,y2=m.gy-m.th*.5+Math.sin(an)*m.th*.28;chNote(x2,y2,1.4,k2%2?'#a8501a':'#d2702a',Math.sin(an)>-.2?1:.45,1.6,now/120+k2)}
@@ -5692,7 +5692,7 @@ function vtFire(t){if(VT.bst){var bk0=BST[VT.bst.b].sk[VT.bst.i][1],be={side:'p'
       if(VT.tc===3)B.ev.push({t:t+700,rn:rid,rfx:'tome',rc:rc,rs:['p',0],rtg:[['m',0]],thr:[['m',0]],hit:RI-140,tome:['p',0,0,3]})}
     else{e={t:t,rn:rid,rfx:rf,rc:rc,rs:['p',0],rtg:[rf==='sun'?['p',0]:['m',0]]};if(rf==='sun'){e.gs='p';e.ga=0;e.cast=rc;e.castLen=820}else if(rf==='nm'||rf==='stone'){e.dring=['m',0];e.dcol=rc}else{e.thr=[['m',0]];e.hit=Math.max(1,RI-140);if(rf==='grave'){e.gs='p';e.ga=0;e.cast='#5a4632';e.castLen=420}}}}
   else if(VT.kind==='dfz'){e={t:t,dfz:[['p',0]],hit:0};var fzm={};B.mons.forEach(function(q,i){fzm[i]=['凍結']});VT.ast={t0:t+150,d:{p:{0:[]},m:fzm}}}/* 深層凍結爆發 */
-  else if(VT.kind==='pnc'){e={side:'p',a:0,t:t,ty:'buff',tg:[],atk:false,hit:300,nums:party.map(function(p,i){return{s:'p',i:i,v:300+Math.round(Math.random()*60),k:'h',h:0}}),pnc:[0,party.map(function(p,i){return i})]};var sd9={};party.forEach(function(p,i){sd9[i]=['小夜曲']});VT.ast={t0:t+300,d:{p:sd9,m:{}}}}/* 雙魚小夜曲 */
+  else if(VT.kind==='pnc'){e={side:'p',a:0,t:t,ty:'buff',tg:[],atk:false,hit:300,nums:party.map(function(p,i){return{s:'p',i:i,v:300+Math.round(Math.random()*60),k:'h',h:0}}),pnc:[0,party.map(function(p,i){return i})]};var sd9={};party.forEach(function(p,i){sd9[i]=['雙魚撫慰']});VT.ast={t0:t+300,d:{p:sd9,m:{}}}}/* 雙魚小夜曲 */
   else if(/^ch(maj|min|dim|aug)$/.test(VT.kind)){var ck=VT.kind.slice(2),mt=[0,1,2].filter(function(i){return !!j21Mon(i)});e={side:'p',a:0,t:t,chd:ck,atk:false,ty:ck==='maj'?'heal':ck==='aug'?'damage':'debuff',tg:ck==='maj'?party.map(function(p,i){return i}):mt,hit:CHT.fx+300,nums:[]};
     if(ck==='maj')e.nums=party.map(function(p,i){return{s:'p',i:i,v:600+Math.round(Math.random()*120),k:'h',h:0}});if(ck==='aug'){e.hts=[CHT.dmg,CHT.dmg+120];mt.forEach(function(i){e.nums.push({s:'m',i:i,v:700+Math.round(Math.random()*150),k:'d',dt:'p',h:0});e.nums.push({s:'m',i:i,v:700+Math.round(Math.random()*150),k:'d',dt:'m',h:1})})}}/* 命運頌唱者：四種和弦觸發 */
   else if(VT.kind==='boath'){var kk=party.length>1?1:0;e={side:'m',a:0,t:t,boath:[0,kk],hit:0,ty:'buff'};B.pkl=B.pkl||{};B.pkl[kk]=[{t:t-1,d:true},{t:t+BOATH.stand,d:false}];VT.oathT=performance.now()}
