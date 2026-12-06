@@ -3142,7 +3142,10 @@ var CHD={maj:{c:'#5ee07a',iv:[1,0],nm:'大三和弦',st:'夏之調'},min:{c:'#d2
 var CHIC=['#ff4a5a','#5aa8ff'];/* 0 小三度紅、1 大三度藍 */
 var CHNP=['....#..','....##.','....#.#','....#..','....#..','.####..','#####..','.###...'];
 /* 像素八分音符：(x,y) 是符頭中心；s 像素大小；wob 扭曲 */
-function chNote(x,y,s,col,a,wob,ph){if(a<=0)return;for(var r=0;r<8;r++){var ox=wob?Math.sin(r*.9+(ph||0))*wob:0;for(var c=0;c<7;c++)if(CHNP[r][c]==='#')VR(x+(c-2)*s+ox,y+(r-6.5)*s,s,s,col,a)}}
+/* 八分音符（向量繪製，不會有像素接縫）；wob 讓它扭曲 */
+function chNote(x,y,s,col,a,wob,ph){if(a<=0)return;var S=s*U;pctx.save();pctx.globalAlpha=Math.min(1,a);pctx.translate(x*U,y*U);if(wob)pctx.transform(1,0,Math.sin(ph||0)*.22*wob,1,0,0);pctx.fillStyle=col;pctx.strokeStyle=col;
+  pctx.beginPath();pctx.ellipse(0,0,1.9*S,1.35*S,-.4,0,6.283);pctx.fill();pctx.fillRect(1.15*S,-6.6*S,.8*S,6.6*S);
+  pctx.lineWidth=.85*S;pctx.lineCap='round';pctx.beginPath();pctx.moveTo(1.6*S,-6.3*S);pctx.bezierCurveTo(3.2*S,-5.2*S,4.4*S,-4.2*S,3.6*S,-2.2*S);pctx.stroke();pctx.restore()}
 /* 一組音程：兩顆音符一高一低（大三度間距大一點） */
 /* 音符（不畫五線譜）：(x,y) 是 E 的位置；ns＝[[位置,升降]]，E＝0、每個音級 1 格；中音 C＝−2、G＝2 */
 var CHWN=['..####..','.##..###','##....##','###..##.','..####..'],CHFL=['#..','#..','#..','###','#.#','##.','#..'],CHSH=['.#.#.','#####','.#.#.','.#.#.','#####','.#.#.'];
