@@ -708,6 +708,7 @@
       var tr = rows[0].trigger, ok = tr === 'hit_any' || tr === 'damaged' || (tr === 'hit_p' && isP) || (tr === 'hit_m' && isM);
       if (ok && rows.some(function (r) { return r.effect === 'holy_revenge' })) { if (a.side === d.side || !(d.pgm && d.pg > 0) || d._hrA === ACTN) return null; d._hrA = ACTN } /* 神聖復仇：有防盾時、敵人的攻擊才觸發；一次行動只判定一次 */
       if (ok && rows.some(function (r) { return r.effect === 'zanshin' })) { if (a.side === d.side || d._zsA === ACTN) return null; d._zsA = ACTN } /* 劍殘心：只有敵人的攻擊才觸發；同一個敵人的一次行動（範圍、多段）只判定一次 */
+      if (ok && rows.some(function (r) { return r.effect === 'aqua_sp' })) { if (a.side === d.side || d._aqA === ACTN) return null; d._aqA = ACTN } /* 寶瓶聖詠詩：只有敵人的攻擊才觸發；一次行動只判定一次 */
       if (!ok || RND() >= (num(rows[0].trigger_chance) || 0)) return null;
       var out = { name: D.SK[d.reaction].n, post: [] };
       rows.forEach(function (r) {
@@ -822,6 +823,7 @@
       hl.forEach(function (q) { if (d.dead) return; var h = num(q.value) * (q.base === 'p_atk' ? stat(d, 'patk') : stat(d, 'matk')), c = RND() < stat(d, 'crit'); h *= (1 + d.b.heal) * (c ? 1 + stat(d, 'cdmg') : 1); var got = heal(d, d, h); if (got) { r.txt += '，' + d.name + (c ? ' 暴擊！' : ' ') + '恢復 ' + got + ' 生命'; addStat(r, d, 'heal', got, re.name) } });
       if (re.reflAmt > 0 && !a.dead && a.hp > 0) { NC = { el: 'light', dt: 'm', tr: 1 }; var rfl = hurt(a, Math.max(1, Math.round(re.reflAmt)), d); r.txt += '，反彈 ' + rfl + ' 傷害給 ' + a.name; r.refl = 1; addStat(r, d, 'dmg', rfl, re.name); addStat(r, a, 'taken', rfl, d.name + ' ' + re.name); checkDeath(a, r) } /* 聖鏡反照：反彈這次傷害（減傷前）的 70% */
       re.post.forEach(function (q) { if (q.effect !== 'gold_clone' || d.dead) return; var mh = Math.max(1, Math.round(d.b.mhp * (num(q.value) || 0.5))); if (d.clone) { d.clone.mhp = mh; d.clone.hp = mh; r.txt += '，黃金分身補滿（' + mh + ' 生命）' } else { d.clone = { hp: mh, mhp: mh }; r.txt += '，在身前創造黃金分身（' + mh + ' 生命）' } r.gcS = [d.i]; r.rk = 'buff' }); /* 黃金造物 */
+      if (re.post.some(function (q) { return q.effect === 'aqua_sp' }) && !d.dead) { var aq = []; friends(d).forEach(function (f) { if (f.side !== 'p' || f.dead || banished(f) || swallowed(f)) return; aq.push(f.i); if (SPM) { var s0 = f.sp | 0; f.sp = Math.min(SPMAX, s0 + 1); if (f.sp > s0) numAdd(f, 1, 'sp') } }); r.aqua = [d.i, aq]; if (SPM) r.txt += '，全隊 SP +1' } /* 寶瓶聖詠詩 */
       sts.forEach(function (q) { if (q.condition === 'on_hit' && !r._land) return; /* 風纏箭：反擊打中才附加 */ if (!a.dead && applyStatus(d, a, q.status_name, q.turns, 1, r)) r.dring = 1 }); delete r._land;
       flushSt(r); flushRel(r); r.hp = hpSnap();
     }
