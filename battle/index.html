@@ -3261,7 +3261,10 @@ function cpmFx(e,d){var p=party[e.a],H=posOf(e.a);if(!p||!H)return;var fa=FXA;FX
   var hd=d-CPM.hit;if(hd>=0&&hd<500){var hu=hd/500;(e.hl||party.map(function(q,i){return i})).forEach(function(i){var P=posOf(i),pp=party[i];if(!P||!pp)return;var bx=P[0]+(pp.lx||0);glowAt(bx+8,P[1]-16,22*(1-hu*.3),'rgba(255,240,190,.9)','rgba(200,160,60,.4)',1-hu);cpmBar(bx,P[1],performance.now(),(1-hu)*.6+.4)})}
   FXA=fa}
 /* 摩羯行軍的屏障：角色前方（右側）一片土黃色半透明的像素護盾，右緣實、左緣碎開，上面有音符跳動 */
-function cpmBar(x,fy,now,a){var bx=x+17,cy=fy-17,Hh=19;for(var r=-Hh;r<=Hh;r+=1.5){var w=Math.sqrt(Math.max(0,1-(r/Hh)*(r/Hh)))*12,x1=bx+w*.3;VR(x1-1.5,cy+r,1.5,1.5,'#a87e20',a*.9);VR(x1-w,cy+r,w-1.5,1.5,'#ecd088',a*.45);for(var c=0;c<3;c++){if(hsh(r*7|0,c)<.45)VR(x1-w-1.5-c*2,cy+r,1.5,1.5,'#f0dc98',a*.3)}}
+function cpmBar(x,fy,now,a){var bx=x+17,cy=fy-17,Hh=19,W=12,N=24,pts=[];for(var k=0;k<=N;k++){var r=-Hh+2*Hh*k/N,w=Math.sqrt(Math.max(0,1-(r/Hh)*(r/Hh)))*W;pts.push([bx+w*.3,bx+w*.3-w,cy+r])}
+  pctx.save();pctx.globalAlpha=a*.42;pctx.fillStyle='#ecd088';pctx.beginPath();pts.forEach(function(q,k){k?pctx.lineTo(q[0]*U,q[2]*U):pctx.moveTo(q[0]*U,q[2]*U)});for(var k2=N;k2>=0;k2--)pctx.lineTo(pts[k2][1]*U,pts[k2][2]*U);pctx.closePath();pctx.fill();/* 半透明本體（一整塊，不會有分界線） */
+  pctx.globalAlpha=a*.9;pctx.strokeStyle='#a87e20';pctx.lineWidth=1.4*U;pctx.lineCap='round';pctx.beginPath();pts.forEach(function(q,k){k?pctx.lineTo(q[0]*U,q[2]*U):pctx.moveTo(q[0]*U,q[2]*U)});pctx.stroke();pctx.restore();/* 右緣實線 */
+  pts.forEach(function(q,k){for(var c=0;c<3;c++){if(hsh(k,c)<.45)VR(q[1]-1.5-c*2,q[2],1.5,1.5,'#f0dc98',a*.35)}});/* 左緣碎開 */
   for(var n=0;n<2;n++){var u2=((now/800+n*.5)%1),ny=cy-6+n*12-Math.abs(Math.sin(u2*Math.PI))*5;chNote(bx-2,ny,.9,'#c89a30',a*.9)}}
 /* 命運頌唱者：身上的音程、夏之調；敵人身上的秋之調、冬之調 */
 function j30Persist(now,t){if(!B)return;if(t!=null&&B.ev)B.ev.forEach(function(e){if(e.pnc)pncFx(e.pnc,t-e.t)});var fa=FXA;FXA=1;var hasP=function(sp,n){return sp&&sp.some(function(x){return String(x).split('|')[0]===n})};
