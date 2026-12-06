@@ -781,8 +781,8 @@ skill586,錘宗師,passive,,,,,crit_rate,0.1,,,,,,weapon06
 skill586,錘宗師,passive,,,,,preheat_atk,0.3,,,,,,weapon06
 skill587,巨神鍛造,bonus,,,,,split_parts,,,,,,,
 skill587,巨神鍛造,bonus,,,,,giant_forge,0.5/0.2/0.1/1.5,,,,,,
-skill588,命運序曲,bonus,,,,,split_parts,,,,,,,
-skill588,命運序曲,bonus,,,,,interval,rand,,,,,,
+skill588,雙子序曲,bonus,,,,,split_parts,,,,,,,
+skill588,雙子序曲,bonus,,,,,interval,rand,,,,,,
 skill589,調性共鳴,passive,,,,,p_reduce_rate,0.15,,,,,,status:小三度
 skill589,調性共鳴,passive,,,,,m_reduce_rate,0.15,,,,,,status:小三度
 skill589,調性共鳴,passive,,,,,fire_res_rate,0.1,,,,,,status:小三度
