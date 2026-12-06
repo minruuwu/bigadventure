@@ -796,3 +796,6 @@ skill589,天秤諧音,passive,,,,,p_atk_rate,0.15,,,,,,status:大三度
 skill589,天秤諧音,passive,,,,,m_atk_rate,0.15,,,,,,status:大三度
 skill589,天秤諧音,passive,,,,,crit_rate,0.2,,,,,,status:大三度
 skill589,天秤諧音,passive,,,,,crit_damage_rate,1,,,,,,status:大三度
+skill590,天蠍詠嘆調,bonus,,,,,split_parts,,,,,,,
+skill590,天蠍詠嘆調,bonus,,,,,interval,m,,,,,,
+skill590,天蠍詠嘆調,status,嘆息,enemy_all,3,1,,,,,,,,

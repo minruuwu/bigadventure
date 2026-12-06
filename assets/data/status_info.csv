@@ -538,3 +538,5 @@ status_name,polarity,effect,value,base,element,dmg_type,status_desc
 秋之調,debuff,m_reduce_rate,-0.15,,,,
 冬之調,debuff,p_damage_rate,-0.15,,,,減三和弦：造成的物理、魔法傷害 −15%
 冬之調,debuff,m_damage_rate,-0.15,,,,
+嘆息,debuff,hit_rate,-0.2,,,,命中率 −20%、閃避率 −20%
+嘆息,debuff,eva_rate,-0.2,,,,
