@@ -547,3 +547,5 @@ status_name,polarity,effect,value,base,element,dmg_type,status_desc
 摩羯行軍,buff,m_damage_rate,0.1,,,,
 白羊靜謐,debuff,sleep,,,,,白金牧歌的催眠：跳過行動，受到攻擊就醒
 金牛狂亂,debuff,confuse,,,,,白金牧歌的狂亂：技能目標隨機（自身技能除外）
+巨蟹幻泡,debuff,bubble,-0.1,,,,海潮弓弦的泡泡：每層全抗 −10%，疊滿 4 層破裂陷入幻夢睡眠
+幻夢睡眠,debuff,sleep,,,,,海潮弓弦的幻夢：跳過行動，受到攻擊就醒

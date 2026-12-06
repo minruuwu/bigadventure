@@ -109,7 +109,7 @@
       if (e.condition && /^weapon/.test(e.condition) && e.condition !== ws) return;
       var v = num(e.value);
       if (/^status:/.test(e.condition || '')) { cpas.push({ id: id, k: e.effect, v: v, sts: e.condition.slice(7).split('|').map(function (x) { return x.trim() }).filter(Boolean) }); return } /* 怒戰英豪：condition = status:怒意|戰意，身上有其中一個才算（同一招只算一次） */
-      if (e.trigger || ['revive_self', 'forge_bonus', 'exp_bonus', 'apply_status', 'elem_orb', 'deep_freeze', 'sp_elem', 'crit_wind', 'prey_mark', 'over_grace', 'holy_stack', 'sp_support', 'red_refine', 'eq_exchange', 'arc_barrier', 'wpn_infuse', 'arc_burst', 'lushan', 'st_immune', 'preheat_atk', 'cd_ramp', 'leaf_turn', 'pg_turn', 'blood_oath', 'rune_sonata', 'rune_amp', 'pisces_noc', 'virgo_conc'].indexOf(e.effect) >= 0) { special.push({ id: id, k: e.effect, v: v, ch: num(e.trigger_chance) || 1, tr: e.trigger, st: e.status_name, turns: e.turns, cond: e.condition, el: e.element, dt: e.dmg_type, tg: e.target }); return }
+      if (e.trigger || ['revive_self', 'forge_bonus', 'exp_bonus', 'apply_status', 'elem_orb', 'deep_freeze', 'sp_elem', 'crit_wind', 'prey_mark', 'over_grace', 'holy_stack', 'sp_support', 'red_refine', 'eq_exchange', 'arc_barrier', 'wpn_infuse', 'arc_burst', 'lushan', 'st_immune', 'preheat_atk', 'cd_ramp', 'leaf_turn', 'pg_turn', 'blood_oath', 'rune_sonata', 'rune_amp', 'pisces_noc', 'virgo_conc', 'cancer_bub'].indexOf(e.effect) >= 0) { special.push({ id: id, k: e.effect, v: v, ch: num(e.trigger_chance) || 1, tr: e.trigger, st: e.status_name, turns: e.turns, cond: e.condition, el: e.element, dt: e.dmg_type, tg: e.target }); return }
       self[e.effect] = (self[e.effect] || 0) + v;
       if (e.target === 'ally_all') aura.push({ id: id, k: e.effect, v: v });
       else if (['lifesteal', 'extra_dmg', 'heal_echo', 'auto_cleanse'].indexOf(e.effect) >= 0) special.push({ id: id, k: e.effect, v: v, el: e.element, dt: e.dmg_type });
@@ -299,7 +299,7 @@
     function acidRed(u) { var t = 0; u.st.forEach(function (s) { if (!s.paused && s.stk) s.rows.forEach(function (r) { if (r.k === 'acid') t += r.v * s.stk }) }); return t }
     /* 觀眾熱情：開戰時已照隊友人數算進攻擊力；隊友倒下（或復活）時即時調整 */
     function apaAdj(u, k) { if (!u.apa) return 0; var n = Math.min(3, P.filter(function (x) { return x !== u && !x.dead }).length); return u[k] * u.apa * (n - u.apaN) }
-    function resOf(u, el) { if (!el) return u.b.res.none || 0; /* 無屬性：只有怪物有隱藏的無屬性抗性（monster_info 的 none_res_rate），玩家為 0；真實傷害不經過這裡 */ var r = (u.b.res[el] || 0) + sv(u, el + '_res_rate') + auraVal(u, el + '_res_rate') + cpV(u, el + '_res_rate') /* 調性共鳴：小三度時全抗 */ + (u.arc && ARC7.indexOf(el) >= 0 ? u.arc * 0.03 : 0); /* 奧術充能：每層七屬性抗性 +3% */ u.st.forEach(function (s) { if (s.randEl === el) r += s.randV; if (el === 'fire') s.rows.forEach(function (q) { if (q.k === 'scorch') r -= q.v * (u.scorch || 1) }) /* 焦土：每層火抗 −v */ }); return r }
+    function resOf(u, el) { if (!el) return u.b.res.none || 0; /* 無屬性：只有怪物有隱藏的無屬性抗性（monster_info 的 none_res_rate），玩家為 0；真實傷害不經過這裡 */ var r = (u.b.res[el] || 0) + sv(u, el + '_res_rate') + auraVal(u, el + '_res_rate') + cpV(u, el + '_res_rate') /* 調性共鳴：小三度時全抗 */ + (u.arc && ARC7.indexOf(el) >= 0 ? u.arc * 0.03 : 0); /* 奧術充能：每層七屬性抗性 +3% */ u.st.forEach(function (s) { if (s.randEl === el) r += s.randV; if (s.bub && !s.paused) r += s.bubV * s.bub; /* 巨蟹幻泡：每層全抗 −10%（可以扣到負的） */ if (el === 'fire') s.rows.forEach(function (q) { if (q.k === 'scorch') r -= q.v * (u.scorch || 1) }) /* 焦土：每層火抗 −v */ }); return r }
 
     /* --- 戰報 --- */
     function line(o) { ev.push(o); NC = null; return o }
@@ -311,7 +311,7 @@
       if (amt - left > 0) numAdd(d, amt - left, 'shd', { h: c.h });
       if (left > 0 || amt <= 0) numAdd(d, left, c.tr || !NC ? 't' : 'd', { el: el, dt: c.dt, c: c.c, w: w, h: c.h, spl: c.spl ? 1 : 0, bx: NC && !c.tr && banishedOnly(d) ? 1 : 0 }) }
     /* 血量快照，順便記每個人身上生效中的狀態名稱（sp／sm；元素詛咒記成「名稱|屬性」），畫面用來顯示狀態特效 */
-    function stNames(u) { return u.dead ? [] : u.st.filter(function (s) { return !s.paused }).map(function (s) { return s.randEl ? s.n + '|' + s.randEl : s.n === '聖光' ? '聖光|' + (s.stk || 1) : s.n }).concat(u.arc ? ['奧術充能|' + u.arc] : []) } /* 奧術充能不是狀態，顯示時補上 */
+    function stNames(u) { return u.dead ? [] : u.st.filter(function (s) { return !s.paused }).map(function (s) { return s.randEl ? s.n + '|' + s.randEl : s.n === '聖光' ? '聖光|' + (s.stk || 1) : s.bub ? s.n + '|' + s.bub : s.n }).concat(u.arc ? ['奧術充能|' + u.arc] : []) } /* 奧術充能不是狀態，顯示時補上 */
     function hpSnap() { P.forEach(mhpSync); return { pm: P.map(function (u) { return u.b.mhp }), ob: P.map(function (u) { var o = obsOf(u); return o ? o.obs : null }), p: P.map(function (u) { return Math.max(0, Math.round(u.hp)) }), m: M.map(function (u) { return Math.max(0, Math.round(u.hp)) }), mm: M.map(function (u) { return u.b.mhp }), sp: P.map(stNames), sm: M.map(stNames), pp: SPM ? P.map(function (u) { return u.sp | 0 }) : null, hbp: P.map(hbN), hbm: M.map(hbN), g: M.map(function (u) { return u.gmax ? [u.dead ? 0 : u.guard | 0, u.gmax] : null }) /* 防盾值 [剩, 最大] */, pg: P.map(function (u) { return u.pgm ? [u.dead ? 0 : u.pg | 0, u.pgm] : null }) /* 聖光軍團長的防盾值 */, ug: P.map(function (u) { return u.ult ? u.ug | 0 : -1 }), pz: P.map(function (u) { return u.prism && !u.dead ? [Math.max(0, Math.round(u.prism.hp)), u.prism.mhp] : 0 }), gc: P.map(function (u) { return u.clone && !u.dead ? [Math.max(0, Math.round(u.clone.hp)), u.clone.mhp] : 0 }), arc: P.map(function (u) { return u.arc | 0 }), ab: P.map(function (u) { return u.special && u.special.some(function (x) { return x.k === 'arc_burst' }) ? (u._abN | 0) : -1 }), orb: P.map(function (u) { var q = u.dead ? null : u.st.filter(function (x) { return x.orb && !x.paused })[0]; return q ? q.orb.n : 0 }), scar: M.map(scarTot) } }
     function hbN(u) { return u.dead ? 0 : u.st.reduce(function (a, s) { return a + (!s.paused && s.hb > 0 ? s.hb : 0) }, 0) } /* 聖堂守勢剩幾面盾（畫面用） */
     function addStat(e, u, kind, v, sk) { if (u.side !== 'p' || !v) return; (e.st = e.st || []).push([u.i, kind, Math.round(v), sk]) }
@@ -619,7 +619,7 @@
         (d.side === 'p' ? P : M).forEach(function (x) { if (x === d || x.dead) return; var v9 = sv(x, 'share_pain'); if (v9 > 0) { var NC8 = NC; NC = null; heal(x, x, left * v9, null, true); NC = NC8 } });
       }
       if (shg > 0 && d.hp > 0) { var sg = heal(d, d, shg, null, true); var se = ev[ev.length - 1]; if (sg && se) { (se._x = se._x || []).push(d.name + ' 的「血羽庇護」轉化恢復 ' + sg); (se.bfh = se.bfh || []).push([d.side, d.i]) } }
-      if (left > 0 && !dot) d.st = d.st.filter(function (s) { return !s.rows.some(function (r) { return r.k === 'sleep' }) });
+      if (left > 0 && !dot) d.st = d.st.filter(function (s) { return s.nwA === ACTN || !s.rows.some(function (r) { return r.k === 'sleep' }) }); /* 幻夢睡眠：同一次行動裡後面的傷害（例如增三和弦）不會把剛睡著的敵人打醒 */
       if (!dot && amt > 0 && src && src.side !== d.side && d.side === 'm') { d._hitA = ACTN; if (NC && NC.el && !NC.rx) runeReact(d, src, NC.el, NC.h) } /* 符文鍛造者：被冰火雷打到觸發反應 */
       return left;
     }
@@ -1055,10 +1055,19 @@
     /* 白金牧歌：每個目標機率附加清單裡隨機一種狀態（bonus rand_status：value＝狀態1|狀態2，base＝機率，element 欄＝回合） */
     function randStPost(u, sk, tg, e) { var r = (D.EFF[sk.id] || []).filter(function (x) { return x.effect_kind === 'bonus' && x.effect === 'rand_status' })[0]; if (!r || !tg) return; var L = String(r.value || '').split('|').filter(Boolean), ch = num(r.base) || 0.4, tn = parseInt(r.element, 10) || 2; if (!L.length) return;
       var got = {}; tg.forEach(function (t) { if (t.dead || t.side === u.side || t.hp <= 0) return; var nm = pickOne(L); if (applyStatus(u, t, nm, tn, ch, null, sk.n)) (got[nm] = got[nm] || []).push(t.name) }); if (e) Object.keys(got).forEach(function (nm) { e.txt += '，' + got[nm].join('、') + ' 陷入「' + nm + '」' }) }
+    /* 海潮弓弦（命運頌唱者 Lv25，裝弓才有）：主動技能（一般技能、奧義）打中的每個敵人疊 1 層「巨蟹幻泡」（每層全抗 −10%、5 回合，疊新的一層全部刷新）；
+       一次出手每個目標最多一層；普攻、反應技、和弦追擊不算。疊滿 4 層 → 泡泡全破，陷入「幻夢睡眠」3 回合（被打就醒，醒來可以再疊）；首領機率減半、只睡 1 回合，沒睡著泡泡一樣清空 */
+    function cancerPost(u, sk, hit, e) { if (!u || u.side !== 'p' || u.dead || !hit || !hit.length || !sk || (sk.kind !== 'combat' && sk.kind !== 'ultimate') || sk.id === 'atk') return; var cb = (u.special || []).filter(function (x) { return x.k === 'cancer_bub' })[0]; if (!cb) return;
+      var stn = cb.st || '巨蟹幻泡', cap = (cb.v | 0) || 4, tn = parseInt(cb.turns, 10) || 5, def = D.STS[stn]; if (!def) return; var bv = (def.rows.filter(function (r) { return r.k === 'bubble' })[0] || { v: -0.1 }).v, seen = [], add = [], slp = [], rs = [], bb = [], pp = [];
+      hit.forEach(function (t) { if (seen.indexOf(t) >= 0 || t.dead || t.hp <= 0 || t.side === u.side) return; seen.push(t); var s = t.st.filter(function (q) { return q.n === stn && !q.paused })[0];
+        if (s) { s.bub = (s.bub || 1) + 1; s.turns = tn } else { if (!applyStatus(u, t, stn, tn, 1, null)) return; s = t.st.filter(function (q) { return q.n === stn })[0]; if (!s) return; s.bub = 1; s.bubV = bv }
+        if (s.bub >= cap) { removeStatus(t, s); pp.push(t.i); if (applyStatus(u, t, '幻夢睡眠', t.boss ? 1 : 3, 1, null, sk.n)) { slp.push(t.name); t.st.forEach(function (q) { if (q.n === '幻夢睡眠') q.nwA = ACTN }) } else rs.push(t.name) } else { add.push(t.name + ' ' + s.bub + ' 層'); bb.push(t.i) } });
+      if (add.length) (e._x = e._x || []).push('「' + stn + '」' + add.join('、'));
+      if (pp.length) { e.cpop = [u.i, pp]; if (slp.length) (e._x = e._x || []).push('幻泡破裂，' + slp.join('、') + ' 陷入「幻夢睡眠」'); if (rs.length) (e._x = e._x || []).push('幻泡破裂，' + rs.join('、') + ' 沒有睡著') } }
     function chordCheck(u) { var iv = u && u._ivQ; if (!iv) return; u._ivQ = null; if (u.dead) return; var nm = iv === 'M' ? '大三度' : '小三度', cur = u.st.filter(function (s) { return s.n === '大三度' || s.n === '小三度' })[0];
       if (!cur) { applyStatus(u, u, nm, 99, 1, null); return }
       var k = CHORDK[(cur.n === '大三度' ? 'M' : 'm') + iv]; if (cur.n !== nm) u.st.push({ n: nm, src: u, turns: 99, rows: [{ k: 'no_dispel', v: 1 }], pol: 'buff' }); /* 第二個音程先放上去：結算時兩邊的調性共鳴都算（同一種只算一次） */
-      var vg = u.special && u.special.some(function (x) { return x.k === 'virgo_conc' }), chT = vg ? 4 : 3; /* 處女協奏曲：夏、秋、冬之調 4 回合 */
+      var vg = (u.special && u.special.some(function (x) { return x.k === 'virgo_conc' })) || !!(u.mst && u.mst.virgo_conc), chT = vg ? 4 : 3; /* 處女協奏曲（精通）：夏、秋、冬之調 4 回合 */
       var tgM = foes(u).filter(function (x) { return !banished(x) && !swallowed(x) });
       var e = line({ side: 'p', a: u.i, chd: k, sk: k === 'aug' ? 'chord_aug' : '', ty: k === 'aug' ? 'damage' : k === 'maj' ? 'heal' : 'debuff', tg: k === 'maj' ? [] : tgM.map(function (x) { return x.i }), txt: u.name + ' 的音程組成【' + CHORDN[k] + '】' }); var na = nowAct; nowAct = null;
       if (k === 'aug') { if (tgM.length) doSkill(u, vg ? D.SK.chord_aug_v : D.SK.chord_aug, tgM, e) }
@@ -1426,6 +1435,7 @@
           Object.keys(elSeen).forEach(function (el) { if (hadB[el] != null) { var os = u.st.filter(function (q) { return q.n === ORB[el] })[0]; if (os) { removeStatus(u, os); useO.push(ORB[el]) } } else if (u.special.some(function (x) { return x.k === 'elem_orb' }) && !u.dead && applyStatus(u, u, ORB[el], 6, 1, null)) newO.push(ORB[el]) });
           if (useO.length) (e._x = e._x || []).push('消耗' + useO.map(function (n) { return '「' + n + '」' }).join('')); if (newO.length) (e._x = e._x || []).push('獲得' + newO.map(function (n) { return '「' + n + '」' }).join('')); e.orbU = useO; e.orbN = newO }
         huntPost(u, order.filter(function (t) { return perT[t.i + t.side].ok && t.side !== u.side }), preM, anyCrit, e);
+        cancerPost(u, sk, order.filter(function (t) { return perT[t.i + t.side].ok && t.side !== u.side }), e);
         if (hS) { delete u._holy; if (order.some(function (t) { return perT[t.i + t.side].ok })) { removeStatus(u, hS); (e._x = e._x || []).push('用掉聖光 ' + (hS.stk || 1) + ' 層') } } /* 聖光蓄能：打中就全部用掉 */
         /* 律令：極光：傷害之後替我方全體回血（魔攻 × value，吃治療加成、會爆擊） */
         effs.forEach(function (r) { if (r.effect_kind !== 'heal' || r.target !== 'ally_all' || u.dead) return; var hl2 = []; friends(u).forEach(function (f) { var c = RND() < stat(u, 'crit'), v = stat(u, 'matk') * num(r.value) * (1 + u.b.heal) * (c ? 1 + stat(u, 'cdmg') : 1); NC = { c: c }; var g = skHeal(u, f, v, e); addStat(e, u, 'heal', g, sk.n); if (g) hl2.push(f.name + (c ? ' 暴擊！' : ' ') + g) }); if (hl2.length) (e._x = e._x || []).push('恢復 ' + hl2.join('、')); e.hl = friends(u).filter(function (f) { return f.side === 'p' }).map(function (f) { return f.i }) });
