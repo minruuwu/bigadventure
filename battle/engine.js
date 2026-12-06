@@ -1324,12 +1324,12 @@
         /* 精靈共鳴：施放前身上有的光球 → 這招該屬性 +40%；整招結束後，出現過的屬性：有光球就消耗，沒有就產生（要有元素共鳴被動） */
         var orbSk = u.side === 'p' && sk.id !== 'atk' && (sk.kind === 'combat' || sk.kind === 'ultimate'), elSeen = {};
         if (orbSk) { u._ebst = {}; EL4.forEach(function (el) { var os = u.st.filter(function (q) { return q.n === ORB[el] && !q.paused })[0]; if (os) u._ebst[el] = (os.rows.filter(function (q) { return q.k === 'elem_orb' })[0] || {}).v || 0.4 }) }
-        var split = !!bonus.split_parts; if (split) H = sk.parts.length; var segW = bonus.seg_split ? String(bonus.seg_split.value).split('|').map(Number).filter(function (x) { return x > 0 }) : null; if (segW && segW.length) { split = true; H = segW.length * sk.parts.length } else segW = null; /* 精靈真儀：每段各自一下（各自暴擊、各自跳數字） */
+        var split = !!bonus.split_parts; if (split) H = sk.parts.length; var segW = bonus.seg_split ? String(bonus.seg_split.value).split('|').map(Number).filter(function (x) { return x > 0 }) : null; if (segW && segW.length) { split = true; H = segW.length * sk.parts.length } else segW = null; var segE = segW && bonus.seg_els ? String(bonus.seg_els.value).split('|').map(function (x) { return x === 'none' ? '' : x }) : null; /* 星矢神話：每段各自的屬性（none＝無屬性） */ /* 精靈真儀：每段各自一下（各自暴擊、各自跳數字） */
         e.hel = []; var preM = u.side === 'p' ? foes(u).filter(function (t) { return preyV(t, u) > 0 }) : [];
         var hasLt = sk.parts.some(function (q) { return q.e === 'light' }), hS = hasLt ? u.st.filter(function (q) { return q.n === '聖光' && !q.paused })[0] : null; if (hS) u._holy = (hS.rows.filter(function (r) { return r.k === 'light_amp' })[0] || {}).v * (hS.stk || 1) || 0;
         for (var h = 0; h < H; h++) {
           if (h > 0 && (u.dead || u.undead)) break;
-          var hP = segW ? [Object.assign({}, sk.parts[h % sk.parts.length], { r: segW[Math.floor(h / sk.parts.length)] })] : split ? [sk.parts[h]] : sk.parts, hEl = ''; /* 滅閃光：5 段 × 物理／光各一下，每段倍率照表 */
+          var hP = segW ? [Object.assign({}, sk.parts[h % sk.parts.length], { r: segW[Math.floor(h / sk.parts.length)] }, segE ? { e: segE[Math.floor(h / sk.parts.length)] || '' } : {})] : split ? [sk.parts[h]] : sk.parts, hEl = ''; /* 滅閃光：5 段 × 物理／光各一下，每段倍率照表 */
           if (sk.rand4) { hEl = pickOne(EL4); hP = sk.parts.map(function (q) { return { d: q.d, e: q.e === 'rand4' ? hEl : q.e, r: q.r } }) } else hEl = (hP.filter(function (q) { return EL4.indexOf(q.e) >= 0 })[0] || {}).e || '';
  /* 出手途中被反擊打倒（變成骨堆）就不再繼續打 */
           var list = each ? (function () { var c = pool(); return c.length ? [pickOne(c)] : [] })() : tg.filter(function (x) { return !x.dead && downed.indexOf(x) < 0 });

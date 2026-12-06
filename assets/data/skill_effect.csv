@@ -811,3 +811,5 @@ skill595,海潮弓弦,passive,巨蟹幻泡,,5,,cancer_bub,4,,,,,,weapon04
 skill596,白金牧歌,bonus,,,,,split_parts,,,,,,,
 skill596,白金牧歌,bonus,,,,,interval,m,,,,,,
 skill596,白金牧歌,bonus,,,,,rand_status,白羊靜謐|金牛狂亂,0.4,2,,,,
+skill597,星矢神話,bonus,,,,,seg_split,0.15|0.15|0.15|0.15|0.15|0.15|0.15|0.15|0.15|0.65,,,,,,
+skill597,星矢神話,bonus,,,,,seg_els,frost|lightning|nature|fire|lightning|none|wind|frost|dark|light,,,,,,
