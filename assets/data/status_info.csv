@@ -545,3 +545,5 @@ status_name,polarity,effect,value,base,element,dmg_type,status_desc
 摩羯行軍,buff,shield,0.75,pm_atk,,,護盾吸收施放者（物理攻擊力＋魔法攻擊力）×75% 的傷害；護盾存在期間造成的物理、魔法傷害 +10%（再放一次刷新，不疊加；護盾破了就結束）
 摩羯行軍,buff,p_damage_rate,0.1,,,,
 摩羯行軍,buff,m_damage_rate,0.1,,,,
+白羊靜謐,debuff,sleep,,,,,白金牧歌的催眠：跳過行動，受到攻擊就醒
+金牛狂亂,debuff,confuse,,,,,白金牧歌的狂亂：技能目標隨機（自身技能除外）
