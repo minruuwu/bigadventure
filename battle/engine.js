@@ -109,7 +109,7 @@
       if (e.condition && /^weapon/.test(e.condition) && e.condition !== ws) return;
       var v = num(e.value);
       if (/^status:/.test(e.condition || '')) { cpas.push({ id: id, k: e.effect, v: v, sts: e.condition.slice(7).split('|').map(function (x) { return x.trim() }).filter(Boolean) }); return } /* 怒戰英豪：condition = status:怒意|戰意，身上有其中一個才算（同一招只算一次） */
-      if (e.trigger || ['revive_self', 'forge_bonus', 'exp_bonus', 'apply_status', 'elem_orb', 'deep_freeze', 'sp_elem', 'crit_wind', 'prey_mark', 'over_grace', 'holy_stack', 'sp_support', 'red_refine', 'eq_exchange', 'arc_barrier', 'wpn_infuse', 'arc_burst', 'lushan', 'st_immune', 'preheat_atk', 'cd_ramp', 'leaf_turn', 'pg_turn', 'blood_oath', 'rune_sonata', 'rune_amp'].indexOf(e.effect) >= 0) { special.push({ id: id, k: e.effect, v: v, ch: num(e.trigger_chance) || 1, tr: e.trigger, st: e.status_name, turns: e.turns, cond: e.condition, el: e.element, dt: e.dmg_type, tg: e.target }); return }
+      if (e.trigger || ['revive_self', 'forge_bonus', 'exp_bonus', 'apply_status', 'elem_orb', 'deep_freeze', 'sp_elem', 'crit_wind', 'prey_mark', 'over_grace', 'holy_stack', 'sp_support', 'red_refine', 'eq_exchange', 'arc_barrier', 'wpn_infuse', 'arc_burst', 'lushan', 'st_immune', 'preheat_atk', 'cd_ramp', 'leaf_turn', 'pg_turn', 'blood_oath', 'rune_sonata', 'rune_amp', 'pisces_noc'].indexOf(e.effect) >= 0) { special.push({ id: id, k: e.effect, v: v, ch: num(e.trigger_chance) || 1, tr: e.trigger, st: e.status_name, turns: e.turns, cond: e.condition, el: e.element, dt: e.dmg_type, tg: e.target }); return }
       self[e.effect] = (self[e.effect] || 0) + v;
       if (e.target === 'ally_all') aura.push({ id: id, k: e.effect, v: v });
       else if (['lifesteal', 'extra_dmg', 'heal_echo', 'auto_cleanse'].indexOf(e.effect) >= 0) special.push({ id: id, k: e.effect, v: v, el: e.element, dt: e.dmg_type });
@@ -869,6 +869,8 @@
       var spE = u.special && u.special.filter(function (x) { return x.k === 'sp_elem' })[0];
       if (spE && SPM) { var EDB = String(spE.cond || '').split('|').filter(Boolean), seen = {}; foes(u).forEach(function (f) { f.st.forEach(function (q) { if (!q.paused && EDB.indexOf(q.n) >= 0) seen[q.n] = 1 }) }); if (Object.keys(seen).length >= 2) { var s1 = u.sp | 0; u.sp = Math.min(SPMAX, s1 + (spE.v | 0 || 1)); if (u.sp > s1) { numAdd(u, u.sp - s1, 'sp'); tick.push('「' + (D.SK[spE.id] ? D.SK[spE.id].n : '元素汲取') + '」SP +' + (u.sp - s1)) } } } /* 元素汲取：敵方合計 2 種以上元素減益 */
       var wpI = u.special && u.special.filter(function (x) { return x.k === 'wpn_infuse' })[0]; if (wpI && RND() < (wpI.v || 0.3) && applyStatus(u, u, wpI.st || '武器賦能', parseInt(wpI.turns, 10) || 2, 1, null)) { tick.push('「' + (D.SK[wpI.id] ? D.SK[wpI.id].n : '武器賦能') + '」武器纏上奧術符文'); e.wpI = 1 } /* 武器賦能 */
+      var pnS = u.special && u.special.filter(function (x) { return x.k === 'pisces_noc' })[0]; /* 雙魚小夜曲：自己回合開始時機率發動，全隊回復最大生命 10%＋「小夜曲」（物理、魔法減傷 +10%）到這回合結束 */
+      if (pnS && RND() < (pnS.v || 0.25)) { var pnN = D.SK[pnS.id] ? D.SK[pnS.id].n : '雙魚小夜曲', pnT = []; friends(u).forEach(function (f) { if (f.dead || banished(f) || swallowed(f)) return; var g = heal(u, f, f.b.mhp * (num(pnS.cond) || 0.1), null, true); if (g) numAdd(f, g, 'h'); f.st = f.st.filter(function (q) { return q.n !== (pnS.st || '小夜曲') }); if (applyStatus(u, f, pnS.st || '小夜曲', 99, 1, null)) { var q0 = f.st.filter(function (q) { return q.n === (pnS.st || '小夜曲') })[0]; if (q0) q0.rndEnd = 1 } if (f.side === 'p') pnT.push(f.i) }); tick.push('「' + pnN + '」全隊回復 ' + Math.round((num(pnS.cond) || 0.1) * 100) + '% 生命，獲得「' + (pnS.st || '小夜曲') + '」'); e.pnc = [u.i, pnT] }
       var abS = u.st.filter(function (q) { return q.n === '秘法壁壘' })[0]; if (abS) { abS.shield -= u.b.mhp * 0.15; if (abS.shield <= 0) { removeStatus(u, abS); tick.push('秘法壁壘消散') } else tick.push('秘法壁壘衰減（剩 ' + Math.round(abS.shield) + '）') } /* 秘法壁壘：每回合開始減少最大生命 15% */
       if (MS.preheat_turn && RND() < MS.preheat_turn.ch && applyStatus(u, u, '預熱', 3, 1, null)) tick.push('「' + MS.preheat_turn.n + '」預熱 +1'); /* 精工鍛造 */
       var cdR = u.special && u.special.filter(function (x) { return x.k === 'cd_ramp' })[0]; if (cdR) { var cap9 = num(cdR.cond) || 1.2; if ((u._cdr || 0) < cap9 - 1e-9) u._cdr = Math.min(cap9, (u._cdr || 0) + cdR.v) } /* 知識累積：每回合爆傷 +30%，最多 +120% */
@@ -1562,6 +1564,7 @@
     /* 新的一回合：回傳這回合的行動順序（速度高先動，加一點隨機讓同速的隨機排） */
     function round() {
       rounds++;
+      P.concat(M).forEach(function (o) { if (o.st.some(function (q) { return q.rndEnd })) o.st = o.st.filter(function (q) { return !q.rndEnd }) }); /* 小夜曲：持續到該回合結束 */
       flushBoom();
       var rl = line({ kind: 'round', txt: '— 第 ' + rounds + ' 回合 —' });
       if (SPM && rounds > 1) P.forEach(function (u) { if (!u.dead) u.sp = Math.min(SPMAX, (u.sp | 0) + 1) });
