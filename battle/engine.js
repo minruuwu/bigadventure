@@ -109,7 +109,7 @@
       if (e.condition && /^weapon/.test(e.condition) && e.condition !== ws) return;
       var v = num(e.value);
       if (/^status:/.test(e.condition || '')) { cpas.push({ id: id, k: e.effect, v: v, sts: e.condition.slice(7).split('|').map(function (x) { return x.trim() }).filter(Boolean) }); return } /* 怒戰英豪：condition = status:怒意|戰意，身上有其中一個才算（同一招只算一次） */
-      if (e.trigger || ['revive_self', 'forge_bonus', 'exp_bonus', 'apply_status', 'elem_orb', 'deep_freeze', 'sp_elem', 'crit_wind', 'prey_mark', 'over_grace', 'holy_stack', 'sp_support', 'red_refine', 'eq_exchange', 'arc_barrier', 'wpn_infuse', 'arc_burst', 'lushan', 'st_immune', 'preheat_atk', 'cd_ramp', 'leaf_turn', 'pg_turn', 'blood_oath', 'rune_sonata', 'rune_amp', 'pisces_noc'].indexOf(e.effect) >= 0) { special.push({ id: id, k: e.effect, v: v, ch: num(e.trigger_chance) || 1, tr: e.trigger, st: e.status_name, turns: e.turns, cond: e.condition, el: e.element, dt: e.dmg_type, tg: e.target }); return }
+      if (e.trigger || ['revive_self', 'forge_bonus', 'exp_bonus', 'apply_status', 'elem_orb', 'deep_freeze', 'sp_elem', 'crit_wind', 'prey_mark', 'over_grace', 'holy_stack', 'sp_support', 'red_refine', 'eq_exchange', 'arc_barrier', 'wpn_infuse', 'arc_burst', 'lushan', 'st_immune', 'preheat_atk', 'cd_ramp', 'leaf_turn', 'pg_turn', 'blood_oath', 'rune_sonata', 'rune_amp', 'pisces_noc', 'virgo_conc'].indexOf(e.effect) >= 0) { special.push({ id: id, k: e.effect, v: v, ch: num(e.trigger_chance) || 1, tr: e.trigger, st: e.status_name, turns: e.turns, cond: e.condition, el: e.element, dt: e.dmg_type, tg: e.target }); return }
       self[e.effect] = (self[e.effect] || 0) + v;
       if (e.target === 'ally_all') aura.push({ id: id, k: e.effect, v: v });
       else if (['lifesteal', 'extra_dmg', 'heal_echo', 'auto_cleanse'].indexOf(e.effect) >= 0) special.push({ id: id, k: e.effect, v: v, el: e.element, dt: e.dmg_type });
@@ -1049,17 +1049,18 @@
        大→小 大三和弦：全隊回復（物攻×0.3＋魔攻×0.3，吃治療加成、可暴擊）＋夏之調 3 回合；小→大 小三和弦：敵方全體秋之調 3 回合；
        小→小 減三和弦：敵方全體冬之調 3 回合；大→大 增三和弦：敵方全體 物理 0.8＋魔法 0.8 */
     var CHORDK = { Mm: 'maj', mM: 'min', mm: 'dim', MM: 'aug' }, CHORDN = { maj: '大三和弦', min: '小三和弦', dim: '減三和弦', aug: '增三和弦' };
-    if (!D.SK.chord_aug) { D.SK.chord_aug = { id: 'chord_aug', n: '增三和弦', t: 'enemy_all', p: '', ty: 'damage', kind: 'summon', parts: [{ d: 'p', e: '', r: 0.8 }, { d: 'm', e: '', r: 0.8 }], hits: 1, sp: 0, cdN: 0 }; D.EFF.chord_aug = [{ effect_kind: 'bonus', effect: 'split_parts', value: '' }] }
+    if (!D.SK.chord_aug) { D.SK.chord_aug = { id: 'chord_aug', n: '增三和弦', t: 'enemy_all', p: '', ty: 'damage', kind: 'summon', parts: [{ d: 'p', e: '', r: 0.8 }, { d: 'm', e: '', r: 0.8 }], hits: 1, sp: 0, cdN: 0 }; D.EFF.chord_aug = [{ effect_kind: 'bonus', effect: 'split_parts', value: '' }]; D.SK.chord_aug_v = Object.assign({}, D.SK.chord_aug, { id: 'chord_aug_v', parts: [{ d: 'p', e: '', r: 1.1 }, { d: 'm', e: '', r: 1.1 }] }); D.EFF.chord_aug_v = D.EFF.chord_aug } /* 處女協奏曲：增三和弦 1.1＋1.1 */
     function ivPost(u, sk, e) { if (!u || u.side !== 'p' || u.dead) return; var r = (D.EFF[sk.id] || []).filter(function (x) { return x.effect_kind === 'bonus' && x.effect === 'interval' })[0]; if (!r) return;
       var iv = r.value === 'M' ? 'M' : r.value === 'm' ? 'm' : (RND() < 0.5 ? 'M' : 'm'); u._ivQ = iv; if (e) { e.ivAdd = [u.i, iv]; e.txt += '，產生「' + (iv === 'M' ? '大三度' : '小三度') + '」' } }
     function chordCheck(u) { var iv = u && u._ivQ; if (!iv) return; u._ivQ = null; if (u.dead) return; var nm = iv === 'M' ? '大三度' : '小三度', cur = u.st.filter(function (s) { return s.n === '大三度' || s.n === '小三度' })[0];
       if (!cur) { applyStatus(u, u, nm, 99, 1, null); return }
       var k = CHORDK[(cur.n === '大三度' ? 'M' : 'm') + iv]; if (cur.n !== nm) u.st.push({ n: nm, src: u, turns: 99, rows: [{ k: 'no_dispel', v: 1 }], pol: 'buff' }); /* 第二個音程先放上去：結算時兩邊的調性共鳴都算（同一種只算一次） */
+      var vg = u.special && u.special.some(function (x) { return x.k === 'virgo_conc' }), chT = vg ? 4 : 3; /* 處女協奏曲：夏、秋、冬之調 4 回合 */
       var tgM = foes(u).filter(function (x) { return !banished(x) && !swallowed(x) });
       var e = line({ side: 'p', a: u.i, chd: k, sk: k === 'aug' ? 'chord_aug' : '', ty: k === 'aug' ? 'damage' : k === 'maj' ? 'heal' : 'debuff', tg: k === 'maj' ? [] : tgM.map(function (x) { return x.i }), txt: u.name + ' 的音程組成【' + CHORDN[k] + '】' }); var na = nowAct; nowAct = null;
-      if (k === 'aug') { if (tgM.length) doSkill(u, D.SK.chord_aug, tgM, e) }
-      else if (k === 'maj') { var hl = []; friends(u).forEach(function (f) { if (f.side !== 'p') return; var c = RND() < stat(u, 'crit'), v = (stat(u, 'patk') * 0.3 + stat(u, 'matk') * 0.3) * (1 + u.b.heal) * (c ? 1 + stat(u, 'cdmg') : 1); NC = { c: c }; var g = skHeal(u, f, v, e); NC = null; addStat(e, u, 'heal', g, '大三和弦'); if (g) hl.push(f.name + (c ? ' 暴擊！' : ' ') + g); applyStatus(u, f, '夏之調', 3, 1, e) }); if (hl.length) (e._x = e._x || []).push('恢復 ' + hl.join('、')); e.hl = friends(u).filter(function (f) { return f.side === 'p' }).map(function (f) { return f.i }) }
-      else tgM.forEach(function (m) { applyStatus(u, m, k === 'min' ? '秋之調' : '冬之調', 3, 1, e) });
+      if (k === 'aug') { if (tgM.length) doSkill(u, vg ? D.SK.chord_aug_v : D.SK.chord_aug, tgM, e) }
+      else if (k === 'maj') { var hl = []; friends(u).forEach(function (f) { if (f.side !== 'p') return; var c = RND() < stat(u, 'crit'), v = (stat(u, 'patk') * 0.3 + stat(u, 'matk') * 0.3) * (1 + u.b.heal) * (c ? 1 + stat(u, 'cdmg') : 1); NC = { c: c }; var g = skHeal(u, f, v, e); NC = null; addStat(e, u, 'heal', g, '大三和弦'); if (g) hl.push(f.name + (c ? ' 暴擊！' : ' ') + g); applyStatus(u, f, '夏之調', chT, 1, e) }); if (hl.length) (e._x = e._x || []).push('恢復 ' + hl.join('、')); e.hl = friends(u).filter(function (f) { return f.side === 'p' }).map(function (f) { return f.i }) }
+      else tgM.forEach(function (m) { applyStatus(u, m, k === 'min' ? '秋之調' : '冬之調', chT, 1, e) });
       u.st = u.st.filter(function (s) { return s.n !== '大三度' && s.n !== '小三度' });
       delete e._rq; delete e._th; delete e._rn; delete e._bc; delete e._pz; flushSt(e); flushRel(e); if (e._x) { e.txt += '，' + e._x.join('，'); delete e._x } e.hp = hpSnap(); nowAct = na; flushBoom() }
     /* ===== 劍聖 ===== */
