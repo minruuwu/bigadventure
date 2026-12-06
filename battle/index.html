@@ -3220,9 +3220,9 @@ function fplFx(e,d){var p=party[e.a],H=posOf(e.a);if(!p||!H)return;var fa=FXA;FX
 /* 天蠍詠嘆調：紫紅音符一顆顆浮到頭上 → 像流星拖著直直的紫紅尾巴射向敵人 → 敵人晃動閃紫紅、音波震盪 */
 var SCA={n:12,app:55,fire:760,gap:34,fly:250,hit:1390,end:2100},SCAC='#d0308a';
 function scaFx(e,d){var p=party[e.a],H=posOf(e.a);if(!p||!H)return;var fa=FXA;FXA=1;var hx=H[0]+(p.lx||0),hy=H[1]-30,tg=(e.tg||[]).map(function(i){return j21Mon(i)}).filter(function(m){return m});
-  for(var k=0;k<SCA.n;k++){var t0=k*SCA.app;if(d<t0)continue;var nx=hx+4+(k-(SCA.n-1)/2)*5.5,ny=hy-8-Math.sin((k+.5)/SCA.n*Math.PI)*9+Math.sin(d/220+k)*1.5,ft=SCA.fire+k*SCA.gap,pop=Math.min(1,(d-t0)/140);
+  for(var k=0;k<SCA.n;k++){var t0=k*SCA.app;if(d<t0)continue;var nx=hx+4+(k-(SCA.n-1)/2)*5.5+(hsh(k,11)-.5)*9,ny=hy-6-hsh(11,k)*22+Math.sin(d/220+k)*1.5,ft=SCA.fire+k*SCA.gap,pop=Math.min(1,(d-t0)/140);
     if(d<ft){if(pop<1)glowAt(nx,ny,8*(1-pop)+3,'rgba(255,200,230,.9)',SCAC,1-pop);glowAt(nx,ny-3,5,'rgba(255,170,220,.5)','rgba(200,40,140,.2)',.7);chNote(nx,ny,1.2,k%3?SCAC:'#ff8ac8',.5+.5*pop);continue}
-    var m=tg[k%Math.max(1,tg.length)];if(!m)continue;var u=(d-ft)/SCA.fly;if(u>1)continue;var tx=m.x+(hsh(k,3)-.5)*m.tw*.4,ty=m.gy-m.th*(.3+hsh(3,k)*.4),cx=lerp(nx,tx,u*u),cy=lerp(ny,ty,u*u),tl=Math.min(1,u*u+.35),sx=lerp(nx,tx,Math.max(0,u*u-.35)),sy=lerp(ny,ty,Math.max(0,u*u-.35));
+    var m=tg[k%Math.max(1,tg.length)];if(!m)continue;var u=(d-ft)/SCA.fly;if(u>1)continue;var tx=m.x+(hsh(k,3)-.5)*m.tw*.4,ty=m.gy-m.th*(.3+hsh(3,k)*.4),cx=lerp(nx,tx,u*u),cy=lerp(ny,ty,u*u),sx=lerp(nx,tx,Math.max(0,u*u-.7)),sy=lerp(ny,ty,Math.max(0,u*u-.7));
     pctx.save();var g=pctx.createLinearGradient(sx*U,sy*U,cx*U,cy*U);g.addColorStop(0,'rgba(200,40,140,0)');g.addColorStop(1,'rgba(255,120,200,.95)');pctx.strokeStyle=g;pctx.lineCap='round';pctx.lineWidth=2.2*U;pctx.beginPath();pctx.moveTo(sx*U,sy*U);pctx.lineTo(cx*U,cy*U);pctx.stroke();pctx.restore();/* 流星尾巴 */
     glowAt(cx,cy,6,'rgba(255,220,240,1)',SCAC,1);chNote(cx,cy,1.1,'#ffffff',.9)}
   var hd=d-SCA.hit;if(hd>=0&&hd<700){tg.forEach(function(m,n){var cx=m.x,cy=m.gy-m.th*.5,hu=hd/700;if(hd<260)glowAt(cx,cy,Math.max(m.tw,m.th)*.55,'rgba(255,180,230,.9)','rgba(200,40,140,.55)',(1-hd/260)*(Math.floor(hd/65)%2?1:.55));/* 閃紫紅 */
