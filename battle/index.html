@@ -3381,7 +3381,7 @@ function acutFx(e,d){var H=posOf(e.a),p=party[e.a];if(!H||!p)return;var fa=FXA;F
       pctx.save();pctx.globalAlpha=fd*.6;pctx.fillStyle='rgba(160,80,255,1)';pctx.shadowColor='rgba(170,90,255,.9)';pctx.shadowBlur=5*U;lens(4.2*(1-.35*(1-fd)));pctx.fill();pctx.shadowBlur=0;pctx.globalAlpha=fd;pctx.fillStyle='#ece8ff';lens(2.2*(1-.4*(1-fd)));pctx.fill();pctx.fillStyle='#ffffff';lens(.9);pctx.fill();pctx.restore();
       if(dd<120)glowAt(x2,y2,4,'rgba(255,255,255,.9)','rgba(180,110,255,.5)',1-dd/120);if(dd<160&&k===0){q.fl=Math.max(q.fl||0,0)}}}
   FXA=fa}
-/* 秘法星爆：人物發光 → 無數銀紫色小十字星和長條光柱從天上砸下、徹底淹沒敵陣 → 白光遮蓋全場 */
+/* 秘法光屏：人物發光 → 無數銀紫色小十字星和長條光柱從天上砸下、徹底淹沒敵陣 → 白光遮蓋全場 */
 var NOVA={rain:280,rainE:1150,hit:850,white:1050,whiteP:1300,end:1900};
 function anovaFx(e,d){var H=posOf(e.a),p=party[e.a];if(!H||!p||d>NOVA.end)return;var fa=FXA;FXA=1;var hx=H[0]+(p.lx||0),hy=H[1]-16,W=pfx.width/U;if(d<NOVA.rainE)glowAt(hx,hy,12+Math.sin(d/70)*2,'rgba(245,240,255,.9)','rgba(170,110,255,.45)',Math.min(1,d/180)*(d<NOVA.rain+400?1:Math.max(0,1-(d-NOVA.rain-400)/300)));
   var ms=(e.tg||[]).map(function(i){return j21Mon(i)}).filter(Boolean);if(!ms.length){FXA=fa;return}var x0=Math.min.apply(null,ms.map(function(m){return m.x-m.tw*.6}))-10,x1=Math.max.apply(null,ms.map(function(m){return m.x+m.tw*.6}))+10,gy=Math.max.apply(null,ms.map(function(m){return m.gy}))+2;x1=Math.min(x1,W+4);
