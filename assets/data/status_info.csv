@@ -549,3 +549,6 @@ status_name,polarity,effect,value,base,element,dmg_type,status_desc
 金牛狂亂,debuff,confuse,,,,,白金牧歌的狂亂：技能目標隨機（自身技能除外）
 巨蟹幻泡,debuff,bubble,-0.1,,,,海潮弓弦的泡泡：每層全抗 −10%，疊滿 4 層破裂陷入幻夢睡眠
 幻夢睡眠,debuff,sleep,,,,,海潮弓弦的幻夢：跳過行動，受到攻擊就醒
+秘法裂痕,debuff,rift_taken,0.12,,,,受到的傷害 +12%（持續傷害除外）
+秘識,buff,mys_cdmg,0.5,,,,每層暴擊傷害 +50%（最多 10 層，不限回合），下一次傷害暴擊時全部用掉；不可驅散
+秘識,buff,no_dispel,,,,,
