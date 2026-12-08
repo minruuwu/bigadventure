@@ -835,3 +835,5 @@ skill605,真理靈光,passive,,ally_all,,,wind_res_rate,0.05,,,,,,
 skill605,真理靈光,passive,,ally_all,,,nature_res_rate,0.05,,,,,,
 skill605,真理靈光,passive,,ally_all,,,light_res_rate,0.05,,,,,,
 skill605,真理靈光,passive,,ally_all,,,dark_res_rate,0.05,,,,,,
+skill606,秘識解放,bonus,,,,,mys_burst,0.3,,,,,,
+skill607,虛空裂界,instakill,,enemy_all,,0.5,,,,,,,,hp_below:0.3
