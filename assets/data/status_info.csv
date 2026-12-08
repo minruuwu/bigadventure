@@ -554,3 +554,4 @@ status_name,polarity,effect,value,base,element,dmg_type,status_desc
 秘識,buff,no_dispel,,,,,
 秘奧結界,buff,shield,1,m_atk,,,吸收施放者魔法攻擊力 100% 的物理與魔法傷害（施放當下計算；再放一次補滿並重算回合，不疊加）；護盾還在時抵擋所有新的負面狀態，護盾破了就結束
 秘奧結界,buff,debuff_block_sh,,,,,
+怨魂,debuff,dmg_taken_rate,0.15,,,,受到物理、魔法傷害 +15%

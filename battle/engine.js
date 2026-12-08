@@ -109,7 +109,7 @@
       if (e.condition && /^weapon/.test(e.condition) && e.condition !== ws) return;
       var v = num(e.value);
       if (/^status:/.test(e.condition || '')) { cpas.push({ id: id, k: e.effect, v: v, sts: e.condition.slice(7).split('|').map(function (x) { return x.trim() }).filter(Boolean) }); return } /* 怒戰英豪：condition = status:怒意|戰意，身上有其中一個才算（同一招只算一次） */
-      if (e.trigger || ['revive_self', 'forge_bonus', 'exp_bonus', 'apply_status', 'elem_orb', 'deep_freeze', 'sp_elem', 'crit_wind', 'prey_mark', 'over_grace', 'holy_stack', 'sp_support', 'red_refine', 'eq_exchange', 'arc_barrier', 'wpn_infuse', 'arc_burst', 'lushan', 'st_immune', 'preheat_atk', 'cd_ramp', 'leaf_turn', 'pg_turn', 'blood_oath', 'rune_sonata', 'rune_amp', 'pisces_noc', 'virgo_conc', 'cancer_bub', 'rift_echo'].indexOf(e.effect) >= 0) { special.push({ id: id, k: e.effect, v: v, ch: num(e.trigger_chance) || 1, tr: e.trigger, st: e.status_name, turns: e.turns, cond: e.condition, el: e.element, dt: e.dmg_type, tg: e.target }); return }
+      if (e.trigger || ['revive_self', 'forge_bonus', 'exp_bonus', 'apply_status', 'elem_orb', 'deep_freeze', 'sp_elem', 'crit_wind', 'prey_mark', 'over_grace', 'holy_stack', 'sp_support', 'red_refine', 'eq_exchange', 'arc_barrier', 'wpn_infuse', 'arc_burst', 'lushan', 'st_immune', 'preheat_atk', 'cd_ramp', 'leaf_turn', 'pg_turn', 'blood_oath', 'rune_sonata', 'rune_amp', 'pisces_noc', 'virgo_conc', 'cancer_bub', 'rift_echo', 'curse_burst'].indexOf(e.effect) >= 0) { special.push({ id: id, k: e.effect, v: v, ch: num(e.trigger_chance) || 1, tr: e.trigger, st: e.status_name, turns: e.turns, cond: e.condition, el: e.element, dt: e.dmg_type, tg: e.target }); return }
       self[e.effect] = (self[e.effect] || 0) + v;
       if (e.target === 'ally_all') aura.push({ id: id, k: e.effect, v: v });
       else if (['lifesteal', 'extra_dmg', 'heal_echo', 'auto_cleanse'].indexOf(e.effect) >= 0) special.push({ id: id, k: e.effect, v: v, el: e.element, dt: e.dmg_type });
@@ -363,6 +363,7 @@
       if (rows.some(function (r) { return r.k === 'banish' })) { s.banish = true; tgt.st.forEach(function (x) { if (x !== s) x.paused = true }) }
       if (swl) { s.swal = true; tgt.st.forEach(function (x) { if (x !== s) x.paused = true }); if (e) (e.swal = e.swal || []).push(tgt.i) }
       if (e) { e._st = e._st || {}; (e._st[name] = e._st[name] || []).push(tgt.name) }
+      if (def.pol === 'debuff' && src && src.side === 'p' && tgt.side === 'm' && !tgt.dead) curseCheck(src, tgt); /* 怨咒崩流：負面狀態疊到 4 個以上 */
       return true;
     }
     function removeStatus(u, s) { var i = u.st.indexOf(s); if (i >= 0) u.st.splice(i, 1); if (s.rows.some(function (r) { return r.k === 'mhp_rate' })) mhpSync(u) }
@@ -980,6 +981,7 @@
       arcBurstCheck(u);
       chordCheck(u);
       riftFlush();
+      curseFlush();
       /* 翠嵐順風：這次行動結束後立刻再行動一次（插在行動順序裡自己的下一位） */
       if (u._again) { u._again = false; var j9 = curOrder ? curOrder.lastIndexOf(u) : -1; if (j9 >= 0 && !u.dead) { curOrder.splice(j9 + 1, 0, u); u._xtra = true } }
     }
@@ -1085,6 +1087,18 @@
       if (t.cd) { var best = 0, L = []; Object.keys(t.cd).forEach(function (k) { if ((t === u && k === sk.id) || !(t.cd[k] > 0)) return; if (t.cd[k] > best) { best = t.cd[k]; L = [k] } else if (t.cd[k] === best) L.push(k) }); if (L.length) { var pk = L[Math.floor(RND() * L.length)]; t.cd[pk]--; if (t.cd[pk] <= 0) delete t.cd[pk]; e.txt += '，「' + (D.SK[pk] ? D.SK[pk].n : pk) + '」冷卻 −1' } } }
     /* 秘識解放：施放前記下秘識層數，這招倍率每層 +v（之後必定暴擊、照原規則用掉秘識拿暴傷） */
     function mysBurstPre(u, sk, e) { var r = (D.EFF[sk.id] || []).filter(function (q) { return q.effect_kind === 'bonus' && q.effect === 'mys_burst' })[0]; if (!r) { u._mysB = null; return } var s = u.st.filter(function (q) { return q.n === '秘識' && !q.paused })[0], n = s ? s.stk || 1 : 0, base = (sk.parts || []).reduce(function (t, p) { return t + (p.r || 0) }, 0) || 1; u._mysB = { id: sk.id, n: n, m: (base + n * (num(r.value) || 0.3)) / base }; e.mysB = [u.i, n]; if (n) (e._x = e._x || []).push('解放秘識 ' + n + ' 層') }
+    /* 妖術領主 Lv5 怨咒崩流：自己施加負面狀態後，那隻敵人身上（含這次）有 4 個以上負面就觸發（每 3 回合一次）：
+       把主目標的負面狀態（控場類除外）複製到其他所有敵人，再對敵方全體造成黑暗魔法 1.0；主目標每有 1 個負面，這次暴擊率 +10%、暴傷 +50% */
+    var CBQ = [], CBSKIP = { stun: 1, sleep: 1, confuse: 1, seal: 1, petrify: 1, charm: 1, banish: 1, fear: 1, airborne: 1, guard_break: 1 }; /* 破防也不複製 */
+    function debuffsOf(t) { return t.st.filter(function (q) { return !q.paused && D.STS[q.n] && D.STS[q.n].pol === 'debuff' }) }
+    function curseCheck(u, t) { if (u._cbBusy || !u.special) return; var sp = u.special.filter(function (x) { return x.k === 'curse_burst' })[0]; if (!sp) return; if (u._cbR != null && rounds - u._cbR < (parseInt(sp.turns, 10) || 3)) return; if (debuffsOf(t).length < (sp.v || 4)) return; if (CBQ.some(function (q) { return q[0] === u })) return; u._cbR = rounds; CBQ.push([u, t]) }
+    function curseFlush() { if (!CBQ.length) return; var L = CBQ; CBQ = []; L.forEach(function (q) { var u = q[0], t = q[1]; if (u.dead) return; u._cbBusy = 1;
+        var src = debuffsOf(t).filter(function (s) { return !s.rows.some(function (r) { return CBSKIP[r.k] }) }), n = debuffsOf(t).length, others = M.filter(function (o) { return o !== t && !o.dead && o.hp > 0 && !banished(o) && !swallowed(o) }), cp = 0;
+        var e = line({ side: 'p', a: u.i, sk: 'curse_burst', ty: 'damage', cbst: t.i, tg: M.filter(function (o) { return !o.dead && o.hp > 0 && !banished(o) && !swallowed(o) }).map(function (o) { return o.i }), txt: u.name + ' 的「怨咒崩流」從 ' + t.name + ' 身上爆發' });
+        others.forEach(function (o) { src.forEach(function (s) { if (applyStatus(u, o, s.n, Math.max(1, s.turns | 0), 1, null, '怨咒崩流', true)) cp++ }) });
+        if (cp) e.txt += '，' + cp + ' 個負面狀態擴散到其他敵人';
+        var sk = { id: 'curse_burst', n: '怨咒崩流', t: 'enemy_all', p: '', ty: 'damage', kind: 'summon', parts: [{ d: 'm', e: 'dark', r: 1 }], hits: 1, sp: 0, cdN: 0, cr: 0.1 * n, cd: 0.5 * n }; if (!D.EFF.curse_burst) D.EFF.curse_burst = [];
+        var tg = M.filter(function (o) { return !o.dead && o.hp > 0 && !banished(o) && !swallowed(o) }); if (tg.length) doSkill(u, sk, tg, e); if (e._x) { e.txt += '，' + e._x.join('，'); delete e._x } e.hp = hpSnap(); u._cbBusy = 0 }) }
     function chordCheck(u) { var iv = u && u._ivQ; if (!iv) return; u._ivQ = null; if (u.dead) return; var nm = iv === 'M' ? '大三度' : '小三度', cur = u.st.filter(function (s) { return s.n === '大三度' || s.n === '小三度' })[0];
       if (!cur) { applyStatus(u, u, nm, 99, 1, null); return }
       var k = CHORDK[(cur.n === '大三度' ? 'M' : 'm') + iv]; if (cur.n !== nm) u.st.push({ n: nm, src: u, turns: 99, rows: [{ k: 'no_dispel', v: 1 }], pol: 'buff' }); /* 第二個音程先放上去：結算時兩邊的調性共鳴都算（同一種只算一次） */
