@@ -1447,7 +1447,7 @@
             effs.forEach(function (r) { if (r.effect_kind === 'status' && r.condition === 'per_hit' && !t.dead) applyStatus(u, t, r.status_name, r.turns, r.apply_chance, null) });
             effs.forEach(function (r) { if (r.effect_kind === 'status' && r.condition === 'per_hit_el' && !t.dead && real > 0 && ELST[hEl]) applyStatus(u, t, ELST[hEl], r.turns, r.apply_chance, e) }); /* 混沌風暴：每一下照這一下的屬性附加狀態 */
             /* 即死（死之敕命）：每次命中判定，對首領無效；倒下時照常可以被先祖之鄉、神恩救回 */
-            if (!t.dead && t.hp > 0 && !t.boss && real > 0) effs.forEach(function (r) { if (r.effect_kind === 'instakill' && !t.dead && t.hp > 0 && (!/^hp_below:/.test(r.condition || '') || t.hp / t.b.mhp < parseFloat(r.condition.slice(9))) /* 虛空裂界：生命低於 30% 才判定 */ && RND() < (num(r.apply_chance) || 0)) { t.hp = 0; if (/^hp_below:/.test(r.condition || '')) (e.vexe = e.vexe || []).push(t.i); (e._x = e._x || []).push(t.name + ' 被「' + sk.n + '」即死') } });
+            if (!t.dead && t.hp > 0 && !t.boss && real > 0) effs.forEach(function (r) { if (r.effect_kind === 'instakill' && !t.dead && t.hp > 0 && (!/^hp_below:/.test(r.condition || '') || t.hp / t.b.mhp < parseFloat(r.condition.slice(9))) /* 虛空裂界：生命低於 30% 才判定 */ && RND() < (num(r.apply_chance) || 0)) { t.hp = 0; if (/^hp_below:/.test(r.condition || '')) { (e.vexe = e.vexe || []).push(t.i); (e._x = e._x || []).push(t.name + ' 已被虛空吞噬') } else (e._x = e._x || []).push(t.name + ' 被「' + sk.n + '」即死') } });
             reactPost(t, u, x.re, e);
             down(t); checkDeath(t, e);
           });
