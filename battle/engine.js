@@ -952,7 +952,7 @@
           if (u.mst.sp_on_skill && RND() < u.mst.sp_on_skill.ch) { var q0 = u.sp | 0; u.sp = Math.min(SPMAX, q0 + 1); if (u.sp > q0) { numAdd(u, 1, 'sp'); e._spm = (e._spm || []).concat('「' + u.mst.sp_on_skill.n + '」' + u.name + ' SP +1') } }
           if (u.mst.sp_ally_on_skill && RND() < u.mst.sp_ally_on_skill.ch) { var oa = P.filter(function (q) { return !q.dead && !banished(q) }); if (oa.length) { var ob = pickOne(oa); if ((ob.sp | 0) < SPMAX) { ob.sp = (ob.sp | 0) + 1; numAdd(ob, 1, 'sp') } if (u.mst.sp_ally_on_skill.st) u._yyT = ob; /* 餘韻：含自己；招式結束後再給「餘音」 */ e._spm = (e._spm || []).concat('「' + u.mst.sp_ally_on_skill.n + '」' + ob.name + ' SP +1') } }
         } }
-      arcPre(u, sk, e); u._didHeal = 0; var hbT = huntBurstPre(u, sk, tg); gloryAllies(u, sk, e); sk = giantForgePre(u, sk, e); doSkill(u, sk, tg, e); genesisPost(u, sk, e); arcPost(u, sk, e); legionPost(u, sk, e); mysPost(u, sk, e); forgePost(u, sk, e); ivPost(u, sk, e); randStPost(u, sk, tg, e); runeCarve(u, sk, tg, e);
+      arcPre(u, sk, e); u._didHeal = 0; var hbT = huntBurstPre(u, sk, tg); gloryAllies(u, sk, e); sk = giantForgePre(u, sk, e); doSkill(u, sk, tg, e); genesisPost(u, sk, e); arcPost(u, sk, e); legionPost(u, sk, e); mysPost(u, sk, e); siphonPost(u, sk, e); forgePost(u, sk, e); ivPost(u, sk, e); randStPost(u, sk, tg, e); runeCarve(u, sk, tg, e);
       if (u._didHeal) holyAdd(u, e); u._didHeal = 0; /* 聖光蓄能：用一招治療技能疊 1 層 */
       if (u.side === 'p' && !u.dead) {
         if (sk.ty === 'damage' && u.special) { var phC = 0, phN = []; u.special.forEach(function (x) { if (x.k === 'preheat_atk') { phC += x.v; phN.push(D.SK[x.id] ? D.SK[x.id].n : '錘專精') } }); if (phC > 0 && RND() < phC && applyStatus(u, u, '預熱', 3, 1, null)) e.txt += '，「' + phN.join('、') + '」預熱 +1' } /* 錘專精、錘宗師：攻擊時各 30% 預熱，兩個都裝時機率相加（擲一次，最多 +1 層） */
@@ -1078,6 +1078,10 @@
     function riftEcho(a, d) { if (!d.st.some(function (q) { return !q.paused && q.rows.some(function (r) { return r.k === 'rift_taken' }) })) return;
       P.forEach(function (o) { if (o === a || o.dead || o._reA === ACTN) return; var sp = o.special && o.special.filter(function (x) { return x.k === 'rift_echo' })[0]; if (!sp) return; if (RND() >= (sp.v || 0.15)) return; o._reA = ACTN; RECHO.push(o) }) }
     function riftFlush() { if (!RECHO.length) return; var L = RECHO; RECHO = []; L.forEach(function (o) { if (o.dead) return; var e = line({ side: 'p', a: o.i, txt: o.name + ' 的「裂痕刻響」', rech: 1 }); mysAdd(o, 1, e); if (e._x) { e.txt += '：' + e._x.join('，'); delete e._x } e.hp = hpSnap() }) }
+    /* 秘髓虹吸：被補的那個人（生命比例最低、含自己）SP +1，冷卻最長的技能冷卻 −1（補到自己時不算這招本身） */
+    function siphonPost(u, sk, e) { if (!(D.EFF[sk.id] || []).some(function (r) { return r.effect_kind === 'bonus' && r.effect === 'siphon' })) return; var t = u._hlT; u._hlT = null; if (!t || t.dead) return; e.siph = [u.i, t.i];
+      if (SPM) { var s0 = t.sp | 0; t.sp = Math.min(SPMAX, s0 + 1); if (t.sp > s0) { numAdd(t, 1, 'sp'); e.txt += '，' + t.name + ' SP +1' } }
+      if (t.cd) { var best = 0, L = []; Object.keys(t.cd).forEach(function (k) { if ((t === u && k === sk.id) || !(t.cd[k] > 0)) return; if (t.cd[k] > best) { best = t.cd[k]; L = [k] } else if (t.cd[k] === best) L.push(k) }); if (L.length) { var pk = L[Math.floor(RND() * L.length)]; t.cd[pk]--; if (t.cd[pk] <= 0) delete t.cd[pk]; e.txt += '，「' + (D.SK[pk] ? D.SK[pk].n : pk) + '」冷卻 −1' } } }
     function chordCheck(u) { var iv = u && u._ivQ; if (!iv) return; u._ivQ = null; if (u.dead) return; var nm = iv === 'M' ? '大三度' : '小三度', cur = u.st.filter(function (s) { return s.n === '大三度' || s.n === '小三度' })[0];
       if (!cur) { applyStatus(u, u, nm, 99, 1, null); return }
       var k = CHORDK[(cur.n === '大三度' ? 'M' : 'm') + iv]; if (cur.n !== nm) u.st.push({ n: nm, src: u, turns: 99, rows: [{ k: 'no_dispel', v: 1 }], pol: 'buff' }); /* 第二個音程先放上去：結算時兩邊的調性共鳴都算（同一種只算一次） */
@@ -1564,7 +1568,7 @@
       effs.forEach(function (r) {
         if (r.effect_kind !== 'heal') return;
         var who = r.target === 'target' ? tg.filter(function (t) { return !t.dead && t.side === u.side }) : r.target === 'self' ? [u] : r.target === 'ally_all' ? friends(u) : r.target === 'ally_others' ? friends(u).filter(function (x) { return x !== u }) : r.target === 'ally_single' ? [choose(friends(u), r.condition || 'lowest_hp')] : [];
-        var out = [], tot = 0, cal = 0;
+        var out = [], tot = 0, cal = 0; if (r.target === 'ally_single') u._hlT = who[0] || null; /* 秘髓虹吸：記住補了誰 */
         who.forEach(function (t) {
           if (!t) return;
           var v, c = false;
