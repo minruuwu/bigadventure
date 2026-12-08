@@ -13,6 +13,7 @@
     skill175: { n: '引導靈光', j: 'job16', lv: 10, c: ['#e6d4ff', '#b48cff', '#7a4ae0'], m: 'rune' },
     skill193: { n: '狂熱靈氣', j: 'job18', lv: 10, c: ['#ffd06a', '#ff7a2a', '#d8341a'], m: 'ember' },
     skill197: { n: '審判靈氣', j: 'job18', lv: 25, c: ['#fff2c0', '#ffb42a', '#e0442a'], m: 'star' },
+    skill605: { n: '真理靈光', j: 'job31', lv: 25, c: ['#f2e6ff', '#b07cff', '#6a3ad0'], m: 'hex' }, /* 祕奧使徒：紫色六芒星法陣，四顆閃爍的紫色十字星芒沿邊緣環繞 */
     skill569: { n: '英勇靈氣', j: 'job28', lv: 5, c: ['#fff4c8', '#ffd54a', '#c9961a'], m: 'cross' }, /* 聖光軍團長：雙同心圓＋四臂等長、臂端圓頭的十字，圓和十字各自呼吸（頻率錯開） */
     skill313: { n: '噬血光環', j: 'monster', lv: 999, c: ['#ff6a78', '#d8142e', '#7a0a1a'], m: 'blood' }, /* 亡骸‧冥屍龍（怪物專用）：深紅光環，血滴往上飛 */
     skill344: { n: '褻瀆之光', j: 'monster', lv: 999, c: ['#c8fff0', '#3fe8c0', '#0f7a64'], m: 'blood' } /* 不死君王‧李奧瑞克（怪物專用）：亡靈青綠光環 */
@@ -51,10 +52,25 @@
       lobe(x, y + sg * (V + 1.2), 1.8, 1); lobe(x - 2.4, y + sg * (V - .3), 1.5, .9); lobe(x + 2.4, y + sg * (V - .3), 1.5, .9) });
     ctx.globalAlpha = 1;
   }
+  /* 真理靈光（持有者）：腳下紫色六芒星法陣（外圈＋內圈＋兩個三角形），四顆閃爍的十字星芒沿外圈轉 */
+  function hexRing(ctx, x, y, s, t, d, A, K) {
+    var RX = 17 * K, RY = 5.4 * K, rot = t / 2600;
+    function E(an, r) { return [x + Math.cos(an) * RX * r, y + Math.sin(an) * RY * r] }
+    function seg(p, q, c, a) { var n = Math.max(2, Math.round(Math.hypot(q[0] - p[0], (q[1] - p[1]) * 2) * 1.4)); for (var i = 0; i <= n; i++) px(ctx, p[0] + (q[0] - p[0]) * i / n, p[1] + (q[1] - p[1]) * i / n, s, c, a) }
+    var N = Math.round(60 * K); for (var i = 0; i < N; i++) { var an = i / N * Math.PI * 2, p = E(an, 1), h = Math.pow(Math.max(0, Math.cos(an - t / 900)), 8); px(ctx, p[0], p[1], s, h > .3 ? d.c[0] : d.c[1], A * (.75 + .25 * h)) }
+    var N2 = Math.round(44 * K); for (var i2 = 0; i2 < N2; i2++) { var a2 = i2 / N2 * Math.PI * 2, p2 = E(a2, .8); px(ctx, p2[0], p2[1], s, d.c[1], A * .6) }
+    var br = .85 + .15 * Math.sin(t / 600);
+    for (var tri = 0; tri < 2; tri++) { var P = []; for (var k = 0; k < 3; k++) P.push(E(rot + tri * Math.PI / 3 + k * Math.PI * 2 / 3 - Math.PI / 2, .8)); for (var k2 = 0; k2 < 3; k2++) seg(P[k2], P[(k2 + 1) % 3], tri ? d.c[0] : '#ffffff', A * br) }
+    for (var j = -RX + 2; j <= RX - 2; j++) { var w = Math.sqrt(1 - (j / RX) * (j / RX)) * RY; for (var kk = -Math.floor(w) + 1; kk < w; kk++) px(ctx, x + j, y + kk, s, d.c[1], A * .16) }
+    for (var st = 0; st < 4; st++) { var an3 = st / 4 * Math.PI * 2 + t / 1500, p3 = E(an3, 1), tw = .5 + .5 * Math.sin(t / 170 + st * 1.7), L = 2 + Math.round(tw * 3), a3 = A * (.7 + .3 * tw);
+      for (var r = -L; r <= L; r++) { px(ctx, p3[0] + r, p3[1], s, Math.abs(r) < 1 ? '#ffffff' : d.c[1], a3 * (1 - Math.abs(r) / (L + 1) * .5)); if (r) px(ctx, p3[0], p3[1] + r, s, d.c[1], a3 * (1 - Math.abs(r) / (L + 1) * .5)) } px(ctx, p3[0], p3[1], s, '#ffffff', a3) }
+    ctx.globalAlpha = 1;
+  }
   /* 腳下光環：橢圓（寬 rx、高 ry），一圈淡色＋兩段亮的轉動弧；狂熱會一跳一跳 */
   function ring(ctx, x, y, s, t, list, faint, K) {
     K = K || 1; var q = pick(list, t); if (!q) return; var d = q.d, A = q.a * (faint ? .45 : 1), rx = 10 * K, ry = 3.2 * K, N = Math.round(40 * K);
     if (d.m === 'cross' && !faint) { crossRing(ctx, x, y, s, t, d, A, K); return }
+    if (d.m === 'hex' && !faint) { hexRing(ctx, x, y, s, t, d, A, K); return }
     /* 持有者：外面再一圈更大的同心光環（反方向轉、比較淡，用第三個顏色：審判是紅、虔誠是深藍） */
     if (!faint) for (var o = 0; o < Math.round(56 * K); o++) { var ao = o / Math.round(56 * K) * Math.PI * 2, so = -t / 1300, ho = Math.pow(Math.max(0, Math.cos(ao - so), Math.cos(ao - so - Math.PI)), 6);
       px(ctx, x + Math.cos(ao) * 14.5 * K, y + Math.sin(ao) * 4.6 * K, s, d.m === 'rainbow' ? d.c[Math.floor((o / 56 * 7 - t / 700 + 70) % 7)] : (ho > .5 ? d.c[1] : d.c[2]), q.a * (.25 + .45 * ho)) }
@@ -76,6 +92,7 @@
       var c = d.m === 'rainbow' ? d.c[(cyc + i) % 7] : d.c[i % 2 ? 1 : 0];
       if (d.m === 'shield') { pat(ctx, mx - 1, my - 1, s, SHIELD, d.c[1], a); px(ctx, mx, my - 1, s, d.c[0], a) }
       else if (d.m === 'rune') { pat(ctx, mx - 1, my - 1, s, RUNE, c, a); px(ctx, mx, my, s, d.c[0], a * .6) }
+      else if (d.m === 'hex') { pat(ctx, mx - 1, my - 1, s, STAR, d.c[1], a); px(ctx, mx, my, s, '#ffffff', a) }
       else if (d.m === 'star') { pat(ctx, mx - 1, my - 1, s, STAR, d.c[1], a); px(ctx, mx, my, s, '#ffffff', a) }
       else if (d.m === 'blood') { px(ctx, mx, my - 1, s, d.c[0], a); px(ctx, mx, my, s, d.c[1], a); px(ctx, mx, my + 1, s, d.c[1], a * .9); px(ctx, mx + 1, my + 1, s, d.c[2], a * .6) }
       else if (d.m === 'ember') { px(ctx, mx, my, s, u < .4 ? d.c[0] : d.c[1], a); if (Math.floor(t / 90 + i) % 3) px(ctx, mx, my + 1, s, d.c[2], a * .6) }

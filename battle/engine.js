@@ -139,7 +139,7 @@
     var mhp = Math.round((v * 5 + 10 * (lv - 1) + Math.round(a * sp('agi_to_hp') * 5) + Math.round(i * sp('int_to_hp') * 5) + Math.round((P0 + bP) * sp('p_atk_to_hp'))) * (1 + pn(at.hp_bonus) + wsum('hp_rate') + sp('hp_rate') + (rOn('rune06') ? RV(D, 'rune06', 1, 0, rlv) : 0) + (rOn('rune07') ? RV(D, 'rune07', 1, 0, rlv) : 0)));
     var res = {}; ELS.forEach(function (e) { res[e] = pn(at[e + '_res_rate_bonus']) + sp(e + '_res_rate') });
     var u = {
-      mpi: i > 0 ? M0 / i : 1, /* 每點智力換多少魔攻（光明：智力 +30） */
+      mpi: i > 0 ? M0 / i : 1, intB: i, /* 真理靈光：智力 +5% 用 */ /* 每點智力換多少魔攻（光明：智力 +30） */
       side: 'p', name: p.name || '冒險者', uid: p.uid, boss: false,
       b: { mhp: Math.max(1, mhp), patk: P0 + bP, matk: M0 + bM, pdmg: wsum('p_damage_rate') + sp('p_damage_rate'), mdmg: wsum('m_damage_rate') + sp('m_damage_rate'),
         eva: a / (a + 800) + pn(at.eva_rate_bonus) + wsum('eva_rate') + ps('eva_rate') + sp('eva_rate'),
@@ -281,7 +281,7 @@
       var b = u.b;
       switch (k) {
         case 'patk': return (1 + sv(u, 'patk_x')) /* 爆熱：物攻 2 倍 */ * (b.patk + apaAdj(u, 'pB') + sv(u, 'atk_flat') /* 星夜掠奪：偷來的攻擊力 */) * (1 + sv(u, 'p_atk_rate') + auraVal(u, 'p_atk_rate') /* 英勇靈氣 */ + cpV(u, 'p_atk_rate') /* 調性共鳴 */ + 0.5 * sv(u, 'str_rate') + (u.hstk ? u.hstk * u.hstkV : 0) /* 苦修 */ + (u.fstk ? u.fstk * u.fstkV : 0) /* 墮天 */ + (u.runes.indexOf('rune18') >= 0 ? u.dragon : 0));
-        case 'matk': return (b.matk + apaAdj(u, 'mB') + sv(u, 'atk_flat') + sv(u, 'int_flat') * (u.mpi || 1) /* 光明：智力 +30 */) * (1 + sv(u, 'm_atk_rate') + auraVal(u, 'm_atk_rate') /* 英勇靈氣 */ + cpV(u, 'm_atk_rate') + (u.clone && u.mst && u.mst.gold_requiem ? u.mst.gold_requiem.v : 0) /* 黃金鎮魂曲：分身在場魔攻 +15% */ + 0.5 * sv(u, 'int_rate') + (u.fstk ? u.fstk * u.fstkV : 0) /* 墮天 */ + (u.runes.indexOf('rune18') >= 0 ? u.dragon : 0));
+        case 'matk': return (b.matk + apaAdj(u, 'mB') + sv(u, 'atk_flat') + sv(u, 'int_flat') * (u.mpi || 1) + (u.intB ? Math.round(u.intB * auraVal(u, 'int_rate')) * (u.mpi || 1) : 0) /* 真理靈光：智力 +5% */ /* 光明：智力 +30 */) * (1 + sv(u, 'm_atk_rate') + auraVal(u, 'm_atk_rate') /* 英勇靈氣 */ + cpV(u, 'm_atk_rate') + (u.clone && u.mst && u.mst.gold_requiem ? u.mst.gold_requiem.v : 0) /* 黃金鎮魂曲：分身在場魔攻 +15% */ + 0.5 * sv(u, 'int_rate') + (u.fstk ? u.fstk * u.fstkV : 0) /* 墮天 */ + (u.runes.indexOf('rune18') >= 0 ? u.dragon : 0));
         case 'pdmg': return b.pdmg + sv(u, 'p_damage_rate') + auraVal(u, 'p_damage_rate') + (u.arc || 0) * 0.01; /* 奧術充能：每層物理增傷 +1% */
         case 'mdmg': return b.mdmg + sv(u, 'm_damage_rate') + auraVal(u, 'm_damage_rate') + (u.arc || 0) * 0.01; /* 奧術充能：每層魔法增傷 +1% */
         case 'pred': if (sv(u, 'zero_red')) return 0; /* 汽化：減傷歸零 */ return b.pred + sv(u, 'p_reduce_rate') + auraVal(u, 'p_reduce_rate') + cpV(u, 'p_reduce_rate') - acidRed(u);
