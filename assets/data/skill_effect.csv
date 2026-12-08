@@ -846,3 +846,5 @@ skill611,邪咒淬鍊,passive,,,,,crit_damage_rate,1,,,,,,
 skill612,冥淵死域,status,死氣,enemy_all,3,0.5,,,,,,,,
 skill613,復仇亡咒,reaction,,attacker,,,counter,1,m_atk,dark,m,hit_any,0.2,
 skill613,復仇亡咒,reaction,苦痛|怨魂|死氣,attacker,3,,apply_status,,,,,,,on_hit
+skill614,猩紅饗宴,bonus,,,,,lifesteal,0.15,,,,,,
+skill614,猩紅饗宴,status,血噬,enemy_all,3,0.5,,,,,,,,
