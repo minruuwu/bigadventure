@@ -3416,7 +3416,7 @@ function cbrFx(e,d){if(d>CBR.end)return;var fa=FXA;FXA=1;var now=performance.now
   FXA=fa}
 /* ===== 冥界使骸（妖術領主 Lv7）===== */
 function nwrImg(){var im=typeof IMG!=='undefined'&&IMG.netherwraith;return im&&(im.naturalWidth||im.width)?im:null}
-function nwrPos(k,now){var p=party[k],P=posOf(k);if(!p||!P)return null;return [P[0]+(p.lx||0)-24,P[1]-33+Math.sin(now/520+k)*2.2]}
+function nwrPos(k,now){var p=party[k],P=posOf(k);if(!p||!P)return null;var x=P[0]+(p.lx||0)-24,y=P[1]-33,MN=20;if(x<MN){y-=Math.min(1,(MN-x)/10)*22;x=MN}/* 左邊空間不夠：貼著畫面左緣，改浮在肩膀上方 */return [x,y+Math.sin(now/520+k)*2.2]}
 /* 鬼火：盈綠色小火焰 */
 function ghostFire(x,y,sz,a,now,k){if(a<=0)return;glowAt(x,y,sz*2.2,'rgba(170,255,190,.55)','rgba(40,160,80,.25)',a);pctx.save();pctx.globalAlpha=Math.min(1,a);flamePath(x*U,y*U,sz*U,-1.571,now,k,1.4);var g=pctx.createRadialGradient(x*U,y*U,0,x*U,y*U,sz*2.2*U);g.addColorStop(0,'rgba(240,255,240,1)');g.addColorStop(.4,'rgba(120,240,150,.95)');g.addColorStop(1,'rgba(30,140,70,.2)');pctx.fillStyle=g;pctx.fill();pctx.restore()}
 /* 使骸本體：半透明漂浮，四周死氣光霧飄散；鬼火繞著身體轉 */
