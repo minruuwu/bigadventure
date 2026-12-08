@@ -250,10 +250,10 @@ html,body,*{touch-action:manipulation}
 <script src="../common/story.js?v=9"></script>
 <script src="../common/music.js?v=12"></script>
 <script src="../common/sfx.js?v=14"></script>
-<script src="../common/aura.js?v=12"></script>
+<script src="../common/aura.js?v=13"></script>
 <script src="../common/wall.js?v=1"></script>
 <script src="../common/nav.js?v=30"></script>
-<script src="engine.js?v=133"></script>
+<script src="engine.js?v=134"></script>
 <script src="../common/skilldesc.js?v=6"></script>
 <script src="tactics.js?v=19"></script>
 <script>
@@ -893,7 +893,7 @@ var auc=$('auc'),aux=auc.getContext('2d');
 function VTAU(){return Object.keys(VT.au||{}).filter(function(k){return VT.au[k]})}
 /* 靈氣：持有者腳下完整光環（光點在 drawSongs 畫在前面），其他活著的隊友腳下淡光環；持有者倒下就消失 */
 function drawAura(t,now){var W=frame.clientWidth,H=frame.clientHeight;if(auc.width!==W||auc.height!==H){auc.width=W;auc.height=H}else aux.clearRect(0,0,W,H);B&&(B._auH=[]);if(!B||view!=='battle')return;if(B.ev.some(function(e){return e.supw||e.fdrg})){var spw=pctx;pctx=aux;try{B.ev.forEach(function(e){if(e.supw)supWings(e,t-e.t);if(e.fdrg)fdragonBody(e,t-e.t)})}finally{pctx=spw}}/* 至高打擊的光翼畫在角色後面 */mons.forEach(function(m2){if(m2&&m2.alive&&(m2.k==='balrog'||m2.k==='typhon')&&m2.lx!=null){var spb=pctx;pctx=aux;try{balrogGround(m2,now)}finally{pctx=spb}}});/* 炎魔腳下的焦土火海畫在角色後面 */var pi2=popeIdx();if(pi2>=0&&mons[pi2].k==='pope2'&&mons[pi2].lx!=null){var spc=pctx;pctx=aux;try{bloodCircle(mons[pi2].lx,mons[pi2].gy,now)}finally{pctx=spc}}/* 褻瀆光環：腳下血色法陣畫在角色後面 */beastLayer(t);/* 幻獸：浮在主人左後方，畫在角色後面 */if(!window.Aura)return;
-  var un=[];party.forEach(function(p,k){var ids=VFXT?(k===0&&!VT.auAlly?VTAU():[]):p.au||[];if(!ids.length||!p.auOk)return;B._auH.push([k,ids]);ids.forEach(function(id){if(un.indexOf(id)<0)un.push(id)})});
+  var un=[];party.forEach(function(p,k){var ids=VFXT?(k===0&&!VT.auAlly?VTAU():[]):p.au||[];if(!ids.length||!p.auOk)return;B._auH.push([k,ids]);ids.forEach(function(id){if(un.indexOf(id)<0&&!(Aura.DEF[id]&&Aura.DEF[id].foe))un.push(id)})});/* 作用在敵人的靈氣（亡咒法陣）：隊友腳下不畫淡光環 */
   if(VFXT&&VT.auAlly)un=VTAU();
   party.forEach(function(p,k){if(p.sx==null||!p.auOk)return;var h=B._auH.filter(function(q){return q[0]===k})[0],ids=h?h[1]:un;if(!ids.length)return;Aura.ring(aux,p.sx,p.gy-.5,U,now+p.ph,ids,!h)});
   /* 怪物靈氣（歐西里斯的審判靈氣）：持有者腳下大一號的光環，其他活著的怪物淡光環 */var mh=mons.filter(function(m){return m.au&&m.au.length&&m.alive});if(mh.length){var mu=mh[0].au;mons.forEach(function(m){if(!m.alive||m.lx==null)return;var own=m.au&&m.au.length,ao=AUOFF[m.k]||[0,0];Aura.ring(aux,m.lx+ao[0]*m.sc,m.gy-.5+ao[1]*m.sc,U,now+m.ph,own?m.au:mu,!own,own?1.8:1)})}aux.globalAlpha=1}
