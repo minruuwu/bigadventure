@@ -840,3 +840,4 @@ skill607,虛空裂界,instakill,,enemy_all,,0.5,,,,,,,,hp_below:0.3
 skill608,死亡怨魂,status,怨魂,enemy_single,3,1,,,,,,,,
 skill608,死亡怨魂,bonus,,,,,res_cut,0.2,,,,,,
 skill609,怨咒崩流,passive,,,3,,curse_burst,4,,,,,,
+skill610,冥界使骸,bonus,,,,,nether_summon,4,,,,,,

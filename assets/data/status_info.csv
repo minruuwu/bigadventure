@@ -555,3 +555,5 @@ status_name,polarity,effect,value,base,element,dmg_type,status_desc
 秘奧結界,buff,shield,1,m_atk,,,吸收施放者魔法攻擊力 100% 的物理與魔法傷害（施放當下計算；再放一次補滿並重算回合，不疊加）；護盾還在時抵擋所有新的負面狀態，護盾破了就結束
 秘奧結界,buff,debuff_block_sh,,,,,
 怨魂,debuff,dmg_taken_rate,0.15,,,,受到物理、魔法傷害 +15%
+死兆,debuff,omen,-0.1,8,dark,,黑暗抗性 −10%（每層；最多 8 層，可以降到負數；直到被淨化）
+冥界使骸,buff,no_dispel,1,,,,召喚中的冥界使骸；數字是剩下的鬼火，熄滅完就消散
