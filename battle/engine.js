@@ -420,6 +420,7 @@
       if (pick === 'boss_high') { var bl = list.filter(function (x) { return x.boss }); return (bl.length ? bl : list).reduce(function (b, x) { return x.hp > b.hp ? x : b }) } /* 王獵閃光：優先打王，沒有王打血最多的 */
       if (pick === 'boss_debuff') { var bl2 = list.filter(function (x) { return x.boss }); if (bl2.length) return bl2.reduce(function (b, x) { return x.hp > b.hp ? x : b }); var mx = Math.max.apply(null, list.map(function (x) { return debuffs(x).length })); return pickOne(list.filter(function (x) { return debuffs(x).length === mx })) } /* 質量崩解：優先打王，沒有王打負面狀態最多的 */
       if (pick === 'prefer_hunt') { var hf = list.filter(function (x) { return x.st && x.st.some(function (q) { return !q.paused && q.rows.some(function (r) { return r.k === 'hunt_flag' }) }) }); if (hf.length) return hf.reduce(function (b, x) { return x.hp > b.hp ? x : b }) } /* 審判之槍：優先打插著戰旗的目標 */
+      if (pick === 'most_debuff') { var md = Math.max.apply(null, list.map(function (x) { return debuffs(x).length })); return list.filter(function (x) { return debuffs(x).length === md }).reduce(function (b, x) { return x.hp > b.hp ? x : b }) } /* 死魂收割：負面最多的，一樣多打血最多的 */
       if (pick === 'lowest_hp') return list.reduce(function (b, x) { return x.hp / x.b.mhp < b.hp / b.b.mhp ? x : b }, list[0]);
       if (pick === 'prefer_without_status' && stn) { var w = list.filter(function (x) { return !x.st.some(function (s) { return s.n === stn }) }); if (w.length) return pickOne(w) }
       if (pick === 'prefer_with_debuff') { var d = list.filter(function (x) { return debuffs(x).length }); if (d.length) return pickOne(d) }
@@ -1402,6 +1403,7 @@
             /* 明鏡止水：水分身擋下這一下（多段只擋第一段）；這一招的負面狀態也不會上到這個人身上 */
             if (t.side !== u.side && !t.dead) { var wcS = t.st.filter(function (q) { return !q.paused && q.rows.some(function (r) { return r.k === 'wclone' }) })[0]; if (wcS) { removeStatus(t, wcS); perT[t.i + t.side].hs.push('擋下'); numAdd(t, 0, 'block', { h: h }); (e._wcb = e._wcb || []).push(t); WCQ.push(t); return } }
             var mult = 1, xc = 0, sc = false;
+            if (bonus.dmg_per_debuff && e && sk.vfx === 'soulreap' && e.srn == null) e.srn = Math.min(6, debuffs(t).length); /* 死魂收割：畫面上扯出幾顆魂火 */
             if (bonus.dmg_per_debuff) mult += Math.min(debuffs(t).length * num(bonus.dmg_per_debuff.value), num(String(bonus.dmg_per_debuff.condition || '').replace('max', '')) || 9);
             if (bonus.arc_use && u.arc) mult += u.arc * num(bonus.arc_use.value); /* 天照霸 +0.15 倍／層（兩段各算 → 相對 2 倍是 +7.5%）、獄門劍 +10%／層 */
             if (bonus.melt) { var fr8 = resOf(t, 'fire'); if (fr8 < 0) mult += -fr8 * (num(bonus.melt.value) || 1) } /* 熔解反應：火抗每低於 0 一個百分點 +1% */
