@@ -3388,10 +3388,13 @@ function grudgePuff(x,y,u,sz,k){for(var p=0;p<10;p++){var an=hsh(p,k+3)*6.283,r=
 /* 死魂印記：使用者提供的圖，半透明，從中間快速擴散出現 */
 var DSIGC=null;function deathSigil(cx,cy,R,a,now,d){if(a<=0)return;var im=typeof IMG!=='undefined'&&IMG.deathsigil;if(!im||!(im.naturalWidth||im.width))return;var g=ease(Math.min(1,d/160)),sz=R*2*g*(1+.04*Math.sin(now/90));pctx.save();pctx.imageSmoothingEnabled=false;pctx.globalAlpha=Math.min(1,a)*.72;pctx.drawImage(im,(cx-sz/2)*U,(cy-sz/2)*U,sz*U,sz*U);pctx.globalCompositeOperation='lighter';pctx.globalAlpha=Math.min(1,a)*.25*(1-g*.6);pctx.drawImage(im,(cx-sz/2)*U,(cy-sz/2)*U,sz*U,sz*U);pctx.restore()}
 /* Lv1 死亡怨魂：印記 → 7 隻怨魂依序撲向敵人 → 命中擴散怨氣 */
-var DWR={sig:0,go:450,gap:110,fly:260,end:1650};function dwrHit(k){return DWR.go+k*DWR.gap+DWR.fly}
+/* 怨魂飄忽飛行：速度忽快忽慢，左右蛇行、上下起伏（頭尾固定在起點、終點） */
+function wobPt(sx,sy,tx,ty,u,k,amp){var dx=tx-sx,dy=ty-sy,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,env=Math.sin(u*Math.PI),uu=ease(u)+.07*Math.sin(u*Math.PI*2+k)*env,off=(Math.sin(u*Math.PI*2.3+k*1.7)*amp+Math.sin(u*Math.PI*5.5+k*3.1)*amp*.35)*env;return [sx+dx*uu+nx*off,sy+dy*uu+ny*off-Math.sin(u*Math.PI*3+k)*amp*.25*env]}
+function wobFly(sx,sy,tx,ty,u,k,amp,r,now){var a=wobPt(sx,sy,tx,ty,u,k,amp),b=wobPt(sx,sy,tx,ty,Math.max(0,u-.04),k,amp),ddx=a[0]-b[0],ddy=a[1]-b[1],dl=Math.hypot(ddx,ddy)||1;wraith(a[0],a[1],r,1,now,k,ddx/dl,ddy/dl)}
+var DWR={sig:0,go:450,gap:120,fly:400,end:1850};function dwrHit(k){return DWR.go+k*DWR.gap+DWR.fly}
 function dwrFx(e,d){if(d>DWR.end)return;var p=party[e.a],H=posOf(e.a);if(!p||!H)return;var fa=FXA;FXA=1;var now=performance.now(),hx=H[0]+(p.lx||0),cx=hx+20,cy=H[1]-18,sa=Math.min(1,d/250)*(d<dwrHit(6)?1:Math.max(0,1-(d-dwrHit(6))/250));deathSigil(cx,cy,14,sa,now,d);
   var q=j21Mon((e.tg||[0])[0]);if(!q){FXA=fa;return}var tx=q.x,ty=q.gy-q.th*.5;
-  for(var k=0;k<7;k++){var t0=DWR.go+k*DWR.gap,u=(d-t0)/DWR.fly;if(u<0)continue;if(u<1){var uu=ease(u),ay=(hsh(k,5)-.5)*30,x=lerp(cx,tx,uu),y=lerp(cy,ty,uu)+Math.sin(u*Math.PI)*ay,ddx=tx-cx,ddy=ty-cy,dl=Math.hypot(ddx,ddy)||1;wraith(x,y,4.6,1,now,k,ddx/dl,ddy/dl)}else{var hu=(d-t0-DWR.fly)/500;if(hu<1){grudgePuff(tx+(hsh(k,7)-.5)*8,ty+(hsh(7,k)-.5)*10,hu,q.tw*.5,k);if(hu<.25)glowAt(tx,ty,8,'rgba(200,255,210,.8)','rgba(40,120,70,.4)',1-hu*4)}}}/* 撲向敵人、命中擴散怨氣 */
+  for(var k=0;k<7;k++){var t0=DWR.go+k*DWR.gap,u=(d-t0)/DWR.fly;if(u<0)continue;if(u<1){wobFly(cx,cy,tx,ty,u,k*2.3+1,10+hsh(k,5)*8,4.6,now)}/* 飄忽飛行 */else{var hu=(d-t0-DWR.fly)/500;if(hu<1){grudgePuff(tx+(hsh(k,7)-.5)*8,ty+(hsh(7,k)-.5)*10,hu,q.tw*.5,k);if(hu<.25)glowAt(tx,ty,8,'rgba(200,255,210,.8)','rgba(40,120,70,.4)',1-hu*4)}}}/* 撲向敵人、命中擴散怨氣 */
   FXA=fa}
 /* 怨魂狀態：敵人身上偶爾飄出怨氣 */
 function grudgeOn(m,now,i){for(var w=0;w<2;w++){var per=1700+w*500,u=((now+i*400+w*800)%per)/per;if(u>.6)continue;var uu=u/.6,x=m.x+(hsh(w,i+11)-.5)*m.tw*.6+Math.sin(uu*6+w)*2,y=m.gy-m.th*(.2+hsh(i+11,w)*.4)-uu*14;glowAt(x,y,2.5+uu*3,'rgba(130,230,160,.45)','rgba(15,50,25,.4)',Math.sin(uu*Math.PI)*.8)}}
@@ -3418,18 +3421,18 @@ function nwrPos(k,now){var p=party[k],P=posOf(k);if(!p||!P)return null;return [P
 function ghostFire(x,y,sz,a,now,k){if(a<=0)return;glowAt(x,y,sz*2.2,'rgba(170,255,190,.55)','rgba(40,160,80,.25)',a);pctx.save();pctx.globalAlpha=Math.min(1,a);flamePath(x*U,y*U,sz*U,-1.571,now,k,1.4);var g=pctx.createRadialGradient(x*U,y*U,0,x*U,y*U,sz*2.2*U);g.addColorStop(0,'rgba(240,255,240,1)');g.addColorStop(.4,'rgba(120,240,150,.95)');g.addColorStop(1,'rgba(30,140,70,.2)');pctx.fillStyle=g;pctx.fill();pctx.restore()}
 /* 使骸本體：半透明漂浮，四周死氣光霧飄散；鬼火繞著身體轉 */
 function nwrDraw(x,y,n,a,now,k,ring){if(a<=0)return;for(var w=0;w<6;w++){var u=((now/1600)+w/6+k*.13)%1,px=x+Math.sin(w*2.1+now/700)*9*(.4+u),py=y+6-u*20;glowAt(px,py,4+u*5,'rgba(150,230,170,.4)','rgba(20,70,40,.3)',Math.sin(u*Math.PI)*.75*a)}/* 死氣光霧 */
-  glowAt(x,y,16,'rgba(120,220,150,.28)','rgba(10,40,20,.22)',a*.9);var im=nwrImg();if(im){var S=26;pctx.save();pctx.imageSmoothingEnabled=false;pctx.globalAlpha=Math.min(1,a)*.78;pctx.drawImage(im,(x-S/2)*U,(y-S/2)*U,S*U,S*U);if(ring>0){pctx.globalCompositeOperation='lighter';pctx.globalAlpha=Math.min(1,a)*ring*.45;pctx.drawImage(im,(x-S/2)*U,(y-S/2)*U,S*U,S*U)}pctx.restore()}
-  for(var j=0;j<n;j++){var an=now/900+j/n*6.283,fx=x+Math.cos(an)*15,fy=y+4+Math.sin(an)*5,front=Math.sin(an)>0;ghostFire(fx,fy-2,1.5,a*(front?1:.7),now,j+k*7)}}/* 鬼火 */
+  glowAt(x,y,21,'rgba(120,220,150,.28)','rgba(10,40,20,.22)',a*.9);var im=nwrImg();if(im){var S=36;pctx.save();pctx.imageSmoothingEnabled=false;pctx.globalAlpha=Math.min(1,a)*.78;pctx.drawImage(im,(x-S/2)*U,(y-S/2)*U,S*U,S*U);if(ring>0){pctx.globalCompositeOperation='lighter';pctx.globalAlpha=Math.min(1,a)*ring*.45;pctx.drawImage(im,(x-S/2)*U,(y-S/2)*U,S*U,S*U)}pctx.restore()}
+  for(var j=0;j<n;j++){var an=now/900+j/n*6.283,fx=x+Math.cos(an)*20,fy=y+6+Math.sin(an)*6,front=Math.sin(an)>0;ghostFire(fx,fy-2,1.5,a*(front?1:.7),now,j+k*7)}}/* 鬼火 */
 /* 投出怨魂：使骸四周一圈死氣綠光 → 射出一顆怨魂 */
-var NWR={ring:0,ringE:380,fly:300,end:1150};NWR.hit=NWR.ringE+NWR.fly;
+var NWR={ring:0,ringE:380,fly:430,end:1300};NWR.hit=NWR.ringE+NWR.fly;
 function nwrFx(e,d){if(d>NWR.end)return;var now=performance.now(),S=nwrPos(e.a,now);if(!S)return;var fa=FXA;FXA=1;
   if(d<NWR.ringE+150){var ru=Math.min(1,d/NWR.ringE),ra=d<NWR.ringE?1:1-(d-NWR.ringE)/150;bRing(S[0],S[1],6+ru*12,'#9dffb4',ra*.85,.6);bRing(S[0],S[1],4+ru*8,'#e8fff0',ra*.6,.4);for(var r=0;r<10;r++){var an=r/10*6.283+now/300,rr=14-ru*8;glowAt(S[0]+Math.cos(an)*rr,S[1]+Math.sin(an)*rr*.8,2.5,'rgba(190,255,205,.8)','rgba(40,150,80,.3)',ra)}glowAt(S[0],S[1],10*ru,'rgba(200,255,215,.5)','rgba(40,140,70,.3)',ra)}/* 一圈死氣綠光 */
   var q=j21Mon((e.tg||[0])[0]);if(!q){FXA=fa;return}var tx=q.x,ty=q.gy-q.th*.55,u=(d-NWR.ringE)/NWR.fly;
-  if(u>=0&&u<1){var uu=ease(u),x=lerp(S[0]+4,tx,uu),y=lerp(S[1],ty,uu)-Math.sin(u*Math.PI)*14,ddx=tx-S[0],ddy=ty-S[1],dl=Math.hypot(ddx,ddy)||1;wraith(x,y,4.2,1,now,3,ddx/dl,ddy/dl)}
+  if(u>=0&&u<1){wobFly(S[0]+4,S[1],tx,ty,u,(e.t%97)/9,14,4.4,now)}/* 飄忽飛行 */
   else if(u>=1){var hu=(d-NWR.hit)/450;if(hu<1){grudgePuff(tx,ty,hu,q.tw*.5,5);if(hu<.25)glowAt(tx,ty,10,'rgba(210,255,220,.85)','rgba(40,120,70,.4)',1-hu*4)}}
   FXA=fa}
 /* 召喚：腳下綠色法陣、死氣往上湧，使骸浮現 */
-function nwsFx(e,d){if(d>800)return;var now=performance.now(),S=nwrPos(e.a,now);if(!S)return;var fa=FXA;FXA=1;var a=d<600?Math.min(1,d/150):1-(d-600)/200;bRing(S[0],S[1]+12,10+Math.min(1,d/300)*6,'#7dffa0',a*.8,.5);for(var w=0;w<8;w++){var u=((d/700)+w/8)%1;glowAt(S[0]+(hsh(w,2)-.5)*20,S[1]+12-u*30,3+u*4,'rgba(170,255,190,.6)','rgba(20,80,40,.3)',Math.sin(u*Math.PI)*a)}FXA=fa}
+function nwsFx(e,d){if(d>800)return;var now=performance.now(),S=nwrPos(e.a,now);if(!S)return;var fa=FXA;FXA=1;var H=posOf(e.a),pp=party[e.a];if(H&&pp)deathSigil(H[0]+(pp.lx||0)+20,H[1]-18,14,d<550?1:Math.max(0,1-(d-550)/250),now,d);/* 前方浮現死靈法術印記 */var a=d<600?Math.min(1,d/150):1-(d-600)/200;bRing(S[0],S[1]+12,10+Math.min(1,d/300)*6,'#7dffa0',a*.8,.5);for(var w=0;w<8;w++){var u=((d/700)+w/8)%1;glowAt(S[0]+(hsh(w,2)-.5)*20,S[1]+12-u*30,3+u*4,'rgba(170,255,190,.6)','rgba(20,80,40,.3)',Math.sin(u*Math.PI)*a)}FXA=fa}
 /* 死兆：敵人頭上一顆暗綠色十字死星＋層數 */
 function omenOn(m,n,now,i){var x=m.x+m.tw*.32,y=m.gy-m.th-3+Math.sin(now/480+i)*1.5;glowAt(x,y,6,'rgba(120,230,150,.45)','rgba(10,40,20,.35)',.85);mysStar(x,y,5,1,'#0c1a10','#6dff95',Math.sin(now/1100+i)*.2);mysStar(x,y,2,1,'#b8ffcb',null,0);pctx.save();pctx.font='bold '+Math.round(5*U)+'px monospace';pctx.textAlign='left';pctx.textBaseline='middle';pctx.lineWidth=1.5*U;pctx.strokeStyle='#04140a';pctx.strokeText(String(n),(x+4.5)*U,(y+3)*U);pctx.fillStyle='#c8ffd6';pctx.fillText(String(n),(x+4.5)*U,(y+3)*U);pctx.restore()}
 /* ===== 祕奧使徒 job31 ===== */
