@@ -1078,7 +1078,7 @@
     function riftEcho(a, d) { if (!d.st.some(function (q) { return !q.paused && q.rows.some(function (r) { return r.k === 'rift_taken' }) })) return;
       P.forEach(function (o) { if (o === a || o.dead || o._reA === ACTN) return; var sp = o.special && o.special.filter(function (x) { return x.k === 'rift_echo' })[0]; if (!sp) return; if (RND() >= (sp.v || 0.15)) return; o._reA = ACTN; RECHO.push(o) }) }
     function riftFlush() { if (!RECHO.length) return; var L = RECHO; RECHO = []; L.forEach(function (o) { if (o.dead) return; var e = line({ side: 'p', a: o.i, txt: o.name + ' 的「裂痕刻響」', rech: 1 }); mysAdd(o, 1, e); if (e._x) { e.txt += '：' + e._x.join('，'); delete e._x } e.hp = hpSnap() }) }
-    /* 秘髓虹吸：被補的那個人（生命比例最低、含自己）SP +1，冷卻最長的技能冷卻 −1（補到自己時不算這招本身） */
+    /* 秘能星移：被補的那個人（生命比例最低、含自己）SP +1，冷卻最長的技能冷卻 −1（補到自己時不算這招本身） */
     function siphonPost(u, sk, e) { if (!(D.EFF[sk.id] || []).some(function (r) { return r.effect_kind === 'bonus' && r.effect === 'siphon' })) return; var t = u._hlT; u._hlT = null; if (!t || t.dead) return; e.siph = [u.i, t.i];
       if (SPM) { var s0 = t.sp | 0; t.sp = Math.min(SPMAX, s0 + 1); if (t.sp > s0) { numAdd(t, 1, 'sp'); e.txt += '，' + t.name + ' SP +1' } }
       if (t.cd) { var best = 0, L = []; Object.keys(t.cd).forEach(function (k) { if ((t === u && k === sk.id) || !(t.cd[k] > 0)) return; if (t.cd[k] > best) { best = t.cd[k]; L = [k] } else if (t.cd[k] === best) L.push(k) }); if (L.length) { var pk = L[Math.floor(RND() * L.length)]; t.cd[pk]--; if (t.cd[pk] <= 0) delete t.cd[pk]; e.txt += '，「' + (D.SK[pk] ? D.SK[pk].n : pk) + '」冷卻 −1' } } }
@@ -1568,7 +1568,7 @@
       effs.forEach(function (r) {
         if (r.effect_kind !== 'heal') return;
         var who = r.target === 'target' ? tg.filter(function (t) { return !t.dead && t.side === u.side }) : r.target === 'self' ? [u] : r.target === 'ally_all' ? friends(u) : r.target === 'ally_others' ? friends(u).filter(function (x) { return x !== u }) : r.target === 'ally_single' ? [choose(friends(u), r.condition || 'lowest_hp')] : [];
-        var out = [], tot = 0, cal = 0; if (r.target === 'ally_single') u._hlT = who[0] || null; /* 秘髓虹吸：記住補了誰 */
+        var out = [], tot = 0, cal = 0; if (r.target === 'ally_single') u._hlT = who[0] || null; /* 秘能星移：記住補了誰 */
         who.forEach(function (t) {
           if (!t) return;
           var v, c = false;

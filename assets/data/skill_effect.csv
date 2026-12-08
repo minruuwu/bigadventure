@@ -822,6 +822,6 @@ skill601,裂痕刻響,passive,,,,,rift_echo,0.15,,,,,,
 skill602,秘奧結界,status,秘奧結界,ally_all,4,1,,,,,,,,
 skill603,秘能回授,reaction,,attacker,,,reduce,0.5,,,,hit_any,0.15,
 skill603,秘能回授,reaction,,attacker,,,mys_sp,1,,,,,,
-skill604,秘髓虹吸,heal,,ally_single,,,,1.2,m_atk,,,,,lowest_hp
-skill604,秘髓虹吸,bonus,,,,,siphon,1,,,,,,
-skill604,秘髓虹吸,bonus,,,,,mys_gain,1,,,,,,
+skill604,秘能星移,heal,,ally_single,,,,1.2,m_atk,,,,,lowest_hp
+skill604,秘能星移,bonus,,,,,siphon,1,,,,,,
+skill604,秘能星移,bonus,,,,,mys_gain,1,,,,,,
