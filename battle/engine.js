@@ -893,7 +893,7 @@
         if (s.paused) return;
         s.rows.forEach(function (r) {
           if (r.k === 'dot' && r.amt) { var red = r.dt === 'm' ? stat(u, 'mred') : stat(u, 'pred'), v = Math.max(1, Math.round(r.amt * (1 - Math.min(red, 0.9)) * (1 - Math.min(resOf(u, r.el), 0.9)) * (1 + sv(u, 'dmg_taken_rate'))));
-            NC = { el: r.el || '', dt: r.dt }; var real = hurt(u, v, s.src, true); tick.push('「' + s.n + '」' + real + ' 傷害'); addStat(e, s.src, 'dmg', real, s.n); addStat(e, u, 'taken', real, s.n);
+            NC = { el: r.el || '', dt: r.dt }; var real = hurt(u, v, s.src, true); tick.push('「' + s.n + '」' + real + ' 傷害'); if (s.n === '死氣') e.mias = u.i; /* 死氣：畫面上死霧閃一下 */ addStat(e, s.src, 'dmg', real, s.n); addStat(e, u, 'taken', real, s.n);
             if (s.rows.some(function (q) { return q.k === 'drain' }) && !s.src.dead) { NC = { ls: 1 }; var g = heal(s.src, s.src, real, null, true); if (g) { addStat(e, s.src, 'heal', g, s.n); (e.drain = e.drain || []).push([s.src.side, s.src.i]) } } }
           if (r.k === 'deathcurse') { var dl = Math.max(1, Math.round(u.b.mhp * (r.v || 0.1))); NC = { el: '', dt: 'm' }; var rdl = hurt(u, dl, s.src, true); tick.push('「' + s.n + '」失去 ' + rdl + ' 生命'); addStat(e, s.src, 'dmg', rdl, s.n); addStat(e, u, 'taken', rdl, s.n) } /* 死之詛咒：每回合失去最大生命的 v */
           if (r.k === 'hot' && r.amt) { var h = heal(s.src, u, r.amt); if (h) { tick.push('「' + s.n + '」恢復 ' + h); addStat(e, s.src, 'heal', h, s.n) } }

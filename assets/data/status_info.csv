@@ -557,3 +557,4 @@ status_name,polarity,effect,value,base,element,dmg_type,status_desc
 怨魂,debuff,dmg_taken_rate,0.15,,,,受到物理、魔法傷害 +15%
 死兆,debuff,omen,-0.1,8,dark,,黑暗抗性 −10%（每層；最多 8 層，可以降到負數；直到被淨化）
 冥界使骸,buff,no_dispel,1,,,,召喚中的冥界使骸；數字是剩下的鬼火，熄滅完就消散
+死氣,debuff,dot,0.3,m_atk,dark,m,每回合造成施加者魔法攻擊力 30% 的黑暗魔法傷害
