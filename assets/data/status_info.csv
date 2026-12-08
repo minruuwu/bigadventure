@@ -552,3 +552,5 @@ status_name,polarity,effect,value,base,element,dmg_type,status_desc
 秘法裂痕,debuff,rift_taken,0.12,,,,受到的傷害 +12%（持續傷害除外）
 秘識,buff,mys_cdmg,0.5,,,,每層暴擊傷害 +50%（最多 10 層，不限回合），下一次傷害暴擊時全部用掉；不可驅散
 秘識,buff,no_dispel,,,,,
+秘奧結界,buff,shield,1,m_atk,,,吸收施放者魔法攻擊力 100% 的物理與魔法傷害（施放當下計算；再放一次補滿並重算回合，不疊加）；護盾還在時抵擋所有新的負面狀態，護盾破了就結束
+秘奧結界,buff,debuff_block_sh,,,,,
