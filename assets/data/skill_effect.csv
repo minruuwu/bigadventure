@@ -852,3 +852,4 @@ skill615,亡咒法陣,passive,,enemy_all,,,curse_field,0.12,,,,,,
 skill616,死魂收割,bonus,,,,,dmg_per_debuff,0.074074,,,,,,max0.444444
 skill618,淨化誡刃,bonus,,,,,self_cleanse,1,,,,,,
 skill619,罪罰聖誡,passive,,,3,,verdict_scale,3,,,,,,
+skill620,罪孽深鎖,status,失神,enemy_all,3,0.4,,,,,,,,
