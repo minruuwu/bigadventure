@@ -110,7 +110,7 @@
       if (e.condition && /^weapon/.test(e.condition) && e.condition !== ws) return;
       var v = num(e.value);
       if (/^status:/.test(e.condition || '')) { cpas.push({ id: id, k: e.effect, v: v, sts: e.condition.slice(7).split('|').map(function (x) { return x.trim() }).filter(Boolean) }); return } /* 怒戰英豪：condition = status:怒意|戰意，身上有其中一個才算（同一招只算一次） */
-      if (e.trigger || ['revive_self', 'forge_bonus', 'exp_bonus', 'apply_status', 'elem_orb', 'deep_freeze', 'sp_elem', 'crit_wind', 'prey_mark', 'over_grace', 'holy_stack', 'sp_support', 'red_refine', 'eq_exchange', 'arc_barrier', 'wpn_infuse', 'arc_burst', 'lushan', 'st_immune', 'preheat_atk', 'cd_ramp', 'leaf_turn', 'pg_turn', 'blood_oath', 'rune_sonata', 'rune_amp', 'pisces_noc', 'virgo_conc', 'cancer_bub', 'rift_echo', 'curse_burst', 'verdict_scale', 'judge_shift'].indexOf(e.effect) >= 0) { special.push({ id: id, k: e.effect, v: v, ch: num(e.trigger_chance) || 1, tr: e.trigger, st: e.status_name, turns: e.turns, cond: e.condition, el: e.element, dt: e.dmg_type, tg: e.target }); return }
+      if (e.trigger || ['revive_self', 'forge_bonus', 'exp_bonus', 'apply_status', 'elem_orb', 'deep_freeze', 'sp_elem', 'crit_wind', 'prey_mark', 'over_grace', 'holy_stack', 'sp_support', 'red_refine', 'eq_exchange', 'arc_barrier', 'wpn_infuse', 'arc_burst', 'lushan', 'st_immune', 'preheat_atk', 'cd_ramp', 'leaf_turn', 'pg_turn', 'blood_oath', 'rune_sonata', 'rune_amp', 'pisces_noc', 'virgo_conc', 'cancer_bub', 'rift_echo', 'curse_burst', 'verdict_scale', 'judge_shift', 'twin_aura'].indexOf(e.effect) >= 0) { special.push({ id: id, k: e.effect, v: v, ch: num(e.trigger_chance) || 1, tr: e.trigger, st: e.status_name, turns: e.turns, cond: e.condition, el: e.element, dt: e.dmg_type, tg: e.target }); return }
       self[e.effect] = (self[e.effect] || 0) + v;
       if (e.target === 'ally_all' || e.effect === 'curse_field') aura.push({ id: id, k: e.effect, v: v }); /* curse_field：亡咒法陣，作用在敵人身上的靈氣 */
       else if (['lifesteal', 'extra_dmg', 'heal_echo', 'auto_cleanse'].indexOf(e.effect) >= 0) special.push({ id: id, k: e.effect, v: v, el: e.element, dt: e.dmg_type });
@@ -292,7 +292,7 @@
         case 'mred': if (sv(u, 'zero_red')) return 0; return b.mred + sv(u, 'm_reduce_rate') + auraVal(u, 'm_reduce_rate') + cpV(u, 'm_reduce_rate') + (u.vjL || 0) * VJ.red - (u.side === 'm' && vjA().sin ? VJ.aRed : 0);
         case 'eva': return sv(u, 'no_eva') ? 0 : b.eva + sv(u, 'eva_rate'); /* 妖火：閃避率直接變 0 */
         case 'crit': return b.crit + sv(u, 'crit_rate') + auraVal(u, 'crit_rate') + cpV(u, 'crit_rate') + (u.pg > 0 && u.mst && u.mst.guard_edge ? u.pg * u.mst.guard_edge.v : 0) /* 聖盾鋒芒：每層防盾暴擊率 +5% */;
-        case 'cdmg': return b.cdmg + sv(u, 'crit_damage_rate') + cpV(u, 'crit_damage_rate') + (u.pg > 0 && u.mst && u.mst.guard_edge ? u.pg * u.mst.guard_edge.v2 : 0) /* 聖盾鋒芒：每層暴傷 +30% */ + (u._cdr || 0) /* 知識累積：每回合爆傷 +30% */ + (u.vjD || 0) * VJ.cd /* 罪業：每層暴傷 +15% */;
+        case 'cdmg': return b.cdmg + sv(u, 'crit_damage_rate') + cpV(u, 'crit_damage_rate') + (u.pg > 0 && u.mst && u.mst.guard_edge ? u.pg * u.mst.guard_edge.v2 : 0) /* 聖盾鋒芒：每層暴傷 +30% */ + (u._cdr || 0) /* 知識累積：每回合爆傷 +30% */ + (u.vjD || 0) * VJ.cd /* 罪業：每層暴傷 +15% */ + (u.side === 'p' ? vjTwin('cd') : 0) /* 雙生靈光：斷罪時全隊暴傷 +40% */;
         case 'speed': return (b.speed + sv(u, 'speed')) * (1 + sv(u, 'speed_rate'));
         case 'hit': return sv(u, 'hit_rate') + (u.special ? u.special.reduce(function (t, p) { return p.k === 'hit_rate' && !p.tr ? t + p.v : t }, 0) : 0);
       }
@@ -320,7 +320,10 @@
        哪邊多就是哪個型態；一樣多看最後施放技能的屬性（雙屬性看第一段）；兩邊都滿 = 神罰
        型態靈氣（作用在敵人身上、不算負面狀態）：聖裁 = 敵人造成的傷害 −15%、光抗 −30%；斷罪 = 敵人減傷 −15%、暗抗 −30%；神罰 = 全部 */
     function vjA() { var o = { holy: false, sin: false }; for (var i = 0; i < P.length; i++) { var q = P[i]; if (q.dead || !q.vjF) continue; if (q.vjF !== 'sin') o.holy = true; if (q.vjF !== 'holy') o.sin = true } return o }
-    function vjNames(u) { if (u.dead) return []; if (u.side === 'm') { var A = vjA(); return A.holy && A.sin ? ['神罰靈氣'] : A.holy ? ['聖裁靈氣'] : A.sin ? ['斷罪靈氣'] : [] } if (!u.vjOn) return []; var o = []; if (u.vjL) o.push('戒律|' + u.vjL); if (u.vjD) o.push('罪業|' + u.vjD); if (u.vjF) o.push(VJN[u.vjF]); return o }
+    function vjTwin(k) { var best = 0; for (var i = 0; i < P.length; i++) { var q = P[i]; if (q.dead || !q.vjF) continue; var tw = (q.special || []).filter(function (x) { return x.k === 'twin_aura' })[0]; if (!tw) continue; if (k === 'cd' && q.vjF !== 'holy') best = Math.max(best, num(tw.cond) || 0.4); if (k === 'heal' && q.vjF !== 'sin') best = Math.max(best, tw.v || 0.05) } return best } /* 雙生靈光：同種不疊加，取最大 */
+    function vjTwinHeal() { var v = vjTwin('heal'); if (!v) return; var src = P.filter(function (q) { return !q.dead && q.vjF && q.vjF !== 'sin' && (q.special || []).some(function (x) { return x.k === 'twin_aura' }) })[0]; if (!src) return; var z = line({ side: 'p', a: src.i, idle: 1, vjh: P.filter(function (q) { return !q.dead && !banished(q) }).map(function (q) { return q.i }), txt: '' }), gl = [];
+      P.forEach(function (q) { if (q.dead || banished(q) || q.hp >= q.b.mhp) return; var g = heal(src, q, q.b.mhp * v, null, true); if (g) gl.push(q.name + ' ' + g) }); z.txt = src.name + ' 的「雙生靈光」' + (gl.length ? '：' + gl.join('、') + ' 恢復生命' : '照耀全隊'); z.hp = hpSnap() }
+    function vjNames(u) { if (u.dead) return []; if (u.side === 'm') { var A = vjA(); return A.holy && A.sin ? ['神罰靈氣'] : A.holy ? ['聖裁靈氣'] : A.sin ? ['斷罪靈氣'] : [] } var o = []; if (vjTwin('cd') > 0) o.push('雙生靈光'); /* 雙生靈光：斷罪／神罰時全隊暴傷 +40% */ if (!u.vjOn) return o; if (u.vjL) o.push('戒律|' + u.vjL); if (u.vjD) o.push('罪業|' + u.vjD); if (u.vjF) o.push(VJN[u.vjF]); return o }
     function vjForm(u, e) { var L = u.vjL | 0, Dk = u.vjD | 0, f = !L && !Dk ? null : L >= u.vjMax && Dk >= u.vjMax ? 'div' : L > Dk ? 'holy' : Dk > L ? 'sin' : u.vjLast === 'dark' ? 'sin' : 'holy'; if (f === u.vjF) return; var old = u.vjF; u.vjF = f; if (e) { e.vjf = [u.i, f || '']; e.txt += f ? '，進入「' + VJN[f] + '」' : '，型態消失' }
       var js = old && f && !u.dead && (u.special || []).filter(function (x) { return x.k === 'judge_shift' })[0]; if (!js) return; /* 光暗裁決：型態轉換（不含從無到有）→ 裁決：下一次傷害 +30%；進入神罰再 SP +1 */
       u.st = u.st.filter(function (s) { return s.n !== '裁決' }); if (applyStatus(u, u, js.st || '裁決', parseInt(js.turns, 10) || 3, 1, null)) { var ns = u.st.filter(function (s) { return s.n === (js.st || '裁決') })[0]; if (ns && nowAct === u) ns.yyNew = true; if (e) { e.vjs = [u.i, old, f]; e.txt += '，「光暗裁決」獲得「裁決」' } }
@@ -1664,6 +1667,7 @@
       rounds++;
       if (rounds > 1) nwrRound(); /* 冥界使骸：上一回合結束，鬼火 −1 */
       if (rounds > 1) vjRound(); /* 罪罰聖誡：層數計時 */
+      vjTwinHeal(); /* 雙生靈光：聖裁／神罰時每回合開始全隊回血 */
       P.concat(M).forEach(function (o) { if (o.st.some(function (q) { return q.rndEnd })) o.st = o.st.filter(function (q) { return !q.rndEnd }) }); /* 雙魚撫慰：持續到該回合結束 */
       flushBoom();
       var rl = line({ kind: 'round', txt: '— 第 ' + rounds + ' 回合 —' });
