@@ -576,3 +576,4 @@ status_name,polarity,effect,value,base,element,dmg_type,status_desc
 ,,dark_res_rate,-0.3,,,,
 ,,p_reduce_rate,-0.15,,,,
 裁決,buff,next_dmg,0.3,,,,下一次造成的傷害 +30%（打完一招就用掉）
+烙印,debuff,dmg_taken_rate,0.15,,,,受到的傷害 +15%
