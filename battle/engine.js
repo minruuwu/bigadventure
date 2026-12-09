@@ -1424,6 +1424,7 @@
             if (t.side !== u.side && !t.dead) { var wcS = t.st.filter(function (q) { return !q.paused && q.rows.some(function (r) { return r.k === 'wclone' }) })[0]; if (wcS) { removeStatus(t, wcS); perT[t.i + t.side].hs.push('擋下'); numAdd(t, 0, 'block', { h: h }); (e._wcb = e._wcb || []).push(t); WCQ.push(t); return } }
             var mult = 1, xc = 0, sc = false;
             if (bonus.dmg_per_debuff && e && sk.vfx === 'soulreap' && e.srn == null) e.srn = Math.min(6, debuffs(t).length); /* 死魂收割：畫面上扯出幾顆魂火 */
+            if (bonus.dmg_per_sin) { mult += Math.min(u.vjD | 0, 3) * num(bonus.dmg_per_sin.value); if (e && e.vsn == null) e.vsn = u.vjD | 0 } /* 斷罪黑刃：施放前每層罪業 +10% */
             if (bonus.dmg_per_debuff) mult += Math.min(debuffs(t).length * num(bonus.dmg_per_debuff.value), num(String(bonus.dmg_per_debuff.condition || '').replace('max', '')) || 9);
             if (bonus.arc_use && u.arc) mult += u.arc * num(bonus.arc_use.value); /* 天照霸 +0.15 倍／層（兩段各算 → 相對 2 倍是 +7.5%）、獄門劍 +10%／層 */
             if (bonus.melt) { var fr8 = resOf(t, 'fire'); if (fr8 < 0) mult += -fr8 * (num(bonus.melt.value) || 1) } /* 熔解反應：火抗每低於 0 一個百分點 +1% */
