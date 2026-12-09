@@ -104,6 +104,9 @@ function haloMasks(key,wg,ox,oy,sg){if(HC[key])return HC[key];var M=new Uint8Arr
   var lv=d<=1.5?1:d<=2.6?2:d<=3.7?3:0;if(!lv)continue;var ok=lv===1?true:lv===2?((X+Y)%2===0):((X%2===0)&&(Y%2===0));if(ok){var T=ds<=dw?S:W;T.x[lv].fillStyle='#fff';T.x[lv].fillRect(X,Y,1,1)}}
  return(HC[key]={w:W.L,s:S.L})}
 var TC={};
+/* 顯示卡重置（畫面閃白）後，瀏覽器會把畫布內容清空：預先染好的髮色、武器、光環、染色快取都要重畫，不然頭髮會整個不見 */
+function rebuildCaches(){PC={};HC={};TC={};A.styles.forEach(function(h,si){if(h&&si!==5)A.hairT[si]=HAIR.map(function(t){return makeHair(h,t)})})}
+if(typeof document!=='undefined')document.addEventListener('contextrestored',function(){setTimeout(rebuildCaches,0)},true);
 function tinted(mask,key,col){var k=key+col;if(!TC[k]){var c=mk(N,N),x=c.getContext('2d');x.drawImage(mask,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,N,N);TC[k]=c}return TC[k]}
 
 /* draw one frame into a 48x48 offscreen canvas.

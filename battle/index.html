@@ -245,7 +245,7 @@ html,body,*{touch-action:manipulation}
  <div class="lvov" id="lvov" hidden></div>
  <nav class="tabs" id="tabs" role="tablist" aria-label="主分頁"></nav>
 </div>
-<script src="../common/doll.js?v=14"></script>
+<script src="../common/doll.js?v=15"></script>
 <script src="../common/npc.js?v=1"></script>
 <script src="../common/story.js?v=9"></script>
 <script src="../common/music.js?v=12"></script>
@@ -1756,8 +1756,8 @@ var SKYC={meteor:{n:8,span:620,fd:420,dx:-62,dy:-96,h:['#fff3c0','#ffb040'],tr:[
    每顆砸中：光芒往四周炸開＋一圈圈藍金色光環在地面擴散；最後一顆落下後，一個巨大的半圓光罩擴大籠罩戰場，畫面一閃 */
 var COMC={core:'#fff6d6',hot:'#ffc65a',rim:'#f5d66a',in:'#d9b8ff',mid:'#9a66e8',out:'#5a2fa8',edge:'#2e1866'};window.COMC0=COMC;
 var COMC_GOLD={core:'#ffffff',hot:'#fff3b0',rim:'#ffe08a',in:'#fff6d0',mid:'#ffd76a',out:'#e8b830',edge:'#a8801a',g0:'rgba(255,240,180,.6)',g1:'rgba(255,200,80,.25)'};/* 晨曦星雨：金白色流星 */
-var GLOWC={},GLOWN=0;/* 光暈圖快取：同一組顏色只畫一次漸層，之後縮放貼上（省掉每次重新產生漸層） */
-function glowSpr(c0,c1){var k=c0+'|'+c1,g=GLOWC[k];if(g)return g;if(GLOWN>400){GLOWC={};GLOWN=0}var S=128,c=document.createElement('canvas');c.width=c.height=S;var x=c.getContext('2d'),gr=x.createRadialGradient(S/2,S/2,0,S/2,S/2,S/2);gr.addColorStop(0,c0);gr.addColorStop(.45,c1);gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(0,0,S,S);GLOWC[k]=c;GLOWN++;return c}
+var GLOWC={},GLOWN=0;document.addEventListener('contextrestored',function(){GLOWC={};GLOWN=0;STIC={};window.__ctxR=(window.__ctxR|0)+1},true);document.addEventListener('contextlost',function(){window.__ctxL=(window.__ctxL|0)+1},true);/* 顯示卡重置後畫布內容會被清空：快取的光暈、圖示重畫 *//* 光暈圖快取：同一組顏色只畫一次漸層，之後縮放貼上（省掉每次重新產生漸層） */
+function glowSpr(c0,c1){var k=c0+'|'+c1,g=GLOWC[k];if(g)return g;if(GLOWN>400){GLOWC={};GLOWN=0}window.__glowMk=(window.__glowMk|0)+1;var S=128,c=document.createElement('canvas');c.width=c.height=S;var x=c.getContext('2d'),gr=x.createRadialGradient(S/2,S/2,0,S/2,S/2,S/2);gr.addColorStop(0,c0);gr.addColorStop(.45,c1);gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(0,0,S,S);GLOWC[k]=c;GLOWN++;return c}
 function glowAt(x,y,r,c0,c1,a){/* 柔和光暈（加亮疊上去） */if(a<=0||r<=0)return;var sp=glowSpr(c0,c1);
   pctx.save();pctx.globalCompositeOperation='lighter';pctx.globalAlpha=Math.min(1,a);pctx.imageSmoothingEnabled=true;pctx.drawImage(sp,(x-r)*U,(y-r)*U,2*r*U,2*r*U);pctx.restore()}
 function cometPx(hx,hy,vx,vy,R,L,a,k,PAL){/* vx,vy = 飛行方向（單位向量）；R = 頭半徑；L = 尾長；PAL 換顏色（預設星界降儀的紫金） */var COMC=PAL||window.COMC0;
