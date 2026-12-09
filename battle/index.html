@@ -4852,7 +4852,7 @@ function pblFx(e,d){if(d<0||d>PBL.end)return;var T=supTgt(e),q=j21Mon((e.tg||[])
   if(e.scl&&d<620){var k0=d/620,A0=k0<.2?k0/.2:1-ease((k0-.2)/.8);onGround(function(){bRing(H[0],H[1],5+k0*14,'#ffe9a6',A0*.8,.32)});glowAt(H[0],H[1]-16,12,'rgba(255,244,210,.6)','rgba(255,214,120,.15)',A0*.6);for(var m=0;m<9;m++){var mu=(k0*1.4+m/9)%1;VP(H[0]-8+hsh(m,4)*16,H[1]-4-mu*28,m%2?'#fff3c4':'#ffd66b',A0*Math.sin(mu*Math.PI))}}/* 淨化：淡金光圈往外散、光點往上飄 */
   if(d<PBL.go+60){var k1=Math.min(1,d/PBL.go),P0=pblAt(e,d)||H;glowAt(P0[0]+4,P0[1]-17,6+k1*4,'rgba(255,226,150,.8)','rgba(190,130,30,.25)',k1*.8)}/* 起手：刀上聚起暗金光 */
   pblGhosts(e,d);
-  var SL=[[IMG.pslash1,PBL.s1,56,-.68,1],[IMG.pslash2,PBL.s2,50,Math.PI,2],[IMG.pslash3,PBL.s3,28,Math.PI/2,3]];
+  var SL=[[IMG.pslash1,PBL.s1,56,-.68,1],[IMG.pslash2,PBL.s2,50,Math.PI,2],[IMG.pslash3,PBL.s3,40,-1.0,3]/* 第三刀：從左下往右上劃開、放大 */];
   SL.forEach(function(s){var dd=d-s[1];if(dd<0||dd>460)return;var u=Math.min(1,dd/90),A=dd<260?1:1-(dd-260)/200;slashImg(s[0],cx+(s[4]===3?2:0),cy,s[2],s[3],u,A,dd<160?.55*(1-dd/160):0)});/* 三道暗金斬擊：快速劃開再淡掉 */
   [PBL.h1,PBL.h2,PBL.h3].forEach(function(h,n){var dd=d-h;pblRays(cx+(hsh(n,9)-.5)*4,cy+(hsh(9,n)-.5)*6,dd,n);if(dd>=0&&dd<120)shakeX=Math.round(Math.sin(dd/9)*1.6*U*(1-dd/120))});
   FXA=fa}
