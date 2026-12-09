@@ -858,3 +858,6 @@ skill622,聖光烙鐵,status,烙印,enemy_single,3,0.7,,,,,,,,
 skill623,聖罪回響,reaction,,attacker,,,counter,1,p_atk,vjform,p,hit_any,0.2,
 skill624,斷罪黑刃,bonus,,,,,dmg_per_sin,0.1,,,,,,
 skill625,雙生靈光,passive,,ally_all,,,twin_aura,0.05,,,,,,0.4
+skill627,聖魔終審,bonus,,,,,form_bonus,0.6,,,,,,
+skill626,審判十字,bonus,,,,,split_parts,,,,,,,
+skill627,聖魔終審,bonus,,,,,split_parts,,,,,,,
