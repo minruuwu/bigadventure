@@ -397,3 +397,17 @@ const FB = {
 };
 window.FB = FB;
 window.dispatchEvent(new Event('fb-ready'));
+
+// 離線快取（2026-12）：註冊網站根目錄的 sw.js；背景發現網站有新版時，右下角跳「有新版本，點此更新」
+try {
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register(new URL('../sw.js', import.meta.url).href, { updateViaCache: 'none' }).catch(() => {});
+    let shown = false;
+    navigator.serviceWorker.addEventListener('message', (ev) => {
+      if (shown || !ev.data || ev.data.t !== 'ba-upd') return; shown = true;
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = '有新版本，點此更新';
+      b.style.cssText = 'position:fixed;right:10px;bottom:10px;z-index:99999;font:inherit;font-size:13px;font-weight:900;color:#f0dfb8;background:#4a2a12;border:0;box-shadow:0 0 0 2px #1d1008;padding:8px 12px;cursor:pointer';
+      b.onclick = () => location.reload(); document.body.appendChild(b);
+    });
+  }
+} catch (e) {}
