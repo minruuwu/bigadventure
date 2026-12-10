@@ -395,6 +395,18 @@ const FB = {
     throw new Error('連線逾時，點一下重新載入（' + ((lastErr && (lastErr.code || lastErr.message)) || '') + '）');
   }
 };
+// 載入計時（網址加 ?perf=1 才有）：畫面左上角列出各段花的時間
+if (/[?&]perf=1/.test(location.search)) {
+  const P = window.__perf = window.__perf || [], mk = (n) => P.push([n, performance.now()]);
+  mk('fb.js 載入完成'); ready.then(() => mk('登入確認完成'));
+  Object.keys(FB).forEach((k) => { const f = FB[k]; if (typeof f !== 'function') return; let first = true;
+    FB[k] = function () { const r = f.apply(this, arguments); if (first && r && r.then) { first = false; const t0 = performance.now(); r.then(() => P.push(['讀取 ' + k + '（' + Math.round(performance.now() - t0) + 'ms）', performance.now()]), () => {}) } return r } });
+  const nv = performance.getEntriesByType('navigation')[0];
+  const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:4px;top:4px;z-index:99999;background:rgba(0,0,0,.82);color:#9f9;font:11px/1.45 monospace;padding:6px 8px;white-space:pre;pointer-events:none;max-width:96vw';
+  const draw = () => { const L = []; if (nv) { L.push('頁面下載完成 ' + Math.round(nv.responseEnd) + 'ms'); if (nv.domContentLoadedEventEnd) L.push('HTML 解析完成 ' + Math.round(nv.domContentLoadedEventEnd) + 'ms'); if (nv.loadEventEnd) L.push('所有檔案載完 ' + Math.round(nv.loadEventEnd) + 'ms') }
+    P.slice().sort((a, b) => a[1] - b[1]).forEach((x) => L.push(x[0] + ' ' + Math.round(x[1]) + 'ms')); L.push('快取：' + (navigator.serviceWorker && navigator.serviceWorker.controller ? '有' : '無')); box.textContent = L.join('\n'); if (!box.isConnected && document.body) document.body.appendChild(box) };
+  let n = 0; const iv = setInterval(() => { draw(); if (++n > 40) clearInterval(iv) }, 500);
+}
 window.FB = FB;
 window.dispatchEvent(new Event('fb-ready'));
 

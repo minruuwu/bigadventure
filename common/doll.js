@@ -58,7 +58,7 @@ function applyNames(){Object.keys(INFO).forEach(function(code){var m,n=INFO[code
   if((m=/^hair_(\d+)$/.exec(code))){var k=+m[1];STYLEN[k<=5?k-1:k]=n}else if((m=/^body_([abc])$/.exec(code))){SKINN['abc'.indexOf(m[1])]=n}})}
 /* outfit indexes in menu order: job01–05, then job06… as they are found */
 var OUTFIT_ORDER=[0,1,2,3,4];
-function load(base,v){var q='?v='+(v||'1'),jobs=[];
+function load(base,v){var q='?v='+(v||'1'),jobs=[],PF=/[?&]perf=1/.test(location.search)?(window.__perf=window.__perf||[]):null;if(PF)PF.push(['外觀開始載入',performance.now()]);
  ['body_a','body_b','body_c'].forEach(function(n,i){jobs.push(loadImg(base+'character/'+n+'.png'+q).then(function(im){A.skins[i]=im}))});
  for(var i=1;i<=8;i++)(function(i){jobs.push(loadImg(base+'character/eyes_'+i+'.png'+q).then(function(im){A.eyes[i-1]=im}))})(i);
  for(i=1;i<=5;i++)(function(i){jobs.push(loadImg(base+'character/hair_0'+i+'.png'+q).then(function(im){A.styles[i-1]=im}));jobs.push(loadImg(base+'character/job0'+i+'.png'+q).then(function(im){A.outfits[i-1]=im}))})(i);
@@ -71,7 +71,7 @@ function load(base,v){var q='?v='+(v||'1'),jobs=[];
  jobs.push(outfitsDone);
  jobs.push(probeHairs(base,q,6).then(function(list){STYLE_ORDER.length=0;[0,1,2,3,4].forEach(function(i){STYLE_ORDER.push(i)});
    list.forEach(function(h){A.styles[h.n]=h.im;STYLEN[h.n]='髮型 '+h.n;STYLE_ORDER.push(h.n)});STYLE_ORDER.push(5)}));
- return Promise.all(jobs).then(function(){applyNames();A.styles[5]=mk(40,40);A.styles.forEach(function(h,si){if(h)A.hairT[si]=HAIR.map(function(t){return si===5?h:makeHair(h,t)})})})}
+ return Promise.all(jobs).then(function(){if(PF)PF.push(['外觀圖載完',performance.now()]);applyNames();A.styles[5]=mk(40,40);A.styles.forEach(function(h,si){if(h)A.hairT[si]=HAIR.map(function(t){return si===5?h:makeHair(h,t)})});if(PF)PF.push(['外觀染色完成',performance.now()])})}
 
 /* swatch color sampled from an image (most common opaque, non-outline color) */
 function swatch(img){var c=mk(40,40),x=c.getContext('2d');x.drawImage(img,0,0);var d=x.getImageData(0,0,40,40).data,cnt={},best=null,bn=0;
