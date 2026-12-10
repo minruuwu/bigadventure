@@ -4636,7 +4636,7 @@ function chidAt(e,d){var H=supHome(e),T=supTgt(e);if(!H||!T||d<0||d>CHID.end)ret
   if(d<C.hit){var k4=Math.pow((d-C.dive)/(C.hit-C.dive),2);return[lerp(T[0]-10,T[0]-12,k4),lerp(T[1]-50,T[1],k4)]}/* 往下刺 */
   if(d<C.end-360)return[T[0]-12,T[1]];var k5=ease((d-C.end+360)/360);return[lerp(T[0]-12,H[0],k5),lerp(T[1],H[1],k5)-Math.sin(k5*Math.PI)*14]}
 function chidWpn(e,d){var P=chidAt(e,d);if(!P)return null;return[P[0]+(P[2]?-11:11),P[1]-(d>=CHID.dive&&d<CHID.hit+60?6:15)]}/* 武器處（往下刺時在下方） */
-function chidFx(e,d){if(d<0||d>CHID.end)return;var T=supTgt(e);if(!T)return;var fa=FXA;FXA=1;var C=CHID,sd=Math.floor(d/45),W=chidWpn(e,d);
+function chidFx(e,d){if(d<0||d>CHID.end)return;var T=supTgt(e);if(!T)return;if(window.Sfx){try{Sfx.init(BASE);if(!e._cs1&&d>=CHID.t1){e._cs1=1;Sfx.play('stab',{force:VFXT})}if(!e._cs2&&d>=CHID.t2){e._cs2=1;Sfx.play('stab',{force:VFXT})}}catch(er){}}/* 突刺、回刺各一聲（往下刺落地那聲照原本的傷害音效） */var fa=FXA;FXA=1;var C=CHID,sd=Math.floor(d/45),W=chidWpn(e,d);
   /* 雷球：從凝聚到往下刺都一直在武器上 */
   if(W&&d>=C.step-100&&d<C.hit+80){var g=Math.min(1,(d-C.step+100)/250),R0=(3+g*2.5+(d>=C.jump&&d<C.hit?Math.min(1,(d-C.jump)/200)*2.5:0))*(1+.12*Math.sin(d/30));
     glowAt(W[0],W[1],R0*3,'rgba(220,240,255,.9)','rgba(60,140,255,.35)',g);for(var yy=-Math.ceil(R0);yy<=Math.ceil(R0);yy++){var hw=Math.sqrt(Math.max(0,R0*R0-yy*yy));if(hw>.4){rowF(W[0]-hw,W[0]+hw,W[1]+yy,'#8ad8ff',g*.9);rowF(W[0]-hw*.7,W[0]+hw*.7,W[1]+yy,'#ffffff',g)}}bRing(W[0],W[1],R0+1.5,sd%2?'#ffd860':'#5ab8ff',g*.8,1);
