@@ -1448,6 +1448,7 @@
             if (bonus.melt) { var fr8 = resOf(t, 'fire'); if (fr8 < 0) mult += -fr8 * (num(bonus.melt.value) || 1) } /* 熔解反應：火抗每低於 0 一個百分點 +1% */
             if (bonus.vs_hunt && t.st.some(function (q) { return !q.paused && q.rows.some(function (r) { return r.k === 'hunt_flag' }) })) { var rs9 = sk.parts.reduce(function (s, q) { return s + (q.r || 0) }, 0) || 1; mult += num(bonus.vs_hunt.value) / rs9 } /* 聖光軍勢：有「討伐」戰旗的目標倍率 +0.5（1.3 → 1.8） */
             if (bonus.dmg_if_low_hp && t.hp / t.b.mhp < (num(bonus.dmg_if_low_hp.condition) || 0.5)) mult += num(bonus.dmg_if_low_hp.value);
+            if (bonus.exec_last && h === H - 1 && t.hp / t.b.mhp < (num(bonus.exec_last.condition) || 0.3)) { mult += num(bonus.exec_last.value) || 0.5; e.hnx = 1 } /* 禍夢斬：最後一刀對生命 30% 以下的目標 +50% */
             if (bonus.crit_if_debuffed && debuffs(t).length) xc += num(bonus.crit_if_debuffed.value);
             if (bonus.sure_crit_low_hp && t.hp / t.b.mhp < (num(bonus.sure_crit_low_hp.value) || 0.3)) sc = true;
             if (u.mst && u.mst.dmg_vs_debuffed && debuffs(t).length) mult += u.mst.dmg_vs_debuffed.v; /* 審判之眼 */
