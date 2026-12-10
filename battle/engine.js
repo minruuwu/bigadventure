@@ -971,7 +971,16 @@
          SP 制度：輪到的招冷卻中 → 跳下一招；SP 不夠 → 這次普攻、這招保留到下次 */
       /* 奧義（自動）：輪到時 SP 夠、冷卻好了就優先放，不管技能循環排到哪 */
       if (!forced && u.side === 'p' && u.ult && !ctrl(u, 'seal') && D.SK[u.ult] && canUse(u, D.SK[u.ult]) && useOk(u, u.ult)) { var tU = pickTargets(u, D.SK[u.ult], charmed, confused); if (tU.length) { sk = D.SK[u.ult]; tg = tU } }
-      for (var tries = 0; !forced && !sk && tries < 4; tries++) {
+      /* 我方自動（SP 制度）：每次都從技能循環第 1 格往下找，第一個「冷卻好、SP 夠、條件符合、有目標」的招就放；都不行才普攻（2026-12） */
+      var prio = !forced && SPM && u.side === 'p' && !ctrl(u, 'seal'), chF = false;
+      if (prio && !sk) for (var pi = 0; pi < u.cycle.length && !sk; pi++) {
+        var pid = u.cycle[pi]; if (pid === 'atk' || !D.SK[pid] || cdOf(u, pid) > 0 || (u.sp | 0) < D.SK[pid].sp) continue;
+        if (!useOk(u, pid)) { var alt8 = (D.EFF[pid] || []).filter(function (r) { return r.effect_kind === 'use_else' })[0]; if (alt8 && D.SK[alt8.effect] && useOk(u, alt8.effect) && cdOf(u, alt8.effect) <= 0 && (u.sp | 0) >= D.SK[alt8.effect].sp) pid = alt8.effect; else continue }
+        var pk = D.SK[pid], pt = pickTargets(u, pk, charmed, confused);
+        if (pt.length) { sk = pk; tg = pt } else if (charmed && pk.ty === 'damage') chF = true;
+      }
+      if (prio && !sk && chF && !pickTargets(u, D.SK.atk, charmed, confused).length) { e.txt = u.name + ' 被魅惑，找不到可以攻擊的同伴'; e.idle = 1; e.hp = hpSnap(); endAct(u, null); return }
+      for (var tries = 0; !forced && !prio && !sk && tries < 4; tries++) {
         var id = u.cycle[u.cy % u.cycle.length]; if (id.indexOf('|') > 0) id = pickOne(id.split('|')).trim(); /* 「a|b」= 這格隨機放其中一招（教皇的偽神救贖／輝光枷鎖） */
         if (SPM && u.side === 'p' && id !== 'atk' && D.SK[id] && !ctrl(u, 'seal')) {
           if (cdOf(u, id) > 0) { u.cy++; continue }
