@@ -15,20 +15,27 @@ self.addEventListener('activate', function (ev) {
 function keyOf(req) { var u = new URL(req.url); if (/\/assets\/data\/[^/]+\.csv$/.test(u.pathname)) { u.search = ''; return new Request(u.href) } return req }
 function notify() { self.clients.matchAll({ type: 'window' }).then(function (cs) { cs.forEach(function (c) { c.postMessage({ t: 'ba-upd' }) }) }) }
 
+/* 2026-12 減負：每個檔案存快取時記下時間（sw-t），在有效期內直接用、不在背景重抓。
+   之前每開一頁就把一兩百個檔案全部在背景重抓、重寫一次，手機（尤其 iPhone）的快取被塞爆，下一頁反而要等十幾秒。
+   頁面／程式／資料表 3 分鐘內不重抓，圖片 1 天內不重抓。 */
+var TTL_W = 3 * 60 * 1000, TTL_I = 24 * 3600 * 1000;
+function stamp(r, b) { var h = new Headers(r.headers); h.set('sw-t', String(Date.now())); return new Response(b, { status: 200, statusText: r.statusText, headers: h }) }
+
 self.addEventListener('fetch', function (ev) {
   var req = ev.request, u = new URL(req.url);
   if (KILL || req.method !== 'GET' || u.origin !== self.location.origin || req.headers.has('range') || /\/assets\/audio\//.test(u.pathname)) return;
   var key = keyOf(req), watch = req.mode === 'navigate' || /\.(html|js|csv)$/.test(u.pathname) || /\/$/.test(u.pathname);
   ev.respondWith(caches.open(CACHE).then(function (c) {
     return c.match(key).then(function (old) {
-      var oldC = old && old.clone(); /* 先複製一份，原本那份會交給頁面用掉 */
+      if (old && Date.now() - (+old.headers.get('sw-t') || 0) < (watch ? TTL_W : TTL_I)) return old;
+      var oldC = old && watch ? old.clone() : null; /* 先複製一份，原本那份會交給頁面用掉 */
       var net = fetch(req, { cache: 'no-cache' }).then(function (r) {
-        if (r && r.status === 200 && r.type === 'basic') {
+        if (r && r.status === 200 && r.type === 'basic') r.clone().blob().then(function (b) {
+          var s = stamp(r, b);
           /* 只比內容：GitHub 不同機房給的 ETag 可能不一樣，用 ETag 比會一直誤報有新版 */
-          var put = function () { return c.put(key, r.clone()) };
-          if (old && watch) Promise.all([oldC.text(), r.clone().text()]).then(function (t) { if (t[0] !== t[1]) put().then(notify) });
-          else put();
-        }
+          if (oldC) return Promise.all([oldC.text(), b.text()]).then(function (t) { return c.put(key, s).then(function () { if (t[0] !== t[1]) notify() }) });
+          return c.put(key, s);
+        }).catch(function () { });
         return r;
       });
       if (old) { ev.waitUntil(net.catch(function () { })); return old }
