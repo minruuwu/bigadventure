@@ -579,9 +579,9 @@ status_name,polarity,effect,value,base,element,dmg_type,status_desc
 烙印,debuff,dmg_taken_rate,0.15,,,,受到的傷害 +15%
 雙生靈光,buff,display,1,,,,斷罪聖裁官的雙生靈光：暴擊傷害 +40%（靈氣，同種不疊加）
 ,,crit_damage_rate,0.4,,,,
-雷遁,buff,display,1,,,,三相流轉：暗刃刺客的技能轉為雷屬性，無視 15% 物理減傷
-毒遁,buff,display,1,,,,三相流轉：暗刃刺客的技能轉為自然屬性，攻擊必定讓敵人中「土蜘蛛毒」
-影遁,buff,display,1,,,,三相流轉：暗刃刺客的技能轉為黑暗屬性，對生命 50% 以下的敵人傷害 +20%
+雷遁,buff,display,1,,,,三相流轉：朧刃刺客的技能轉為雷屬性，無視 15% 物理減傷
+毒遁,buff,display,1,,,,三相流轉：朧刃刺客的技能轉為自然屬性，攻擊必定讓敵人中「土蜘蛛毒」
+影遁,buff,display,1,,,,三相流轉：朧刃刺客的技能轉為黑暗屬性，對生命 50% 以下的敵人傷害 +20%
 土蜘蛛毒,debuff,dot,0.2,p_atk,nature,p,每回合受到施加者物理攻擊力 20% 的自然傷害，全屬性抗性 −30%
 土蜘蛛毒,debuff,fire_res_rate,-0.3,,,,
 土蜘蛛毒,debuff,frost_res_rate,-0.3,,,,

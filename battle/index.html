@@ -253,7 +253,7 @@ html,body,*{touch-action:manipulation}
 <script src="../common/aura.js?v=13"></script>
 <script src="../common/wall.js?v=1"></script>
 <script src="../common/nav.js?v=30"></script>
-<script src="engine.js?v=150"></script>
+<script src="engine.js?v=151"></script>
 <script src="../common/skilldesc.js?v=6"></script>
 <script src="tactics.js?v=19"></script>
 <script>
@@ -1665,7 +1665,7 @@ function stPat(px,x0,y0,rows,c,a){rows.forEach(function(r,j){for(var i=0;i<r.len
 var ARU=['.X.','XXX','.X.','.X.'],ARD=['.X.','.X.','XXX','.X.'],HRT=['.X.X.','XXXXX','.XXX.','..X..'],ZZ=['XXX','..X','.X.','XXX'],STR=['.X.','XXX','.X.'];
 function drawStatus(now){if(!B||view!=='battle')return;
   party.forEach(function(p){if(p.sfx&&p.vis&&p.sfx.fx.dmight)onGround(function(){dmAura(p,now)});if(p.sfx&&p.vis&&p.sfx.fx.ksoul)onGround(function(){dmAura(p,now,1)})});/* 劍魂：金紅色氣焰 *//* 神威：貼著身形往上竄的金色氣焰（畫在人物後面） */
-  party.forEach(function(p,pi){if(p.sfx&&p.vis&&apdVis('p',pi)>.5)stDraw(p.sfx,p.sx,p.gy,p.top,14,now+p.ph*5,0,1)});j25Persist(now);j26Persist(now);j27Persist(now,B?performance.now()-B.t0:null);j28Persist(now,B?performance.now()-B.t0:null);j29Persist(now,B?performance.now()-B.t0:null);j30Persist(now,B?performance.now()-B.t0:null);vjPersist(now,B?performance.now()-B.t0:null);/* 斷罪聖裁官：型態外觀 */tsPersist(now,B?performance.now()-B.t0:null);/* 暗刃刺客：三相流轉外觀 *//* 符文鍛造者：敵人身上的符文、熔蝕、磁化 */j1Persist(now,B?performance.now()-B.t0:null);guardLayer(B?performance.now()-B.t0:null);/* 防盾值（測試頁可用按鈕示意） *//* 一轉：預熱、爆熱、過熱、冷凝、光明、樹之恩 *//* 創生導師：稜鏡、分身、天球；奧術騎士：充能圈、壁壘、符文 */
+  party.forEach(function(p,pi){if(p.sfx&&p.vis&&apdVis('p',pi)>.5)stDraw(p.sfx,p.sx,p.gy,p.top,14,now+p.ph*5,0,1)});j25Persist(now);j26Persist(now);j27Persist(now,B?performance.now()-B.t0:null);j28Persist(now,B?performance.now()-B.t0:null);j29Persist(now,B?performance.now()-B.t0:null);j30Persist(now,B?performance.now()-B.t0:null);vjPersist(now,B?performance.now()-B.t0:null);/* 斷罪聖裁官：型態外觀 */tsPersist(now,B?performance.now()-B.t0:null);/* 朧刃刺客：三相流轉外觀 *//* 符文鍛造者：敵人身上的符文、熔蝕、磁化 */j1Persist(now,B?performance.now()-B.t0:null);guardLayer(B?performance.now()-B.t0:null);/* 防盾值（測試頁可用按鈕示意） *//* 一轉：預熱、爆熱、過熱、冷凝、光明、樹之恩 *//* 創生導師：稜鏡、分身、天球；奧術騎士：充能圈、壁壘、符文 */
   mons.forEach(function(m){if(m.alive&&LAY[m.k]&&LAY[m.k].orb)staffOrb(m,now)});
   partyDome(now);popeTick(now);/* 教皇：聖域光罩、不滅供奉的白線、羔羊的紅線、褻瀆光環 */
   var HB=B&&B.stNow;if(HB&&HB.hbm)mons.forEach(function(m,i){var n=HB.hbm[i]|0;if(n&&m.alive&&m.lx!=null){var MZ=msz(m.k);miniShields(m.lx,m.gy-(m.lift||0)-MZ[1]*m.sc*.5,n,MZ[0]*m.sc*.42,now+i*400)}});if(HB&&HB.hbp)party.forEach(function(p,i){var n=HB.hbp[i]|0;if(n&&p.vis)miniShields(p.sx,(p.top+p.gy)/2,n,8,now+i*400)});/* 聖堂守勢的小盾牌 *//* 聖教神甫：杖頂的白金光球 */
@@ -4838,7 +4838,7 @@ function vjPersist(now,tt){if(!B)return;var fa=FXA;FXA=1;var any={holy:0,sin:0};
   mons.forEach(function(m,i){if(!m||!m.alive||m.lx==null||apdVis('m',i)<.5)return;var sm=B.stNow&&B.stNow.m&&B.stNow.m[i];if(vjHas(sm,'烙印'))hbrMark(m,now,i)});
   if(any.holy||any.sin){var ef=any.holy&&any.sin?'div':any.holy?'holy':'sin';onGround(function(){mons.forEach(function(m,i){if(!m||!m.alive||m.lx==null||apdVis('m',i)<.5)return;var MZ=msz(m.k);vjSmall(m.lx,m.gy,now+i*300,ef,MZ[0]*m.sc*.38)})})}
   FXA=fa}
-/* ===== 暗刃刺客 =====
+/* ===== 朧刃刺客 =====
    幻朧‧夜叉亂 yasharan：本尊化開不見 → 八道分身圍在敵人八個方位（稍微錯開）→ 輪流衝過敵人、拖著斬痕穿過去（8 段）→ 本尊回到原位
    分身和斬痕的顏色跟著三相流轉：雷遁黃、毒遁綠、影遁紫黑、沒有型態櫻花色 */
 var YSR={I:620,vanish:150,app:300,d0:420,gap:60,dash:170,end:1350};YSR.hts=[0,1,2,3,4,5,6,7].map(function(k){return YSR.I+YSR.d0+k*YSR.gap+Math.round(YSR.dash/2)});/* I = 忍術起手（圓圈內縮、橫線）的時間 */
