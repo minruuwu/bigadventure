@@ -13,7 +13,6 @@ self.addEventListener('activate', function (ev) {
 
 /* 資料表網址後面帶每 5 分鐘變一次的參數，存快取時拿掉，才不會每 5 分鐘就當成新檔案 */
 function keyOf(req) { var u = new URL(req.url); if (/\/assets\/data\/[^/]+\.csv$/.test(u.pathname)) { u.search = ''; return new Request(u.href) } return req }
-function tag(r) { return r ? (r.headers.get('etag') || r.headers.get('last-modified') || '') : '' }
 function notify() { self.clients.matchAll({ type: 'window' }).then(function (cs) { cs.forEach(function (c) { c.postMessage({ t: 'ba-upd' }) }) }) }
 
 self.addEventListener('fetch', function (ev) {
@@ -22,10 +21,13 @@ self.addEventListener('fetch', function (ev) {
   var key = keyOf(req), watch = req.mode === 'navigate' || /\.(html|js|csv)$/.test(u.pathname) || /\/$/.test(u.pathname);
   ev.respondWith(caches.open(CACHE).then(function (c) {
     return c.match(key).then(function (old) {
+      var oldC = old && old.clone(); /* 先複製一份，原本那份會交給頁面用掉 */
       var net = fetch(req, { cache: 'no-cache' }).then(function (r) {
         if (r && r.status === 200 && r.type === 'basic') {
-          var changed = old && watch && tag(old) && tag(r) && tag(old) !== tag(r);
-          c.put(key, r.clone()).then(function () { if (changed) notify() });
+          /* 只比內容：GitHub 不同機房給的 ETag 可能不一樣，用 ETag 比會一直誤報有新版 */
+          var put = function () { return c.put(key, r.clone()) };
+          if (old && watch) Promise.all([oldC.text(), r.clone().text()]).then(function (t) { if (t[0] !== t[1]) put().then(notify) });
+          else put();
         }
         return r;
       });
