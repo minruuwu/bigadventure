@@ -861,3 +861,5 @@ skill625,雙生靈光,passive,,ally_all,,,twin_aura,0.05,,,,,,0.4
 skill627,聖魔終審,bonus,,,,,form_bonus,0.6,,,,,,
 skill626,審判十字,bonus,,,,,split_parts,,,,,,,
 skill627,聖魔終審,bonus,,,,,split_parts,,,,,,,
+skill628,幻朧‧夜叉亂,status,混亂,enemy_single,1,0.4,,,,,,,,
+skill629,三相流轉,passive,土蜘蛛毒,,2,,tri_stance,0.15,,,,,,0.2
