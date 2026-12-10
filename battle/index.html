@@ -4862,28 +4862,31 @@ function ysrFx(e,d){if(d<0||d>YSR.end)return;var p=party[e.a],H=supHome(e);if(!p
   FXA=fa}
 /* 鴉天狗‧羽風襲 crowwind：往前跳上空中、畫面變暗頓住 → 型態色外圈＋白心的圓圈往內縮 → 縮到最小拉出一條白色水平線、頓一下
    → 丟出 9 支苦無（灰色本體、尾勁帶型態色）散落在敵陣中央 → 爆出一個大旋風（底窄上寬、每圈稍微歪斜）→ 敵人身上閃出幾道切痕 → 落回原位 */
-var CRW={jump:0,air:260,ring:300,ringE:640,line:640,lineE:960,th:980,thG:20,fly:260,tor:1300,hit:1460,torE:2150,back:2150,home:2420,end:2500};
+var CRW={ring:60,ringE:380,line:220,lineE:640,jump:600,air:760,th:780,thG:15,fly:170,fall:860,land:1140,tor:1080,hit:1220,torE:1950,end:2050};/* 先變暗、圓圈內縮到一半就拉出橫線 → 跳起擲苦無 → 慣性落回原位 */
 function crwCenter(e){var xs=0,ys=0,c=0,gy=0;(e.tg||[]).forEach(function(i){var q=j21Mon(i);if(!q)return;xs+=q.x;ys+=q.gy-q.th*.5;gy+=q.gy;c++});return c?[xs/c,ys/c,gy/c]:null}
+function crwSpan(e){var lo=1e9,hi=-1e9;(e.tg||[]).forEach(function(i){var q=j21Mon(i);if(!q)return;lo=Math.min(lo,q.x-q.tw*.5);hi=Math.max(hi,q.x+q.tw*.5)});return hi>lo?Math.max(34,hi-lo+8):34}/* 旋風要包住全體的寬度 */
 function crwAir(e){var H=supHome(e);return H?[H[0]+30,H[1]-28]:null}
 function crwAt(e,d){var H=supHome(e),A=crwAir(e);if(!H||!A||d<0||d>CRW.end)return null;
-  if(d<CRW.air){var k=ease(d/CRW.air);return[lerp(H[0],A[0],k),lerp(H[1],A[1],k)-Math.sin(k*Math.PI)*6,0]}
-  if(d<CRW.back){var th=d>=CRW.th&&d<CRW.th+200?Math.sin((d-CRW.th)/200*Math.PI)*-3:0;return[A[0]+th,A[1]+Math.sin(d/180)*.8,0]}/* 空中停住；丟苦無時手往後一甩 */
-  if(d<CRW.home){var k2=ease((d-CRW.back)/(CRW.home-CRW.back));return[lerp(A[0],H[0],k2),lerp(A[1],H[1],k2)-Math.sin(k2*Math.PI)*5,0]}return[H[0],H[1],0]}
+  if(d<CRW.jump)return[H[0],H[1],0];
+  if(d<CRW.air){var k=ease((d-CRW.jump)/(CRW.air-CRW.jump));return[lerp(H[0],A[0],k),lerp(H[1],A[1],k)-Math.sin(k*Math.PI)*6,0]}
+  if(d<CRW.fall){var th=d>=CRW.th&&d<CRW.th+120?Math.sin((d-CRW.th)/120*Math.PI)*-3:0;return[A[0]+th,A[1],0]}/* 空中甩手擲出 */
+  if(d<CRW.land){var k2=(d-CRW.fall)/(CRW.land-CRW.fall);return[lerp(A[0],H[0],k2),lerp(A[1],H[1],k2*k2),0]}/* 慣性往後下方掉回原位 */
+  return[H[0],H[1],0]}
 function crwLand(e,j){var C=crwCenter(e);if(!C)return null;var sp=Math.max(24,(e.tg||[]).length*14);return[C[0]+(hsh(j,11)-.5)*sp*1.4,C[2]+4-hsh(11,j)*12]}/* 第 j 支苦無的落點（散在敵陣中央） */
 function crwKunai(x,y,ang,a){var im=IMG.kunai;if(!im||!im.naturalWidth||a<=0)return;pctx.save();pctx.globalAlpha=a;pctx.imageSmoothingEnabled=false;pctx.translate(x*U,y*U);pctx.rotate(ang-Math.PI*.75);pctx.drawImage(im,-5.5*U,-5.2*U,11*U,10.4*U);pctx.restore()}/* 圖的刀尖朝左下（135 度），轉到飛行方向 */
-function crwFx(e,d){if(d<0||d>CRW.end)return;var A=crwAir(e),C=crwCenter(e);if(!A||!C)return;var f=e.tsf||'none',K=TSC[f]||TSC.none,fa=FXA;FXA=1;var now=performance.now(),bx=A[0],by=A[1]-18;
-  if(d>=CRW.air&&d<CRW.end-150)APD={k:.62*Math.min(1,(d-CRW.air)/120)*(d>CRW.back?Math.max(0,1-(d-CRW.back)/250):1),a:e.a,t:now};/* 畫面變暗 */
-  if(d>=CRW.ring&&d<CRW.ringE+60){var k=Math.min(1,(d-CRW.ring)/(CRW.ringE-CRW.ring)),r=lerp(26,1.5,ease(k)),a=k<.1?k/.1:1;pctx.save();pctx.globalAlpha=a;pctx.lineWidth=4*U;pctx.strokeStyle=K.line;pctx.shadowColor=K.gl;pctx.shadowBlur=6*U;pctx.beginPath();pctx.arc(bx*U,by*U,r*U,0,6.283);pctx.stroke();pctx.shadowBlur=0;pctx.lineWidth=1.6*U;pctx.strokeStyle='#ffffff';pctx.beginPath();pctx.arc(bx*U,by*U,Math.max(.5,r-.6)*U,0,6.283);pctx.stroke();pctx.restore();glowAt(bx,by,6+k*6,'rgba(255,255,255,.8)',K.gl2,k)}/* 圓圈內縮 */
-  if(d>=CRW.line&&d<CRW.lineE){var kl=(d-CRW.line)/(CRW.lineE-CRW.line),L=ease(Math.min(1,kl*3))*70,al=kl<.75?1:1-(kl-.75)/.25;pctx.save();pctx.globalAlpha=al;var g=pctx.createLinearGradient((bx-L)*U,0,(bx+L)*U,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'#ffffff');g.addColorStop(1,'rgba(255,255,255,0)');pctx.fillStyle=g;pctx.shadowColor=K.gl;pctx.shadowBlur=5*U;pctx.fillRect((bx-L)*U,(by-.6)*U,2*L*U,1.4*U);pctx.restore();glowAt(bx,by,5,'rgba(255,255,255,.95)',K.gl2,al)}/* 白色水平線往左右拉開、頓一下 */
-  for(var j=0;j<9;j++){var s0=CRW.th+j*CRW.thG,u=(d-s0)/CRW.fly,P=crwLand(e,j);if(!P||u<0)continue;var sx=bx+6,sy=by-2+(hsh(j,2)-.5)*6,cx2=lerp(sx,P[0],.5),cy2=Math.min(sy,P[1])-18-hsh(j,4)*14;
+function crwFx(e,d){if(d<0||d>CRW.end)return;var A=crwAir(e),C=crwCenter(e);if(!A||!C)return;var f=e.tsf||'none',K=TSC[f]||TSC.none,fa=FXA;FXA=1;var now=performance.now(),H0=supHome(e),bx=H0[0]+2,by=H0[1]-18,tx0=A[0],ty0=A[1]-18;
+  if(d<CRW.end-50)APD={k:.62*Math.min(1,d/100)*(d>CRW.torE-250?Math.max(0,1-(d-CRW.torE+250)/300):1),a:e.a,t:now};/* 畫面變暗 */
+  if(d>=CRW.ring&&d<CRW.ringE+60){var k=Math.min(1,(d-CRW.ring)/(CRW.ringE-CRW.ring)),r=lerp(26,1.5,k*(2-k)),a=k<.1?k/.1:1;pctx.save();pctx.globalAlpha=a;pctx.lineWidth=4*U;pctx.strokeStyle=K.line;pctx.shadowColor=K.gl;pctx.shadowBlur=6*U;pctx.beginPath();pctx.arc(bx*U,by*U,r*U,0,6.283);pctx.stroke();pctx.shadowBlur=0;pctx.lineWidth=1.6*U;pctx.strokeStyle='#ffffff';pctx.beginPath();pctx.arc(bx*U,by*U,Math.max(.5,r-.6)*U,0,6.283);pctx.stroke();pctx.restore();glowAt(bx,by,6+k*6,'rgba(255,255,255,.8)',K.gl2,k)}/* 圓圈內縮 */
+  if(d>=CRW.line&&d<CRW.lineE){var kl=(d-CRW.line)/(CRW.lineE-CRW.line),L=ease(Math.min(1,kl*2.4))*75,al=kl<.75?1:1-(kl-.75)/.25;pctx.save();pctx.globalAlpha=al;var g=pctx.createLinearGradient((bx-L)*U,0,(bx+L)*U,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'#ffffff');g.addColorStop(1,'rgba(255,255,255,0)');pctx.fillStyle=g;pctx.shadowColor=K.gl;pctx.shadowBlur=5*U;pctx.fillRect((bx-L)*U,(by-.6)*U,2*L*U,1.4*U);pctx.restore();glowAt(bx,by,5,'rgba(255,255,255,.95)',K.gl2,al)}/* 白色水平線往左右拉開、頓一下 */
+  for(var j=0;j<9;j++){var s0=CRW.th+j*CRW.thG,u=(d-s0)/CRW.fly,P=crwLand(e,j);if(!P||u<0)continue;var sx=tx0+6,sy=ty0-2+(hsh(j,2)-.5)*6,cx2=lerp(sx,P[0],.5),cy2=Math.min(sy,P[1])-18-hsh(j,4)*14;
     var pt=function(v){var w=1-v;return[w*w*sx+2*w*v*cx2+v*v*P[0],w*w*sy+2*w*v*cy2+v*v*P[1]]};
     if(u<1){var Q=pt(u),Q0=pt(Math.max(0,u-.06)),ang=Math.atan2(Q[1]-Q0[1],Q[0]-Q0[0]);for(var tr=1;tr<=7;tr++){var T1=pt(Math.max(0,u-tr*.05)),T0=pt(Math.max(0,u-(tr-1)*.05));bLine(T1[0],T1[1],T0[0],T0[1],tr<3?K.core:K.line,(1-tr/8)*.95,tr<4?2:1)}glowAt(Q[0],Q[1],4,K.gl,K.gl2,.6);crwKunai(Q[0],Q[1],ang,1)}/* 飛行中：尾勁 */
     else if(d<CRW.torE){var Qe=pt(1),Qd=pt(.94),ae=Math.atan2(Qe[1]-Qd[1],Qe[0]-Qd[0]),la=d<CRW.torE-200?1:(CRW.torE-d)/200;crwKunai(Qe[0],Qe[1]-2,ae,la);if(u<1.6)glowAt(Qe[0],Qe[1],5*(1.6-u),K.gl,K.gl2,(1.6-u)/.6)}}/* 插在地上 */
-  if(d>=CRW.tor&&d<CRW.torE){var kt=(d-CRW.tor)/(CRW.torE-CRW.tor),At=kt<.15?kt/.15:kt>.75?(1-kt)/.25:1,Ht=58,grow=ease(Math.min(1,kt/.3)),gx=C[0],gy=C[2];
+  if(d>=CRW.tor&&d<CRW.torE){var kt=(d-CRW.tor)/(CRW.torE-CRW.tor),At=kt<.15?kt/.15:kt>.75?(1-kt)/.25:1,Wg=crwSpan(e),Ht=Math.max(62,Wg*.75),grow=ease(Math.min(1,kt/.3)),gx=C[0],gy=C[2]+2;
     glowAt(gx,gy-Ht*.4*grow,Ht*.45,K.gl,K.gl2,At*.55);
-    for(var lv=0;lv<14;lv++){var h=lv/13,yy=gy-h*Ht*grow,rx=(4+h*h*30+h*5)*(.6+.4*grow),ry=rx*.24,tilt=Math.sin(lv*1.7+d/260)*.22,sp=d/(120+lv*6)+lv*.9;pctx.save();pctx.globalAlpha=At*(.55+.45*h);pctx.translate((gx+Math.sin(d/200+h*3)*h*5)*U,yy*U);pctx.rotate(tilt);
+    for(var lv=0;lv<14;lv++){var h=lv/13,yy=gy-h*Ht*grow,rx=Wg*.5*(.5+.5*Math.sqrt(h)+.12*h)*(.6+.4*grow),ry=rx*.24,tilt=Math.sin(lv*1.7+d/260)*.22,sp=d/(120+lv*6)+lv*.9;pctx.save();pctx.globalAlpha=At*(.55+.45*h);pctx.translate((gx+Math.sin(d/200+h*3)*h*5)*U,yy*U);pctx.rotate(tilt);
       pctx.lineWidth=(1.2+h*1.6)*U;pctx.strokeStyle=lv%3===0?K.core:K.line;pctx.shadowColor=K.gl;pctx.shadowBlur=4*U;pctx.beginPath();pctx.ellipse(0,0,rx*U,ry*U,0,sp,sp+2.4);pctx.stroke();pctx.lineWidth=(.8+h)*U;pctx.strokeStyle=K.edge;pctx.beginPath();pctx.ellipse(0,0,rx*.85*U,ry*.85*U,0,sp+3.1,sp+4.6);pctx.stroke();pctx.restore()}
-    for(var m=0;m<22;m++){var ph=(d/700+hsh(m,3))%1,hm=ph,ang2=d/150+m*1.7,rr=(4+hm*hm*30)*grow,mx=gx+Math.cos(ang2)*rr,my=gy-hm*Ht*grow+Math.sin(ang2)*rr*.24;VP(mx,my,m%2?K.core:K.line,At*Math.sin(ph*Math.PI))}}/* 大旋風：底窄上寬，一圈一圈稍微歪斜地旋轉 */
+    for(var m=0;m<22;m++){var ph=(d/700+hsh(m,3))%1,hm=ph,ang2=d/150+m*1.7,rr=Wg*.5*(.5+.5*Math.sqrt(hm))*grow,mx=gx+Math.cos(ang2)*rr,my=gy-hm*Ht*grow+Math.sin(ang2)*rr*.24;VP(mx,my,m%2?K.core:K.line,At*Math.sin(ph*Math.PI))}}/* 大旋風：底窄上寬，一圈一圈稍微歪斜地旋轉 */
   if(d>=CRW.hit&&d<CRW.hit+520)(e.tg||[]).forEach(function(i,n){var q=j21Mon(i);if(!q)return;for(var c=0;c<3;c++){var dd=d-CRW.hit-c*110-n*30;if(dd<0||dd>200)continue;var aa=1-dd/200,an=hsh(i*3+c,7)*3.14,L=q.tw*.35+6,mx=q.x+(hsh(c,i)-.5)*q.tw*.4,my=q.gy-q.th*(.3+hsh(i,c)*.4),ux=Math.cos(an),uy=Math.sin(an);bLine(mx-ux*L,my-uy*L,mx+ux*L,my+uy*L,K.core,aa,2);bLine(mx-ux*L*.8,my-uy*L*.8+1,mx+ux*L*.8,my+uy*L*.8+1,K.line,aa*.8,1)}});/* 敵人身上閃出切痕 */
   FXA=fa}
 /* 三相流轉的型態外觀：雷遁 金色雷光、毒遁 暗綠色風流、影遁 下半身融進影子＋往上飄的黑色粒子 */
