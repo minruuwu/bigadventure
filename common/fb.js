@@ -396,7 +396,10 @@ const FB = {
   }
 };
 // 載入計時（網址加 ?perf=1 才有）：畫面左上角列出各段花的時間
-if (/[?&]perf=1/.test(location.search)) {
+// 加一次 ?perf=1 就會一直顯示（記在這台手機）；加 ?perf=0 關掉
+try { if (/[?&]perf=1/.test(location.search)) localStorage.setItem('perf', '1'); else if (/[?&]perf=0/.test(location.search)) localStorage.removeItem('perf'); } catch (e) {}
+let perfOn = false; try { perfOn = localStorage.getItem('perf') === '1'; } catch (e) {}
+if (perfOn) {
   const P = window.__perf = window.__perf || [], mk = (n) => P.push([n, performance.now()]);
   mk('fb.js 載入完成'); ready.then(() => mk('登入確認完成'));
   Object.keys(FB).forEach((k) => { const f = FB[k]; if (typeof f !== 'function') return; let first = true;
