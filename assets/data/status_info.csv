@@ -593,3 +593,8 @@ status_name,polarity,effect,value,base,element,dmg_type,status_desc
 影縫,debuff,no_eva,1,,,,影子被咒印苦無釘住：無法閃避，受到的物理傷害 +10%
 影縫,debuff,p_dmg_taken_rate,0.1,,,,
 金縛,debuff,stun,,,,,被鬼虎的咒力定住身體，跳過行動
+妖蛇毒,debuff,dot,0.2,p_atk,nature,p,夜刀神的影蛇咬傷：每回合受到施加者物理攻擊力 20% 的自然傷害，自然抗性 −20%
+妖蛇毒,debuff,nature_res_rate,-0.2,,,,
+煙遁,buff,eva_rate,0.3,,,,化身煙羅：閃避 +30%，下一次攻擊必定暴擊、暴擊傷害額外 +50%（攻擊後消失）
+煙遁,buff,sure_crit_next,1,,,,
+煙遁,buff,crit_damage_rate,0.5,,,,
