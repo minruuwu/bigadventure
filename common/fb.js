@@ -417,6 +417,7 @@ window.dispatchEvent(new Event('fb-ready'));
 try {
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     navigator.serviceWorker.register(new URL('../sw.js', import.meta.url).href, { updateViaCache: 'none' }).catch(() => {});
+    precacheAll();
     let shown = false;
     navigator.serviceWorker.addEventListener('message', (ev) => {
       if (shown || !ev.data || ev.data.t !== 'ba-upd') return; shown = true;
@@ -426,3 +427,26 @@ try {
     });
   }
 } catch (e) {}
+
+// 進遊戲時一次把各頁會用到的檔案抓進手機（清單：assets/precache.json，不含音樂、幻境地圖）；缺很多時顯示載入畫面和進度條
+function precacheAll() {
+  if (!window.caches) return;
+  const base = new URL('../', import.meta.url).href;
+  let ov = null, bar = null, txt = null;
+  fetch(base + 'assets/precache.json', { cache: 'no-cache' }).then((r) => r.json()).then((list) => caches.open('ba-v1').then((c) =>
+    Promise.all(list.map((u) => c.match(base + u, { ignoreSearch: true }).then((m) => (m ? null : u)))).then((miss) => {
+      miss = miss.filter(Boolean); if (!miss.length) return;
+      const N = miss.length; let done = 0, i = 0;
+      if (N > 20) {
+        ov = document.createElement('div');
+        ov.style.cssText = 'position:fixed;inset:0;z-index:99998;background:#0c0a09;color:#f0dfb8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:15px;font-weight:900';
+        ov.innerHTML = '<div>正在準備冒險…</div><div style="width:220px;height:10px;background:#2a1709;box-shadow:0 0 0 2px #6e4528"><i style="display:block;height:100%;width:0;background:#d39a5c"></i></div><small style="font-size:12px;opacity:.8">第一次進來會比較久，之後切換頁面就很快</small><small style="font-size:12px"></small>';
+        bar = ov.querySelector('i'); txt = ov.querySelectorAll('small')[1];
+        (document.body || document.documentElement).appendChild(ov);
+      }
+      const one = () => { if (i >= N) return Promise.resolve(); const u = miss[i++];
+        return fetch(base + u, { cache: 'no-cache' }).then((r) => { if (!r.ok) return; return r.blob().then((b) => { const h = new Headers(r.headers); h.set('sw-t', String(Date.now())); return c.put(base + u, new Response(b, { status: 200, headers: h })); }); }).catch(() => {})
+          .then(() => { done++; if (bar) { bar.style.width = (done / N * 100).toFixed(1) + '%'; txt.textContent = done + ' / ' + N; } return one(); }); };
+      return Promise.all([one(), one(), one(), one(), one(), one(), one(), one()]);
+    }))).catch(() => {}).then(() => { if (ov) ov.remove(); });
+}

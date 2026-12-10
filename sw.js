@@ -26,9 +26,14 @@ self.addEventListener('fetch', function (ev) {
   if (KILL || req.method !== 'GET' || u.origin !== self.location.origin || req.headers.has('range') || /\/assets\/audio\//.test(u.pathname)) return;
   var key = keyOf(req), watch = req.mode === 'navigate' || /\.(html|js|csv)$/.test(u.pathname) || /\/$/.test(u.pathname);
   ev.respondWith(caches.open(CACHE).then(function (c) {
-    return c.match(key).then(function (old) {
-      if (old && Date.now() - (+old.headers.get('sw-t') || 0) < (watch ? TTL_W : TTL_I)) return old;
-      var oldC = old && watch ? old.clone() : null; /* 先複製一份，原本那份會交給頁面用掉 */
+    return c.match(key).then(function (o1) {
+      /* 沒有完全同網址的（例如網址多了 ?v=），用進遊戲時預先抓好的同一個檔案；剛抓不到 10 分鐘就直接複製一份，不重抓 */
+      return o1 ? o1 : c.match(key, { ignoreSearch: true }).then(function (o2) { if (o2 && Date.now() - (+o2.headers.get('sw-t') || 0) < 600000) { c.put(key, o2.clone()); return [o2] } return o2 ? { fb: o2 } : null });
+    }).then(function (old) {
+      if (Array.isArray(old)) return old[0];
+      var fbk = old && old.fb; if (fbk) old = fbk;
+      if (old && !fbk && Date.now() - (+old.headers.get('sw-t') || 0) < (watch ? TTL_W : TTL_I)) return old;
+      var oldC = old && watch && !fbk ? old.clone() : null; /* 先複製一份，原本那份會交給頁面用掉 */
       var net = fetch(req, { cache: 'no-cache' }).then(function (r) {
         if (r && r.status === 200 && r.type === 'basic') r.clone().blob().then(function (b) {
           var s = stamp(r, b);
