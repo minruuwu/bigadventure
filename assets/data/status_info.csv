@@ -592,3 +592,4 @@ status_name,polarity,effect,value,base,element,dmg_type,status_desc
 土蜘蛛毒,debuff,dark_res_rate,-0.3,,,,
 影縫,debuff,no_eva,1,,,,影子被咒印苦無釘住：無法閃避，受到的物理傷害 +10%
 影縫,debuff,p_dmg_taken_rate,0.1,,,,
+金縛,debuff,stun,,,,,被鬼虎的咒力定住身體，跳過行動

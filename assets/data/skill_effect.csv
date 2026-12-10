@@ -869,3 +869,4 @@ skill631,匕宗師,passive,,,,,p_damage_rate,0.05,,,,,,weapon03
 skill632,影縫‧飯綱落,status,影縫,enemy_single,2,1,,,,,,,,
 skill633,化狸‧空蟬,reaction,,attacker,,,block,,,,,hit_any,0.1,
 skill633,化狸‧空蟬,reaction,,attacker,,,counter,1,p_atk,tsform,p,,,
+skill634,鬼虎‧金縛爪,status,金縛,enemy_single,1,0.4,,,,,,,,
