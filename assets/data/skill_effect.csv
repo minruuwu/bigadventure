@@ -863,3 +863,4 @@ skill626,審判十字,bonus,,,,,split_parts,,,,,,,
 skill627,聖魔終審,bonus,,,,,split_parts,,,,,,,
 skill628,幻朧‧夜叉亂,status,混亂,enemy_single,1,0.4,,,,,,,,
 skill629,三相流轉,passive,土蜘蛛毒,,2,,tri_stance,0.15,,,,,,0.2
+skill630,鴉天狗‧羽風襲,status,出血,enemy_all,3,0.5,,,,,,,,
