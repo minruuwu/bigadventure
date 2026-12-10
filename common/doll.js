@@ -11,10 +11,10 @@ var STYLE_ORDER=[0,1,2,3,4,5];
 function pad2(n){return (n<10?'0':'')+n}
 function probeSeq(url,from,out){return loadImg(url(from)).then(function(im){if(!im||from>60)return out;out.push({n:from,im:im});return probeSeq(url,from+1,out)})}
 /* numbered extras (hair_06…, job06…): remember how many exist (per browser session), load those in parallel, then probe onward */
-function probeRun(url,key,from){var k=0,out=[];try{k=+sessionStorage.getItem(key)||0}catch(e){}
+function probeRun(url,key,from){var k=0,out=[];try{k=+(localStorage.getItem(key)||sessionStorage.getItem(key))||0}catch(e){}
  var ns=[];for(var n=from;n<=Math.max(from,k+1);n++)ns.push(n);
  return Promise.all(ns.map(function(n){return loadImg(url(n))})).then(function(ims){var i=0;for(;i<ims.length&&ims[i];i++)out.push({n:ns[i],im:ims[i]});
-  return i===ims.length?probeSeq(url,ns[ns.length-1]+1,out):out}).then(function(list){try{sessionStorage.setItem(key,String(list.length?list[list.length-1].n:from-1))}catch(e){}return list})}
+  return i===ims.length?probeSeq(url,ns[ns.length-1]+1,out):out}).then(function(list){try{localStorage.setItem(key,String(list.length?list[list.length-1].n:from-1))}catch(e){}return list})}
 function probeHairs(base,q,from){return probeRun(function(n){return base+'character/hair_'+pad2(n)+'.png'+q},'hairMax',from)}
 /* job names / serials from data/job_info.csv (index 0 = job01) */
 var JOBN=['戰士','魔法師','遊蕩者','牧師','鍊金士'],JOBSN=['job01','job02','job03','job04','job05'];
@@ -62,11 +62,12 @@ function load(base,v){var q='?v='+(v||'1'),jobs=[];
  ['body_a','body_b','body_c'].forEach(function(n,i){jobs.push(loadImg(base+'character/'+n+'.png'+q).then(function(im){A.skins[i]=im}))});
  for(var i=1;i<=8;i++)(function(i){jobs.push(loadImg(base+'character/eyes_'+i+'.png'+q).then(function(im){A.eyes[i-1]=im}))})(i);
  for(i=1;i<=5;i++)(function(i){jobs.push(loadImg(base+'character/hair_0'+i+'.png'+q).then(function(im){A.styles[i-1]=im}));jobs.push(loadImg(base+'character/job0'+i+'.png'+q).then(function(im){A.outfits[i-1]=im}))})(i);
- jobs.push(loadJobs(base,q));jobs.push(loadLooks(base,q));
+ var jobsP=loadJobs(base,q);jobs.push(jobsP);jobs.push(loadLooks(base,q));
  /* outfits job06+ are detected automatically; job06+ may have a back layer jobNN_b.png (drawn under the weapon). job01-05 have none, so they are not requested (avoids 404 noise); to give one a back layer, change the i<5 check */
- var outfitsDone=Promise.all(jobs.slice()).then(function(){/* job06+ outfits: one request per job listed in job_info.csv (no probing); art that isn't drawn yet just 404s and is skipped */var ns=[];for(var n=6;n<=JOBN.length;n++)ns.push(n);return Promise.all(ns.map(function(n){return loadImg(base+'character/job'+pad2(n)+'.png'+q).then(function(im){return im?{n:n,im:im}:null})})).then(function(l){return l.filter(Boolean)})}).then(function(list){
-   OUTFIT_ORDER.length=0;[0,1,2,3,4].forEach(function(i){OUTFIT_ORDER.push(i)});list.forEach(function(o){A.outfits[o.n-1]=o.im;OUTFIT_ORDER.push(o.n-1)});
-   return Promise.all(OUTFIT_ORDER.map(function(i){if(i<5)return Promise.resolve(A.backs[i]=null);return loadImg(base+'character/job'+pad2(i+1)+'_b.png'+q).then(function(im){A.backs[i]=im||null})}))});
+ /* 2026-12 加速：先照上次記住的職業數（localStorage）立刻開始抓衣服和背層，不必等 job_info.csv；衣服、背層同一波抓，不再分三波 */
+ var OC={},ol=function(n){var k=pad2(n);return OC[n]||(OC[n]=Promise.all([loadImg(base+'character/job'+k+'.png'+q),loadImg(base+'character/job'+k+'_b.png'+q)]))},jn0=0;try{jn0=+localStorage.getItem('dollJobN')||0}catch(e){}for(var n0=6;n0<=jn0;n0++)ol(n0);
+ var outfitsDone=jobsP.then(function(){try{localStorage.setItem('dollJobN',String(JOBN.length))}catch(e){}var ns=[];for(var n=6;n<=JOBN.length;n++)ns.push(n);return Promise.all(ns.map(function(n){return ol(n).then(function(r){return r[0]?{n:n,im:r[0],b:r[1]||null}:null})})).then(function(l){return l.filter(Boolean)})}).then(function(list){
+   OUTFIT_ORDER.length=0;[0,1,2,3,4].forEach(function(i){OUTFIT_ORDER.push(i);A.backs[i]=null});list.forEach(function(o){A.outfits[o.n-1]=o.im;A.backs[o.n-1]=o.b;OUTFIT_ORDER.push(o.n-1)})});
  jobs.push(outfitsDone);
  jobs.push(probeHairs(base,q,6).then(function(list){STYLE_ORDER.length=0;[0,1,2,3,4].forEach(function(i){STYLE_ORDER.push(i)});
    list.forEach(function(h){A.styles[h.n]=h.im;STYLEN[h.n]='髮型 '+h.n;STYLE_ORDER.push(h.n)});STYLE_ORDER.push(5)}));
