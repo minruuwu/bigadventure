@@ -1,4 +1,4 @@
-/* 背景音樂：assets/audio/bgm_<name>.mp3
+/* 背景音樂：assets/audio/bgm_<name>.m4a（AAC 64kbps；換音樂檔要把 AV 加 1）
    - 預設關閉；記事頁的「音樂」開關、音量存在這台瀏覽器（localStorage：music.on、music.vol）
    - Music.play(name, ms)：換曲（交叉淡入淡出），循環播放
    - Music.page(name)：一般頁面用（營地、冒險、角色、鍛造、記事）：換頁時記住播到第幾秒，下一頁從同一秒接著播
@@ -13,16 +13,19 @@ function isOn(){return ls('music.on','0')==='1'}
 function vol(){var v=parseFloat(ls('music.vol','0.7'));return isNaN(v)?0.7:Math.max(0,Math.min(1,v))}
 /* 有前奏的曲子：第一次從頭播，播到 end 秒就跳回 start 秒循環（跳過前奏和結尾的淡出） */
 var LOOPS={final:[21.94,138.9]};
-function track(n){if(!TR[n]){var a=new Audio(BASE+'audio/bgm_'+n+'.mp3'),L=LOOPS[n];a.loop=!L;a.preload='auto';TR[n]=a;
+/* 2026-12：整首抓完存進手機（Cache Storage：ba-audio），之後換頁直接從手機播，不用再等網路 */
+var AV='2';
+function loadSrc(a,url){a.__ready=(window.caches?caches.open('ba-audio').then(function(c){return c.match(url).then(function(r){if(r)return r.blob();return fetch(url).then(function(r2){if(!r2.ok)throw 0;c.put(url,r2.clone()).then(function(){c.keys().then(function(ks){ks.forEach(function(k){var u=new URL(k.url);if(k.url!==url&&url.indexOf(u.pathname)>=0)c.delete(k)})})}).catch(function(){});return r2.blob()})})}).then(function(b){a.src=URL.createObjectURL(b)}):Promise.reject()).catch(function(){a.src=url})}
+function track(n){if(!TR[n]){var a=new Audio(),L=LOOPS[n];a.loop=!L;a.preload='auto';TR[n]=a;loadSrc(a,new URL(BASE+'audio/bgm_'+n+'.m4a?v='+AV,location.href).href);
   if(L){a.addEventListener('ended',function(){a.currentTime=L[0];if(cur===a&&isOn())tryPlay(a)});setInterval(function(){if(!a.paused&&a.currentTime>=L[1])a.currentTime=L[0]},40)}}return TR[n]}
 function anim(ms,fn){return new Promise(function(res){var t0=performance.now();(function f(t){var u=Math.min(1,(t-t0)/Math.max(1,ms));fn(u);if(u<1)requestAnimationFrame(f);else res()})(t0)})}
 function fadeVol(a,to,ms,then){var tok={};fades.set(a,tok);var v0=a.volume;anim(ms,function(u){if(fades.get(a)===tok)a.volume=Math.max(0,Math.min(1,v0+(to-v0)*u))}).then(function(){if(fades.get(a)===tok&&then)then()})}
-function tryPlay(a){var p=a.play();if(p&&p.catch)p.catch(function(){if(waitTap)return;waitTap=true;var go=function(){waitTap=false;document.removeEventListener('pointerdown',go,true);document.removeEventListener('keydown',go,true);if(cur===a&&isOn())a.play().catch(function(){})};document.addEventListener('pointerdown',go,true);document.addEventListener('keydown',go,true)})}
+function tryPlay(a){if(!a.src){if(a.__ready)a.__ready.then(function(){var f=a.__from;if(f)a.addEventListener('loadedmetadata',function(){try{a.currentTime=f}catch(e){}},{once:true});if(cur===a&&isOn())tryPlay(a)});return}var p=a.play();if(p&&p.catch)p.catch(function(){if(waitTap)return;waitTap=true;var go=function(){waitTap=false;document.removeEventListener('pointerdown',go,true);document.removeEventListener('keydown',go,true);if(cur===a&&isOn())a.play().catch(function(){})};document.addEventListener('pointerdown',go,true);document.addEventListener('keydown',go,true)})}
 function play(name,ms,from){ms=ms==null?800:ms;var n=track(name);
   if(cur&&cur!==n){var o=cur;fadeVol(o,0,ms,function(){o.pause()})}
   if(cur===n&&!n.paused){fadeVol(n,vol(),ms);return}
   cur=n;curName=name;if(!isOn())return;
-  try{n.currentTime=from||0}catch(e){}n.volume=0;tryPlay(n);fadeVol(n,vol(),ms)}
+  n.__from=from||0;try{n.currentTime=from||0}catch(e){}n.volume=0;tryPlay(n);fadeVol(n,vol(),ms)}
 function fade(ms){if(!cur)return;var o=cur;cur=null;curName='';fadeVol(o,0,ms==null?1500:ms,function(){o.pause()})}
 function stop(){Object.keys(TR).forEach(function(k){fades.delete(TR[k]);TR[k].pause()});cur=null;curName=''}
 /* 一般頁面：同一首換頁時接著播 */
