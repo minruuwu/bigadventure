@@ -148,7 +148,7 @@ html:has(.back:not([hidden])),html:has(.back:not([hidden])) body{overflow:hidden
             <button type="button" data-go="acct"><b>帳號</b><small>登入資訊、登出</small></button>
             <button type="button" data-go="dex"><b>魔物圖鑑</b><small id="foundM"></small></button>
             <button type="button" data-go="bdex"><b>幻獸圖鑑</b><small id="foundB"></small></button>
-            <button type="button" data-go="doc"><b>事典</b><small>屬性、狀態、戰鬥規則、符文、幻獸</small></button>
+            <button type="button" data-go="doc"><b>事典</b><small>屬性與元素、狀態、戰鬥規則、符文、幻獸</small></button>
             <button type="button" data-go="mus"><b>音樂</b><small>聽遊戲裡的配樂</small></button>
             <button type="button" data-go="set"><b>設定</b><small>背景音樂、音效的開關與音量</small></button>
           </div></section>
@@ -451,16 +451,36 @@ function openBeast(id){var b=(D.beasts||[]).filter(function(x){return x.beast_id
   s.appendChild(el('p','hint',b.stage==='幼年體'?'幼年體依固定順序在 Lv1、6、12、18 學會；同時只能配戴 2 招，每回合 25% 機率從配戴的招式中隨機施放一招。':'成熟體在進化時與 Lv6、12、18 隨機學會；同時只能配戴 2 招，每回合 25% 機率從配戴的招式中隨機施放一招。'))})}
 
 /* ---- 事典 ---- */
-var TOC=[['el','屬性','七種屬性與抗性'],['st','狀態','增益、減益的效果'],['rule','戰鬥規則','命中、暴擊、傷害與順序'],['rune','符文','武器附魔的 26 種符文'],['mst','職業精通','職業 50 級的永久天賦'],['bst','幻獸培養','取得蛋、孵化、素材、餵養與進化']];
+var TOC=[['el','屬性與元素','基礎屬性、戰鬥屬性、七種元素與抗性'],['st','狀態','增益、減益的效果'],['rule','戰鬥規則','命中、暴擊、傷害與順序'],['rune','符文','武器附魔的 26 種符文'],['mst','職業精通','職業 50 級的永久天賦'],['bst','幻獸培養','取得蛋、孵化、素材、餵養與進化']];
 function renderToc(){var t=$('toc');t.textContent='';TOC.forEach(function(x){var b=el('button');b.type='button';b.appendChild(el('span',null,x[1]));b.appendChild(el('small',null,x[2]));b.addEventListener('click',function(){openDoc(x[0])});t.appendChild(b)})}
 function ent(img,title,txt,extra){var d=el('div','ent'+(img?'':' noi'));if(img)d.appendChild(icon(img));var b=el('b',null,title);if(extra)b.appendChild(extra);d.appendChild(b);d.appendChild(el('p',null,txt));return d}
 function rule(t,txt){var d=el('div','rule');d.appendChild(el('b',null,t));d.appendChild(document.createTextNode(txt));return d}
 function openDoc(k){openSheet(function(s){
-  if(k==='el'){s.appendChild(el('h2',null,'屬性'));s.appendChild(el('p','sub','技能和符文可能帶有屬性；沒寫屬性的就是無屬性。'));
+  if(k==='el'){s.appendChild(el('h2',null,'屬性與元素'));s.appendChild(el('p','sub','基礎屬性決定角色的戰鬥屬性；技能和符文另外可能帶有元素。'));
+    s.appendChild(el('div','k2','基礎屬性'));
+    s.appendChild(el('p','sub','每項基礎 10 點，再加上各職業等級的成長和自己分配的點數（所有練過的職業成長都算）。'));
+    s.appendChild(rule('力量','每點物理攻擊力 +1。'));
+    s.appendChild(rule('智力','每點魔法攻擊力 +1。'));
+    s.appendChild(rule('體力','每點生命 +5。另外人物每升 1 級，生命 +10。'));
+    s.appendChild(rule('敏捷','提高暴擊率、閃避率和速度，點越多每點效果越少：暴擊率 ＝ 敏捷 ÷（敏捷 ＋ 500），閃避率 ＝ 敏捷 ÷（敏捷 ＋ 800），速度 ＝ 10 ＋ 敏捷 ÷ 20。例如 100 敏捷約暴擊率 16.7%、閃避率 11.1%、速度 15。'));
+    s.appendChild(rule('幸運','每點暴擊傷害 +1%。'));
+    s.appendChild(el('div','k2','戰鬥屬性'));
+    s.appendChild(rule('物理／魔法攻擊力','物理技能看物理攻擊力，魔法技能看魔法攻擊力；治療和護盾量也是用攻擊力乘倍率算的。來源是力量或智力加上武器，再乘上職業、技能的攻擊力加成（例如物攻 +10%）。'));
+    s.appendChild(rule('生命','歸零就倒下。來源是體力和人物等級，再乘上生命加成。'));
+    s.appendChild(rule('物理／魔法增傷','傷害 ×（1 ＋ 增傷）。不同來源的增傷先相加再乘，例如增傷 20% 和 15% 合起來是 ×1.35。只影響傷害，不影響治療和護盾。'));
+    s.appendChild(rule('治療加成','治療量 ×（1 ＋ 治療加成）。被治療的人身上如果有「受治療量提升」，會再乘一次。'));
+    s.appendChild(rule('暴擊率／暴擊傷害','暴擊時 ×（1 ＋ 暴擊傷害），基本暴擊傷害 50%。治療也會暴擊。'));
+    s.appendChild(rule('物理／魔法減傷','受到的物理或魔法傷害 ×（1 − 減傷），最多減 90%。'));
+    s.appendChild(rule('閃避率','命中率 ＝ 100% − 目標閃避率 ＋ 攻擊者命中加成，最低 5%。'));
+    s.appendChild(rule('速度','速度高的先行動。'));
+    s.appendChild(rule('屬性抗性','受到該元素傷害 ×（1 − 抗性），最多減 90%；負的抗性就是弱點，多受傷害。'));
+    s.appendChild(rule('傷害怎麼算','攻擊力 × 技能倍率 ×（1 ＋ 增傷）×（暴擊）×（1 − 減傷）×（1 − 屬性抗性）×（1 ＋ 目標的受傷增加），最後再有 ±5% 浮動。'));
+    s.appendChild(el('div','k2','元素'));
+    s.appendChild(el('p','sub','技能和符文可能帶有元素；沒寫元素的就是無屬性。'));
     var TX={fire:'灼熱的火焰，常見於熔岩與火系法術。',frost:'刺骨的寒氣，可能讓目標行動遲緩或凍結。',lightning:'迅疾的雷電，常伴隨麻痺。',wind:'銳利的疾風。',nature:'草木與毒素的力量，毒類傷害多屬於自然。',light:'神聖的光芒，聖職者與太陽之力。',dark:'幽暗與死亡的力量，詛咒和亡魂多屬於黑暗。'};
     ELS.forEach(function(e){s.appendChild(ent(BASE+'icons/stats/res_'+e[0]+'.png',e[1],TX[e[0]]))});
-    s.appendChild(el('div','k2','抗性怎麼算'));
-    s.appendChild(rule('抗性','受到該屬性傷害時，傷害 ×（1 − 抗性）。抗性上限 75%。'));
+    s.appendChild(el('div','k2','元素抗性怎麼算'));
+    s.appendChild(rule('抗性','受到該元素傷害時，傷害 ×（1 − 抗性），最多減 90%。'));
     s.appendChild(rule('弱點','抗性可以是負的，負多少就多受多少傷害，例如 −20% 就是多受 20%。圖鑑裡用紅色格子、「弱」字表示。'));
     s.appendChild(rule('物理與魔法','每種傷害分成物理或魔法，先吃對應的物理減傷／魔法減傷，再吃屬性抗性。'))}
   else if(k==='st'){s.appendChild(el('h2',null,'狀態'));s.appendChild(el('p','sub','持續回合寫在各技能裡。狀態可以被驅散，倒下時全部清除。'));
@@ -473,10 +493,10 @@ function openDoc(k){openSheet(function(s){
     s.appendChild(rule('擊倒回 SP','打倒敵人的那個角色恢復 1 SP；持續傷害、符文、反擊打倒的也算。'));
     s.appendChild(rule('待機','這次不行動，改成恢復 1 SP，留著下回合放大招。'));
     s.appendChild(rule('冷卻','技能放完後要等幾次自己的行動才能再用（例如冷卻 2 = 接下來 2 次行動不能用），被控制跳過的行動也算。'));
-    s.appendChild(rule('自動時的技能','照技能書的 4 格順序輪：輪到的招在冷卻就跳下一招；SP 不夠就先普通攻擊，這招留到下次。4 格只能放現職和額外技能組的技能。'));
+    s.appendChild(rule('自動時的技能','每次都從技能書第 1 格往下找，第一個冷卻好、SP 夠的招就放；4 格都放不了才普通攻擊。奧義 SP 夠、冷卻好時最優先。4 格只能放現職和額外技能組的技能。'));
     s.appendChild(rule('命中','命中率 ＝ 100% − 目標的閃避率 ＋ 攻擊者的命中加成，最低 5%、最高 100%。首領的命中率另外 +20%。目盲會大幅降低命中。'));
     s.appendChild(rule('暴擊','暴擊率來自敏捷與裝備；暴擊時傷害 ×（1 + 暴擊傷害），基本暴擊傷害 50%。'));
-    s.appendChild(rule('傷害','攻擊力 × 技能倍率 × 傷害加成 ×（暴擊）×（1 − 減傷）×（1 − 屬性抗性），最後再有 ±5% 浮動。減傷上限 80%。'));
+    s.appendChild(rule('傷害','攻擊力 × 技能倍率 × 傷害加成 ×（暴擊）×（1 − 減傷）×（1 − 屬性抗性），最後再有 ±5% 浮動。減傷最多 90%。'));
     s.appendChild(rule('反應技','被敵人的技能打到時有機率觸發；等敵人整招結束後，依速度順序發動。'));
     s.appendChild(rule('持續傷害','中毒、燃燒這類傷害在持有者每次行動開始時結算。'));
     s.appendChild(rule('防盾值','有些怪物的血條上方有一排灰色的防盾格。防盾還在時，每一段攻擊（每跳一個傷害數字）扣一層，那一段傷害減少 80%（跟減傷分開計算），負面狀態照樣會上；持續傷害不扣層也不減半。同一次行動對同一個目標最多扣 2 層，所以多段攻擊比較容易破盾。擋下整次攻擊的效果（例如護罩擋下）先生效，不會扣層；之後才輪到防盾，再來才是吸收傷害量的護盾。'));
