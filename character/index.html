@@ -665,7 +665,9 @@ function diffStr(b,n){if(typeof n==='number'){var d=n-b;return d?'<span class="d
 var JST={cur:'目前職業',ok:'可轉職',no:'條件未達成',cl:'未開放',one:'已選其他二轉'};
 /* 二轉職業：先開放這幾個，其他維持未開放；每人只能選一個二轉（轉過的 jobSeen 裡有別的二轉就不能再轉，重置所有職業後可重選） */
 var OPEN2=['job21','job22','job23','job24','job25','job26','job27','job28','job29','job30','job31','job32','job33','job34'];
-function has2(sn){return S.seen.some(function(x){return tierOf(x)===2&&x!==sn})}
+/* 2026-12：Lv 0 而且不是目前職業的二轉不算已選（轉過去看看又轉回來的不會被鎖住），改選別的二轉時從 jobSeen 拿掉 */
+function held2(x){return tierOf(x)===2&&(x===S.jobSn||(S.jobLvs[x]|0)>0)}
+function has2(sn){return S.seen.some(function(x){return x!==sn&&held2(x)})}
 function jobStatus(sn){if(tierOf(sn)===2){if(OPEN2.indexOf(sn)<0)return 'cl';if(sn===S.jobSn)return 'cur';if(has2(sn))return 'one'}if(sn===S.jobSn)return 'cur';return reqMet(sn)?'ok':'no'}
 function upJobSum(){var s=0;Object.keys(UP.job).forEach(function(k){s+=UP.job[k]});return s}
 function upCost(){var c=charCost(S.lv,S.lv+UP.char);Object.keys(UP.job).forEach(function(k){var l=S.jobLvs[k]|0;c+=jobCost(k,l,l+UP.job[k])});return c}
@@ -823,7 +825,7 @@ sheet.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if
   else if(a==='jsel'){jobSel=b.getAttribute('data-sn');jobToast='';render()}
   else if(a==='j2no'){confirmJ2=null;render()}
   else if(a==='jgo'&&tierOf(jobSel)===2&&S.seen.indexOf(jobSel)<0&&confirmJ2!==jobSel){if(jobStatus(jobSel)==='ok'){confirmJ2=jobSel;render()}}/* 第一次轉二轉：先跳確認 */
-  else if(a==='jgo'||a==='j2yes'){if(a==='j2yes')b=document.querySelector('[data-a="jgo"]')||b;confirmJ2=null;var sn=jobSel,idx=parseInt(sn.slice(3),10)-1,f2={job:idx,jobSn:sn},us=usableList(sn),nw=S.weapon,seen2=S.seen.indexOf(sn)>=0?S.seen:S.seen.concat([sn]);if(seen2!==S.seen)f2.jobSeen=seen2;
+  else if(a==='jgo'||a==='j2yes'){if(a==='j2yes')b=document.querySelector('[data-a="jgo"]')||b;confirmJ2=null;var sn=jobSel,idx=parseInt(sn.slice(3),10)-1,f2={job:idx,jobSn:sn},us=usableList(sn),nw=S.weapon,seen2=S.seen.indexOf(sn)>=0?S.seen:S.seen.concat([sn]);if(tierOf(sn)===2){var sd=seen2.filter(function(x){return x===sn||tierOf(x)!==2||(S.jobLvs[x]|0)>0});if(sd.length!==seen2.length)seen2=sd}if(seen2!==S.seen)f2.jobSeen=seen2;
     if(jobStatus(sn)!=='ok')return;if(us.indexOf(nw)<0){nw=defaultWeaponName(sn)||us[0]||nw;f2.weapon=nw}
     b.disabled=true;persist(f2).then(function(){S.seen=seen2;S.job=idx;S.jobSn=sn;S.weapon=nw;jobToast='已轉職為 '+jobName(sn);render();refresh();pushNavPlayer()},function(er){jobToast=errMsg(er);render()})}
   else if((a==='ucp'||a==='ucm')&&DN){upMsg='降級模式中不能升人物等級，先按「返回升級」。';render()}
