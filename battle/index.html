@@ -5637,10 +5637,24 @@ function sanctDome(now){var L=1e9,R=-1e9,T=1e9,Bm=-1e9;mons.forEach(function(m){
 /* 我方聖域術：有人身上掛著「聖域」時，同一個白金光罩罩住我方全隊 */
 function partyDome(now){var SN=B&&B.stNow,on=false;if(!on&&SN&&SN.p)on=party.some(function(p,k){return p.vis&&(SN.p[k]||[]).some(function(n){return String(n).split('|')[0]==='聖域'})});if(!on)return;
   var L=1e9,R=-1e9,T=1e9,Bm=-1e9;party.forEach(function(p){if(!p.vis||p.sx==null)return;L=Math.min(L,p.sx-9);R=Math.max(R,p.sx+9);T=Math.min(T,p.top);Bm=Math.max(Bm,p.gy)});if(L>1e8)return;domeBox(L,R,T,Bm,now)}
-function domeBox(L,R,T,Bm,now){
-  var cx=(L+R)/2,base=Bm+3,rx=(R-L)/2+12,ry=Bm-T+12,a=.28+.1*Math.sin(now/700),N=Math.round(rx*3.4);for(var n=0;n<=N;n++){var an=n/N*Math.PI;VP(cx+Math.cos(an)*rx,base-Math.sin(an)*ry,'#ffd86a',a);VP(cx+Math.cos(an)*rx,base-Math.sin(an)*ry+1,'#fff4c4',a*.5)}
-  for(var gy=base-ry+4;gy<base;gy+=6)for(var gx=cx-rx;gx<=cx+rx;gx+=7){var ox=gx+((Math.round((gy-base)/6)%2)?3.5:0),q=(ox-cx)/rx,h=(base-gy)/ry;if(q*q+h*h<.95)VP(ox,gy,'#fff8e4',a*.35)}
-  var sw=((now/2600)%1)*Math.PI;for(var j=0;j<8;j++){var aj=sw+j*.02;if(aj>Math.PI)break;VP(cx+Math.cos(aj)*rx,base-Math.sin(aj)*ry,'#ffffff',a*2)}}
+function domeBox(L,R,T,Bm,now){sanctRing(L,R,T,Bm,now,.75+.15*Math.sin(now/700),1)}
+/* 聖域（我方聖域術、教皇的聖域守護／聖堂守勢共用）：地上白金色雙層圓法陣，中間凱爾特三角結（三瓣＋內圈），
+   金色光壁沿著圓陣往上、稍微往外斜，越高越透明；a 透明度、g 展開程度（0→1） */
+function sanctRing(L,R,T,Bm,now,a,g){if(a<=0||g<=0)return;
+  var cx=(L+R)/2,base=Bm+2,rx=((R-L)/2+14)*g,fy=.3,ry=rx*fy,H=(Bm-T+10)*1.3*Math.min(1,g*1.2),sp=now/2400,n,an,x,y;
+  /* 雙層圓 */
+  var N=Math.max(24,Math.round(rx*4));for(n=0;n<N;n++){an=n/N*Math.PI*2;var c=Math.cos(an),si=Math.sin(an);
+    VP(cx+c*rx,base+si*ry,'#ffffff',a*.9);VP(cx+c*(rx-1),base+si*(ry-.5),'#ffe9a8',a*.5);
+    VP(cx+c*rx*.84,base+si*ry*.84,'#f3f6ff',a*.75)}
+  /* 兩圈之間的符文點，慢慢轉 */
+  for(n=0;n<12;n++){an=n/12*Math.PI*2+sp;VP(cx+Math.cos(an)*rx*.92,base+Math.sin(an)*ry*.92,'#ffd86a',a)}
+  /* 凱爾特三角結：三瓣（r=cos3θ）＋穿過三瓣的內圈 */
+  var R3=rx*.74,M=Math.max(24,Math.round(R3*3));for(var pk=0;pk<3;pk++){var ph=-Math.PI/2+pk*Math.PI*2/3+sp*.3,dx=Math.cos(ph),dy=Math.sin(ph);for(var sd=-1;sd<=1;sd+=2)for(n=0;n<=M;n++){var t=n/M,w=R3*.36*Math.sin(Math.PI*t),lx=dx*R3*t-dy*w*sd,ly=dy*R3*t+dx*w*sd;x=cx+lx;y=base+ly*fy;VP(x,y,'#ffffff',a*.95);VP(x,y+.6,'#e2e8ff',a*.45)}}/* 三瓣：每瓣是中心到外的尖頭葉形 */
+  var Rc=R3*.5;for(n=0;n<N;n++){an=n/N*Math.PI*2;VP(cx+Math.cos(an)*Rc,base+Math.sin(an)*Rc*fy,'#f3f6ff',a*.8)}
+  /* 金色光壁：從外圈往上，稍微往外斜，越高越淡；後半圈淡一點、前半圈更淡（不擋角色） */
+  if(H<2)return;var K=Math.max(28,Math.round(rx*2.2)),sh=((now/1600)%1);for(n=0;n<K;n++){an=n/K*Math.PI*2;var c2=Math.cos(an),s2=Math.sin(an),fr=s2>0?.45:1;
+    for(var h=0;h<H;h+=2){var u=h/H,out=1+u*.22,al=a*fr*.45*Math.pow(1-u,1.4);if(Math.abs(u-sh)<.06)al*=2.2;
+      VP(cx+c2*rx*out,base+s2*ry*out-h,u<.15?'#fff4c4':'#ffd86a',al)}}}
 function darkFlame(d,x,gy){/* 黑暗天罰：光柱外面往上竄的紫黑氣焰 */if(d<100||d>1000)return;var a=d<300?(d-100)/200:d<750?1:1-(d-750)/250;for(var k=0;k<26;k++){var per=420+hsh(k,3)*300,u=((d+hsh(k,5)*1000)%per)/per,side=k%2?1:-1,xx=x+side*(9+hsh(k,7)*5)+Math.sin(u*6+k)*1.5,yy=gy-u*90-hsh(k,9)*20;VP(xx,yy,u<.4?'#b060ff':u<.7?'#5a1a8a':'#140a1c',a*(1-u));VP(xx,yy-1,'#2a0f42',a*(1-u)*.7)}}
 function redeemFx(d,i){/* 偽神救贖：白金色光柱籠罩，旁邊閃光；光柱下召喚（或籠罩已在場的使徒） */var m=mons[i];if(!m||m.lx==null||d<0||d>1000)return;pillarAt(d,m.lx,m.gy,2);for(var k=0;k<6;k++){var dd=d-150-k*90;if(dd<0||dd>200)continue;var g=1-dd/200,sx=m.lx+(k%2?1:-1)*(14+hsh(k,3)*6),sy=m.gy-30-hsh(k,5)*60;for(var q=-3;q<=3;q++){VP(sx+q,sy,'#ffffff',g*(1-Math.abs(q)/4));VP(sx,sy+q,'#ffffff',g*(1-Math.abs(q)/4))}VP(sx,sy,'#ffd36a',g)}}
 function arrowRain(e,d){/* 光律裁罰：一支支光箭（光屬性的箭矢圖）從上方斜斜射下，插在我方身上與周圍地面 */var T=e.tgts||[];if(!T.length)return;var ai=vimg(ARROW,'light');for(var k=0;k<16;k++){var tk=T[k%T.length],pp=posOf(tk),t0=k*32+hsh(k,3)*90,dd=d-t0;if(dd<0||dd>560)continue;var ex=pp[0]+(hsh(k,5)-.5)*22,ey=pp[1]-6-hsh(k,7)*20,u=Math.min(1,dd/200),sx=ex+34,sy=ey-150,x=sx+(ex-sx)*u,y=sy+(ey-sy)*u,a=dd<200?1:1-(dd-200)/360,ang=Math.atan2(ey-sy,ex-sx);
@@ -5742,12 +5756,7 @@ function jhamFx(e,d){var L=1e9,R=-1e9,T=1e9,B2=-1e9;jhamPts(e).forEach(function(
     pBurst(pk,cx,cy,dd,28,VS*1.6);jhamPts(e).forEach(function(pp,n){pBurst(pk,pp[0],pp[1]-14,dd-60-n*30,10,VS)})}
   FXA=fa}
 function sanctFx(d){/* 聖堂守勢：一個白金色的光罩把怪物方整個罩住，亮一下後散掉 */if(d<0||d>900)return;var L=1e9,R=-1e9,T=1e9,Bm=-1e9;mons.forEach(function(m){if(!m.alive||m.lx==null)return;var MZ=msz(m.k),w=MZ[0]*m.sc/2;L=Math.min(L,m.lx-w);R=Math.max(R,m.lx+w);T=Math.min(T,m.gy-(m.lift||0)-MZ[1]*m.sc);Bm=Math.max(Bm,m.gy)});if(L>1e8)return;
-  var cx=(L+R)/2,base=Bm+3,u=Math.min(1,d/300),e2=1-Math.pow(1-u,3),rx=((R-L)/2+12)*e2,ry=(Bm-T+12)*e2,a=d<300?u:d<620?1:1-(d-620)/280;
-  for(var gy=base-ry+3;gy<base;gy+=5)for(var gx=cx-rx;gx<=cx+rx;gx+=6){var ox=gx+((Math.round((gy-base)/5)%2)?3:0),q=(ox-cx)/rx,h=(base-gy)/ry;if(q*q+h*h<.97)VP(ox,gy,'#fff8e4',a*.22)}
-  var N=Math.round(rx*3.4);for(var n=0;n<=N;n++){var an=n/N*Math.PI,px=cx+Math.cos(an)*rx,py=base-Math.sin(an)*ry;VP(px,py,'#ffd86a',a);VP(px,py+1,'#fff4c4',a*.6)}
-  for(var n2=0;n2<=N;n2++){var an2=n2/N*Math.PI*2;VP(cx+Math.cos(an2)*rx,base+Math.sin(an2)*5,'#ffd86a',a*.7)}
-  var sw=(d/900)*Math.PI;for(var j=0;j<10;j++){var aj=sw+j*.02;if(aj>Math.PI)break;VP(cx+Math.cos(aj)*rx,base-Math.sin(aj)*ry,'#ffffff',a)}/* 一道光沿著罩子掃過去 */
-  for(var k=0;k<14;k++){var uu=((d+hsh(k,3)*600)%600)/600;VP(cx+(hsh(k,5)-.5)*rx*1.6,base-uu*ry*.9,k%2?'#ffe9a0':'#ffffff',a*Math.sin(uu*Math.PI))}}
+  var u=Math.min(1,d/300),g=1-Math.pow(1-u,3),a=d<620?1:1-(d-620)/280;sanctRing(L,R,T,Bm,performance.now(),a*1.2,g)}
 function miniShields(x,cy,n,w,t){/* 聖堂守勢：身旁繞著幾面白色小盾牌（剩幾面畫幾面），每受一次傷害少一面 */for(var k=0;k<n;k++){var an=t/1100+k*Math.PI*2/3,px=x+Math.cos(an)*(w+5),py=cy+Math.sin(an)*4+Math.sin(t/260+k*2)*.8;holyShield(px,py,9,Math.sin(an)<0?.6:.95,t+k*300)}}
 function shatterFx(e,d){/* 聖堂守勢的小盾牌碎掉：白金碎片往外噴 */(e.hbk||[]).forEach(function(q){var f=footOf(q[0],q[1]);if(!f)return;var d0=d-(e.hit||180)-(q[2]||0)*(e.hg||130);if(d0<0||d0>450)return;var cy=f.y-f.h*.55,u=d0/450;
   for(var k=0;k<8;k++){var an=k*.79+hsh(q[1],k)*.6,rr=3+u*16,xx=f.x+Math.cos(an)*rr,yy=cy+Math.sin(an)*rr*.8+u*u*6;VP(xx,yy,k%2?'#ffd86a':'#ffffff',1-u);VP(xx+1,yy,'#fff4c4',(1-u)*.6)}
@@ -6684,7 +6693,7 @@ function renderTabs(){var h=$('tabs');h.textContent='';
 /* ---- data / start ---- */
 /* ================= 特效測試模式：battle/?vfx=1 ================= */
 var VT={w:'劍',el:'',atk:true,kind:'damage',mon:'sk',lastT:-99999,st:{},au:{},auAlly:false};
-var VTS=[['霜甲','霜甲'],['秘術護罩','秘術護罩'],['骨牢','骨牢'],['束縛','束縛'],['放逐','放逐'],['封禁','封禁'],['麻痺','麻痺'],['暈眩','暈眩'],['凍結','凍結'],['睡眠','睡眠'],['石化','石化'],['魅惑','魅惑'],['混亂','混亂'],['猛毒','中毒'],['霜凍','冷氣'],['灼燒','燒灼'],['出血','出血'],['強化','攻擊↑'],['弱魔','魔防↓'],['纏繞','閃避↓'],['元素詛咒|fire','火抗↓'],['易傷','易傷'],['乏力','物攻↓'],['目盲','目盲'],['弱點標記','易暴擊'],['識破','識破'],['英雄之歌','英雄之歌'],['枷鎖','枷鎖'],['待罪之身','待罪之身'],['冰精共鳴','冰精光球'],['火精共鳴','火精光球'],['風精共鳴','風精光球'],['雷精共鳴','雷精光球'],['雷動','雷動'],['深層凍結','深層凍結'],['風勢','風勢'],['颶光','颶光'],['獵物標記','獵物標記'],['風纏','風纏'],['縛風','縛風'],['風靈榮甲','風靈榮甲'],['神聖護盾','神聖護盾'],['神威','神威'],['聖光|3','聖光 3 層'],['劍魂','劍魂'],['明鏡止水','水分身'],['預熱','預熱'],['爆熱','爆熱'],['過熱','過熱'],['光明','光明'],['樹之恩','樹之恩'],['冷卻','冷卻'],['餘音','餘音'],['討伐','討伐'],['破防','破防'],['大三度','大三度'],['小三度','小三度'],['夏之調','夏之調'],['秋之調','秋之調'],['冬之調','冬之調'],['雙魚撫慰','雙魚撫慰'],['摩羯行軍','摩羯行軍'],['巨蟹幻泡|3','巨蟹幻泡 3 層'],['嘆息','嘆息'],['秘法裂痕','秘法裂痕'],['秘識|2','秘識 2 層'],['秘奧結界','秘奧結界'],['怨魂','怨魂'],['死兆|3','死兆 3 層'],['死氣','死氣'],['冥界使骸|4','冥界使骸'],['聖裁型態','聖裁型態'],['斷罪型態','斷罪型態'],['神罰型態','神罰型態'],['雷遁','雷遁'],['毒遁','毒遁'],['影遁','影遁'],['土蜘蛛毒','土蜘蛛毒'],['影縫','影縫'],['金縛','金縛'],['妖蛇毒','妖蛇毒'],['煙遁','煙遁'],['裁決','裁決'],['烙印','烙印'],['雙生靈光','雙生靈光']];
+var VTS=[['霜甲','霜甲'],['聖域','聖域'],['秘術護罩','秘術護罩'],['骨牢','骨牢'],['束縛','束縛'],['放逐','放逐'],['封禁','封禁'],['麻痺','麻痺'],['暈眩','暈眩'],['凍結','凍結'],['睡眠','睡眠'],['石化','石化'],['魅惑','魅惑'],['混亂','混亂'],['猛毒','中毒'],['霜凍','冷氣'],['灼燒','燒灼'],['出血','出血'],['強化','攻擊↑'],['弱魔','魔防↓'],['纏繞','閃避↓'],['元素詛咒|fire','火抗↓'],['易傷','易傷'],['乏力','物攻↓'],['目盲','目盲'],['弱點標記','易暴擊'],['識破','識破'],['英雄之歌','英雄之歌'],['枷鎖','枷鎖'],['待罪之身','待罪之身'],['冰精共鳴','冰精光球'],['火精共鳴','火精光球'],['風精共鳴','風精光球'],['雷精共鳴','雷精光球'],['雷動','雷動'],['深層凍結','深層凍結'],['風勢','風勢'],['颶光','颶光'],['獵物標記','獵物標記'],['風纏','風纏'],['縛風','縛風'],['風靈榮甲','風靈榮甲'],['神聖護盾','神聖護盾'],['神威','神威'],['聖光|3','聖光 3 層'],['劍魂','劍魂'],['明鏡止水','水分身'],['預熱','預熱'],['爆熱','爆熱'],['過熱','過熱'],['光明','光明'],['樹之恩','樹之恩'],['冷卻','冷卻'],['餘音','餘音'],['討伐','討伐'],['破防','破防'],['大三度','大三度'],['小三度','小三度'],['夏之調','夏之調'],['秋之調','秋之調'],['冬之調','冬之調'],['雙魚撫慰','雙魚撫慰'],['摩羯行軍','摩羯行軍'],['巨蟹幻泡|3','巨蟹幻泡 3 層'],['嘆息','嘆息'],['秘法裂痕','秘法裂痕'],['秘識|2','秘識 2 層'],['秘奧結界','秘奧結界'],['怨魂','怨魂'],['死兆|3','死兆 3 層'],['死氣','死氣'],['冥界使骸|4','冥界使骸'],['聖裁型態','聖裁型態'],['斷罪型態','斷罪型態'],['神罰型態','神罰型態'],['雷遁','雷遁'],['毒遁','毒遁'],['影遁','影遁'],['土蜘蛛毒','土蜘蛛毒'],['影縫','影縫'],['金縛','金縛'],['妖蛇毒','妖蛇毒'],['煙遁','煙遁'],['裁決','裁決'],['烙印','烙印'],['雙生靈光','雙生靈光']];
 var VTW=[['劍','sword'],['斧','axe'],['錘','hammer'],['匕','dagger'],['槍','spear'],['弓','bow'],['杖','staff'],['書','book'],['拋擲','throw']];
 var VTE=[['','00 無屬性'],['fire','01 火焰'],['frost','02 冰霜'],['lightning','03 雷電'],['wind','04 疾風'],['nature','05 自然'],['light','06 光明'],['dark','07 黑暗'],['undead','08 亡靈'],['arcane','09 秘法'],['blood','10 血']];
 /* 技能下拉：選一招就每 1.3 秒重播那招的真實特效（跟冒險頁同一套）；怪物技能會自動換成會那招的怪，範圍招會放 4 個測試角色 */
