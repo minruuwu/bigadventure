@@ -5641,18 +5641,21 @@ function domeBox(L,R,T,Bm,now){sanctRing(L,R,T,Bm,now,.75+.15*Math.sin(now/700),
 /* 聖域（我方聖域術、教皇的聖域守護／聖堂守勢共用）：地上白金色雙層圓法陣，中間凱爾特三角結（三瓣＋內圈），
    金色光壁沿著圓陣往上、稍微往外斜，越高越透明；a 透明度、g 展開程度（0→1） */
 function sanctRing(L,R,T,Bm,now,a,g){if(a<=0||g<=0)return;
-  var cx=(L+R)/2,base=Bm+2,rx=((R-L)/2+14)*g,fy=.3,ry=rx*fy,H=(Bm-T+10)*1.3*Math.min(1,g*1.2),sp=now/2400,n,an,x,y;
+  var cx=(L+R)/2,base=Bm-3,rx=((R-L)/2+14)*g,fy=.3,ry=rx*fy,H=(Bm-T+10)*1.3*Math.min(1,g*1.2),sp=now/2400,n,an,x,y;
+  onGround(function(){
   /* 雙層圓 */
   var N=Math.max(24,Math.round(rx*4));for(n=0;n<N;n++){an=n/N*Math.PI*2;var c=Math.cos(an),si=Math.sin(an);
     VP(cx+c*rx,base+si*ry,'#ffffff',a*.9);VP(cx+c*(rx-1),base+si*(ry-.5),'#ffe9a8',a*.5);
     VP(cx+c*rx*.84,base+si*ry*.84,'#f3f6ff',a*.75)}
   /* 兩圈之間的符文點，慢慢轉 */
   for(n=0;n<12;n++){an=n/12*Math.PI*2+sp;VP(cx+Math.cos(an)*rx*.92,base+Math.sin(an)*ry*.92,'#ffd86a',a)}
-  /* 凱爾特三角結：三瓣（r=cos3θ）＋穿過三瓣的內圈 */
+  /* 凱爾特三角結：三瓣＋穿過三瓣的內圈（都畫在地面層，在角色腳下） */
   var R3=rx*.74,M=Math.max(24,Math.round(R3*3));for(var pk=0;pk<3;pk++){var ph=-Math.PI/2+pk*Math.PI*2/3+sp*.3,dx=Math.cos(ph),dy=Math.sin(ph);for(var sd=-1;sd<=1;sd+=2)for(n=0;n<=M;n++){var t=n/M,w=R3*.36*Math.sin(Math.PI*t),lx=dx*R3*t-dy*w*sd,ly=dy*R3*t+dx*w*sd;x=cx+lx;y=base+ly*fy;VP(x,y,'#ffffff',a*.95);VP(x,y+.6,'#e2e8ff',a*.45)}}/* 三瓣：每瓣是中心到外的尖頭葉形 */
   var Rc=R3*.5;for(n=0;n<N;n++){an=n/N*Math.PI*2;VP(cx+Math.cos(an)*Rc,base+Math.sin(an)*Rc*fy,'#f3f6ff',a*.8)}
-  /* 金色光壁：從外圈往上，稍微往外斜，越高越淡；後半圈淡一點、前半圈更淡（不擋角色） */
-  if(H<2)return;var K=Math.max(28,Math.round(rx*2.2)),sh=((now/1600)%1);for(n=0;n<K;n++){an=n/K*Math.PI*2;var c2=Math.cos(an),s2=Math.sin(an),fr=s2>0?.45:1;
+  sanctWall(cx,base,rx,ry,H,a,now,-1)});
+  sanctWall(cx,base,rx,ry,H,a,now,1)}
+/* 金色光壁：從外圈往上、稍微往外斜，越高越淡；side −1 後半圈（地面層，在角色後面）、1 前半圈（較淡，在角色前面） */
+function sanctWall(cx,base,rx,ry,H,a,now,side){if(H<2)return;var K=Math.max(28,Math.round(rx*2.2)),sh=((now/1600)%1);for(var n=0;n<K;n++){var an=n/K*Math.PI*2,c2=Math.cos(an),s2=Math.sin(an),fr=s2>0?.45:1;if((s2>0?1:-1)!==side)continue;
     for(var h=0;h<H;h+=2){var u=h/H,out=1+u*.22,al=a*fr*.45*Math.pow(1-u,1.4);if(Math.abs(u-sh)<.06)al*=2.2;
       VP(cx+c2*rx*out,base+s2*ry*out-h,u<.15?'#fff4c4':'#ffd86a',al)}}}
 function darkFlame(d,x,gy){/* 黑暗天罰：光柱外面往上竄的紫黑氣焰 */if(d<100||d>1000)return;var a=d<300?(d-100)/200:d<750?1:1-(d-750)/250;for(var k=0;k<26;k++){var per=420+hsh(k,3)*300,u=((d+hsh(k,5)*1000)%per)/per,side=k%2?1:-1,xx=x+side*(9+hsh(k,7)*5)+Math.sin(u*6+k)*1.5,yy=gy-u*90-hsh(k,9)*20;VP(xx,yy,u<.4?'#b060ff':u<.7?'#5a1a8a':'#140a1c',a*(1-u));VP(xx,yy-1,'#2a0f42',a*(1-u)*.7)}}
