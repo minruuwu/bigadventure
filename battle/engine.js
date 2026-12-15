@@ -726,7 +726,9 @@
       if (g && !u.flags.grace) { u.flags.grace = 1; if (RND() < g.ch) { revive(u, g.v, D.SK[g.id] ? D.SK[g.id].n : '神恩', e, 1); return false } }
       if (u.side === 'p' && !swallowed(u) && !(u.flags && u.flags.r17 >= 99)) { var bo = null; P.forEach(function (L) { if (bo || L === u || L.dead || banished(L) || L.hp <= 1) return; var x = (L.special || []).filter(function (q) { return q.k === 'blood_oath' })[0]; if (!x || L.st.some(function (q) { return q.n === '聖血誓約' })) return; if (RND() < x.ch) bo = [L, x] });
         if (bo) { var L9 = bo[0], cost = Math.min(L9.hp - 1, Math.round(L9.hp * (bo[1].v || 0.3))); L9.hp -= cost; revive(u, 0.3, '聖血誓約', e, 0); applyStatus(L9, L9, '聖血誓約', 3, 1, null, null, true); if (e) { e.boath = [L9.i, u.i]; e.txt += '（' + L9.name + ' 讓渡 ' + cost + ' 生命，獲得「聖血誓約」）' } return false } } /* 聖血誓約：隊友倒下時 20% 讓渡自己當下 30% 生命，讓他以 30% 生命復活 */
+      var hadNw = u.side === 'p' && u.st.some(function (q) { return q.nwr != null });
       u.dead = true; u.st = []; u.prism = null; u.clone = null; /* 本尊倒下：稜鏡、分身一起消失 */
+      if (hadNw && e) { e.txt += '（' + u.name + ' 的冥界使骸隨之消散）'; e.nwrEnd = u.i } /* 冥界使骸：召喚者倒下，使骸跟著消散（寫進戰報、播消散特效） */
       if (u.side === 'm') nwrKill(); /* 冥界使骸：每有一個敵人死亡，鬼火 +1 */
       redRefine(e, u.side, u.i);
       if (u.side === 'm' && (u.special || []).some(function (x) { return x.k === 'death_boom' })) booms.push(u);
