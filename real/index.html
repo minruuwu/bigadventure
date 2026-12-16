@@ -298,7 +298,7 @@ function hatchSync(force){var h=bagData().h;if(!h||syncing||!window.FB||!FB.user
    2026-11 修正：以前一段超過 120 公尺就整段不算，訊號不好時常常一大段路都沒算到 */
 var lastFix=null;
 function gpsStep(x,y,acc){var t=Date.now();if(!(acc<=50))return;if(!lastFix||t-lastFix.t>15*60000){lastFix={x:x,y:y,t:t};return}var dd=Math.hypot(x-lastFix.x,y-lastFix.y),dt=(t-lastFix.t)/1000;
-  if(dd<Math.max(5,acc*.5))return;if(dd<=800&&dt>0&&dd/dt<=4.5&&bagData().h&&hatchM()<HATCH_M){pend+=dd;savePend();nestUpd();hatchSync()}lastFix={x:x,y:y,t:t}}
+  if(dd<Math.max(5,acc*.5))return;if(dd<=800&&dt>0&&dd/dt<=6.95/* 時速 25 公里以內才算孵蛋距離（2026-12 從約 16 公里調高） */&&bagData().h&&hatchM()<HATCH_M){pend+=dd;savePend();nestUpd();hatchSync()}lastFix={x:x,y:y,t:t}}
 $('nest').onclick=function(){var h=bagData().h;if(!h)return;if(hatchM()<HATCH_M){openBag();return}
   if(pend>0&&((h.m||0)<HATCH_M)){hatchSync(true);return toastMsg('同步孵化進度中，再點一次…')}
   var bs=BEAST[h.egg];pnShow('<h3>🎉 孵化成功！</h3><img class="hb" src="../assets/beasts/beast_'+bs[0]+'.png" alt=""><p>「'+ename(h.egg)+'」孵化成功了！幫牠取個名字吧（最多 8 個字）：</p><input id="hName" maxlength="8" value="'+bs[1]+'"><div class="row"><button type="button" id="hDone">確定</button></div>');
