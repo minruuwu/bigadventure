@@ -408,7 +408,7 @@ if (perfOn) {
   const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:4px;top:4px;z-index:99999;background:rgba(0,0,0,.82);color:#9f9;font:11px/1.45 monospace;padding:6px 8px;white-space:pre;pointer-events:none;max-width:96vw';
   const draw = () => { const L = []; if (nv) { L.push('頁面下載完成 ' + Math.round(nv.responseEnd) + 'ms'); if (nv.domContentLoadedEventEnd) L.push('HTML 解析完成 ' + Math.round(nv.domContentLoadedEventEnd) + 'ms'); if (nv.loadEventEnd) L.push('所有檔案載完 ' + Math.round(nv.loadEventEnd) + 'ms') }
     P.slice().sort((a, b) => a[1] - b[1]).forEach((x) => L.push(x[0] + ' ' + Math.round(x[1]) + 'ms')); L.push('快取：' + (navigator.serviceWorker && navigator.serviceWorker.controller ? '有' : '無')); box.textContent = L.join('\n'); if (!box.isConnected && document.body) document.body.appendChild(box) };
-  let n = 0; const iv = setInterval(() => { draw(); if (++n > 40) clearInterval(iv) }, 500);
+  let n = 0; const iv = setInterval(() => { draw(); if (++n > 16) { clearInterval(iv); box.remove(); } }, 500); // 8 秒後自動收起，免得擋住畫面
 }
 window.FB = FB;
 window.dispatchEvent(new Event('fb-ready'));
