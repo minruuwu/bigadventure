@@ -120,13 +120,13 @@
     Object.keys(D.MST || {}).forEach(function (js) {
       if ((jl[js] | 0) < 50) return; var r = D.MST[js];
       if (r.kind === 'stat') { [1, 2].forEach(function (q) { var k = r['stat_' + q]; if (k === 'sp_start' || k === 'preheat_turn') mst[k] = { v: num(r['value_' + q]), ch: num(r['value_' + q]), n: r.talent_name || '' }; /* 魔力湧泉：開場 SP；精工鍛造：每回合預熱 */ else if (k) self[k] = (self[k] || 0) + num(r['value_' + q]) }) }
-      else mst[r.kind] = { v: num(r.value_1), v2: num(r.value_2), ch: String(r.chance || '').trim() === '' ? 1 : num(r.chance), st: r.status_name || '', turns: parseInt(r.turns, 10) || 1, n: r.talent_name || '' };
+      else { if (r.kind === 'fate_eternal') { self.int_rate = (self.int_rate || 0) + num(r.value_1); self.hp_rate = (self.hp_rate || 0) + num(r.value_2) } /* 綴命永續：智力、生命加成 */ mst[r.kind] = { v: num(r.value_1), v2: num(r.value_2), ch: String(r.chance || '').trim() === '' ? 1 : num(r.chance), st: r.status_name || '', turns: parseInt(r.turns, 10) || 1, n: r.talent_name || '' } }
     });
     function sp(k) { return self[k] || 0 }
     var T = {};
     ['str', 'int', 'agi', 'vit', 'luk'].forEach(function (k) {
       var j = 0; Object.keys(jl).forEach(function (s) { var l = jl[s] | 0, g = D.grow[s]; if (l > 0 && g) j += num(g['per_level_' + k]) * l });
-      var bs = 10 + j + ((p.alloc || {})[k] | 0); T[k] = bs + (rOn('rune08') ? Math.round(bs * RV(D, 'rune08', 0, 0.1, rlv)) : 0);
+      var bs = 10 + j + ((p.alloc || {})[k] | 0); T[k] = bs + (rOn('rune08') ? Math.round(bs * RV(D, 'rune08', 0, 0.1, rlv)) : 0); if (k === 'int' && sp('int_rate')) T[k] = Math.round(T[k] * (1 + sp('int_rate'))); /* 綴命永續：智力 +15% */
     });
     var at = D.attr[jobSn(p)] || {}, row = p.wrow || D.wpn[ws]; /* NPC 的武器數值另外寫在 npc_info */
     function wsum(key) { var t = 0; if (!row) return 0; for (var q = 1; q <= 6; q++) { if (row['auto_stat_' + q] !== key) continue; var per = String(row['auto_per_level_' + q] || '').trim(), v = num(per) * wlv; t += /%/.test(per) ? v / 100 : v }
@@ -1035,6 +1035,7 @@
         /* 職業精通：巧手回收（自己 SP +1）、餘韻（隨機一名同伴 SP +1），只算消耗 SP 的技能 */
         if (sk.sp > 0 && u.special.some(function (x) { return x.k === 'eq_exchange' })) { for (var q7 = 0; q7 < sk.sp; q7++) applyStatus(u, u, '等價交換', 4, 1, null); e.eqx = [u.i, sk.sp | 0]; e._spm = (e._spm || []).concat('「轉化：等價交換」獲得 ' + sk.sp + ' 層') } /* 等價交換：每花 1 SP 疊一層魔攻 +5% */
         if (u.mst && u.mst.decree_echo && /^律令/.test(sk.n) && RND() < u.mst.decree_echo.ch) { var s8 = u.sp | 0; u.sp = Math.min(SPMAX, s8 + (sk.sp | 0)); delete u.cd[sk.id]; if (u.sp > s8) numAdd(u, u.sp - s8, 'sp'); e.decho = 1; e._spm = (e._spm || []).concat('「' + u.mst.decree_echo.n + '」退還 ' + (sk.sp | 0) + ' SP、不進入冷卻') } /* 律令迴響 */
+        if (u.mst && u.mst.fate_eternal && sk.id === 'skill643' && RND() < u.mst.fate_eternal.ch) { delete u.cd[sk.id]; e.fetn = 1; e._spm = (e._spm || []).concat('「' + u.mst.fate_eternal.n + '」：天命祭儀冷卻歸零') } /* 綴命永續 */
         if (sk.sp && u.mst) {
           if (u.mst.sp_on_skill && RND() < u.mst.sp_on_skill.ch) { var q0 = u.sp | 0; u.sp = Math.min(SPMAX, q0 + 1); if (u.sp > q0) { numAdd(u, 1, 'sp'); e._spm = (e._spm || []).concat('「' + u.mst.sp_on_skill.n + '」' + u.name + ' SP +1') } }
           if (u.mst.sp_ally_on_skill && RND() < u.mst.sp_ally_on_skill.ch) { var oa = P.filter(function (q) { return !q.dead && !banished(q) }); if (oa.length) { var ob = pickOne(oa); if ((ob.sp | 0) < SPMAX) { ob.sp = (ob.sp | 0) + 1; numAdd(ob, 1, 'sp') } if (u.mst.sp_ally_on_skill.st) u._yyT = ob; /* 餘韻：含自己；招式結束後再給「餘音」 */ e._spm = (e._spm || []).concat('「' + u.mst.sp_ally_on_skill.n + '」' + ob.name + ' SP +1') } }
