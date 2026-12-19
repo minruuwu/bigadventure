@@ -253,7 +253,7 @@ html,body,*{touch-action:manipulation}
 <script src="../common/aura.js?v=13"></script>
 <script src="../common/wall.js?v=1"></script>
 <script src="../common/nav.js?v=30"></script>
-<script src="engine.js?v=159"></script>
+<script src="engine.js?v=160"></script>
 <script src="../common/skilldesc.js?v=6"></script>
 <script src="tactics.js?v=19"></script>
 <script>
@@ -6588,9 +6588,9 @@ function renderInfo(){var w=$('binfo');if(!w||!LV)return;var u=LV.view||LV.wait;
   top.appendChild(tx);w.appendChild(top);
   /* 狀態：有才列；回合數縮寫（3 回／下次攻擊）；點狀態在右邊跳一個說明小窗，一次只開一個 */
   var sts=(u.st||[]).filter(function(x){return !x.hidden});popClose();
-  var vjS=((B&&B.stNow&&B.stNow[u.side==='p'?'p':'m'])||[])[u.i]||[];vjS.forEach(function(s){var q=String(s).split('|'),n=q[0];if(!/^(戒律|罪業|聖裁型態|斷罪型態|神罰型態|聖裁靈氣|斷罪靈氣|神罰靈氣)$/.test(n))return;var tl=n==='戒律'?u.vjLt:n==='罪業'?u.vjDt:0;sts.push({n:n,lb:q[1]?n+' '+q[1]+' 層':n,turns:tl>0?tl:''})});/* 罪罰聖誡：層數、型態、靈氣不是真的狀態，照畫面上的狀態補上 */
+  var vjS=((B&&B.stNow&&B.stNow[u.side==='p'?'p':'m'])||[])[u.i]||[];vjS.forEach(function(s){var q=String(s).split('|'),n=q[0];if(n==='命羅網織'){sts.push({n:n,lb:n+' ×'+(q[1]||0),turns:''});return}/* 命羅網織：目前場上的命格數 */if(!/^(戒律|罪業|聖裁型態|斷罪型態|神罰型態|聖裁靈氣|斷罪靈氣|神罰靈氣)$/.test(n))return;var tl=n==='戒律'?u.vjLt:n==='罪業'?u.vjDt:0;sts.push({n:n,lb:q[1]?n+' '+q[1]+' 層':n,turns:tl>0?tl:''})});/* 罪罰聖誡：層數、型態、靈氣不是真的狀態，照畫面上的狀態補上 */
   if(LV.infoOpen&&sts.length){var L=el('div','bi-l');
-    sts.forEach(function(x){var def=ENG.STS[x.n]||{},b=el('button','bi-s'+(def.pol==='debuff'?' db':''));b.type='button';b.appendChild(el('b',null,x.lb||x.n));b.appendChild(el('em',null,x.turns==='attack'?'攻擊前':(x.turns>0?x.turns+'回':'')));
+    sts.forEach(function(x){var def=ENG.STS[x.n]||{},b=el('button','bi-s'+(def.pol==='debuff'?' db':''));b.type='button';b.appendChild(el('b',null,x.lb||x.n));b.appendChild(el('em',null,x.turns==='attack'?'攻擊前':(x.turns>0&&x.turns<900?x.turns+'回':'')));/* 沒有回合限制的（命格、召喚）不顯示回合數 */
       b.addEventListener('click',function(ev){ev.stopPropagation();if(LV.stOpen===x.n){popClose();return}popOpen(b,x.n,def.d||'')});L.appendChild(b)});
     w.appendChild(L)}}
 function popClose(){var q=$('bipop');if(q)q.remove();if(LV)LV.stOpen=null;[].forEach.call(document.querySelectorAll('.bi-s.on'),function(b){b.classList.remove('on')})}

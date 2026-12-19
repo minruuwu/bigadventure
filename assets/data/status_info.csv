@@ -609,3 +609,4 @@ status_name,polarity,effect,value,base,element,dmg_type,status_desc
 冬青之命,buff,no_dispel,1,,,,
 冬青之命,buff,fate,1,冬青之祭,,,
 冬青之祭,buff,shield,1,m_atk,,,冬青之命獻祭：吸收施法者魔法攻擊力 100% 的物理與魔法傷害
+命羅網織,buff,,,,,,場上每有一個命格：魔攻 +15%、物理與魔法減傷 +3%（數字是目前場上的命格數）
