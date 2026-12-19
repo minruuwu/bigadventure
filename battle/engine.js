@@ -521,11 +521,11 @@
     /* 獵物標記：t 身上由 u 標記的（每個獵人各算各的），回傳增傷值 */
     function preyV(t, u) { var s = t.st.filter(function (q) { return !q.paused && q.src === u && q.rows.some(function (r) { return r.k === 'prey' }) })[0]; return s ? (s.rows.filter(function (r) { return r.k === 'prey' })[0].v || 0.15) : 0 }
     /* 樞機神使：技能治療（過量恩典：溢出轉神聖護盾，上限目標最大生命 35%、3 回合）；u._didHeal 給聖光蓄能判斷 */
-    /* 命流（綴命祭祀 Lv5）：自己主動施放單體治療時，把完整治療量（含暴擊、不扣溢出）的 value 比例分給其他每位隊友（含自己），不再吃受治療加成 */
+    /* 命力分流（綴命祭祀 Lv5）：自己主動施放單體治療時，把完整治療量（含暴擊、不扣溢出）的 value 比例分給其他每位隊友（含自己），不再吃受治療加成 */
     function lifeFlow(u, mt, v, e) { var lf = u.special && u.special.filter(function (x) { return x.k === 'life_flow' })[0]; if (!lf || !e || !mt || !(v > 0)) return;
       var amt = v * (lf.v || 0.25), out = [], to = [];
       friends(u).forEach(function (f) { if (f === mt || f.dead || banished(f)) return; NC = { h: 1 }; var g = heal(u, f, amt, e, true); NC = null; if (g) { out.push(f.name + ' 恢復 ' + g); addStat(e, u, 'heal', g, '命流') } if (f.side === 'p') to.push(f.i) });
-      if (out.length) e.txt += '，命流 → ' + out.join('、'); if (mt.side === 'p' && to.length) (e.lflow = e.lflow || []).push({ f: mt.i, t: to }) }
+      if (out.length) e.txt += '，命力分流 → ' + out.join('、'); if (mt.side === 'p' && to.length) (e.lflow = e.lflow || []).push({ f: mt.i, t: to }) }
     function skHeal(u, t, v, e) { if (t.dead) return 0; var want = healCalc(t, v), got = heal(u, t, v); u._didHeal = 1; var og = u.special && u.special.filter(function (x) { return x.k === 'over_grace' })[0], over = want - got;
       if (og && over > 0 && !t.dead) { var cap = Math.round(t.b.mhp * (og.v || 0.35)), sh = t.st.filter(function (q) { return q.n === '神聖護盾' && !q.paused })[0];
         if (sh) { sh.shield = Math.min(cap, (sh.shield || 0) + over); sh.turns = 3; sh.fresh = t === nowAct } else if (applyStatus(u, t, '神聖護盾', 3, 1, null)) { sh = t.st.filter(function (q) { return q.n === '神聖護盾' })[0]; if (sh) sh.shield = Math.min(cap, over) }

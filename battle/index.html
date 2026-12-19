@@ -253,7 +253,7 @@ html,body,*{touch-action:manipulation}
 <script src="../common/aura.js?v=13"></script>
 <script src="../common/wall.js?v=1"></script>
 <script src="../common/nav.js?v=30"></script>
-<script src="engine.js?v=162"></script>
+<script src="engine.js?v=163"></script>
 <script src="../common/skilldesc.js?v=6"></script>
 <script src="tactics.js?v=19"></script>
 <script>
@@ -3485,7 +3485,7 @@ function fateThorn(m,d,k){if(d<0||d>THRG.end||!m)return;var u=Math.min(1,d/THRG.
       if(n%4===0){var sx=Math.cos(t),sy=Math.sin(t),s2=(n/4)%2?1:-1;for(var q=1;q<=3;q++)VP(x+sx*q*.9,y+sy*q*.5-(s2>0?q:0)-1,q===3?C[3]:C[2],a*(1-q*.15))}}}
   if(d>THRG.tight-40&&d<THRG.tight+220){var fl=1-Math.abs(d-THRG.tight-40)/220;glowAt(cx,cy,R*1.1,'rgba(230,180,255,.85)','rgba(110,40,160,.45)',fl);for(var b=0;b<10;b++){var bt=b/10*6.283+k,bd=(d-THRG.tight+40)/220*R*1.2;VP(cx+Math.cos(bt)*bd,cy+Math.sin(bt)*bd*.5,C[3],fl)}}}
 function thornRingFx(e,d){var fa=FXA;FXA=1;if(e.thornT&&e.thornT[0]==='m')fateThorn(j21Mon(e.thornT[1]),d,0);if(e.thornB)(e.tg||[]).forEach(function(i,n){fateThorn(j21Mon(i),d-n*40,n)});FXA=fa}
-/* 命流：主目標身上拉出綠色、金色兩股交纏的絲線連到其他隊友，光點順著絲線流過去 */
+/* 命力分流：主目標身上拉出綠色、金色兩股交纏的絲線連到其他隊友，光點順著絲線流過去 */
 var LFLOW={grow:260,hold:420,end:760};
 function lflowFx(e,d){if(d<0||d>LFLOW.end)return;var fa=FXA;FXA=1;(e.lflow||[]).forEach(function(L){var A=posOf(L.f);if(!A)return;var ax=A[0],ay=A[1]-16;
   L.t.forEach(function(k,n){var Bq=posOf(k);if(!Bq)return;var bx=Bq[0],by=Bq[1]-16,dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len,gu=Math.min(1,d/LFLOW.grow),fo=d<LFLOW.hold?1:1-(d-LFLOW.hold)/(LFLOW.end-LFLOW.hold),N=Math.max(8,Math.round(len/1.2)),arc=Math.min(14,len*.18);
