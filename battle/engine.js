@@ -575,14 +575,14 @@
       NC = null; if (out.length) (e._x = e._x || []).push('號令隊友進攻 → ' + out.join('；'))
     }
     /* ===== 符文鍛造者：刻符文 → 用相剋元素打觸發反應 =====
-       火＋冰＝融化（冰屬性物理 1.0、融甲 2 回合）、火＋雷＝超載（火屬性物理 1.5）、冰＋雷＝磁導（雷屬性物理 1.0、磁化 2 回合）；
+       火＋冰＝融化（冰屬性物理 0.7、融甲 2 回合）、火＋雷＝超載（火屬性物理 1.0）、冰＋雷＝磁導（雷屬性物理 0.7、磁化 2 回合）；
        一隻敵人同時只有一枚符文；觸發會消耗符文；同一次行動對同一隻只觸發一次；持續傷害不觸發；反應傷害用刻符者的數值、算在刻符者身上 */
     var RUNE_N = { fire: '火焰符文', frost: '冰霜符文', lightning: '雷電符文', doom: '厄運符文' }, RXT = { 'fire>frost': 'melt', 'frost>fire': 'melt', 'fire>lightning': 'over', 'lightning>fire': 'over', 'frost>lightning': 'mag', 'lightning>frost': 'mag', 'fire>fire': 'burn', 'frost>frost': 'seal', 'lightning>lightning': 'chain' },
       CURSE_N = { fire: '火焰詛咒', frost: '冰霜詛咒', lightning: '雷電詛咒', wind: '疾風詛咒', nature: '自然詛咒', light: '光明詛咒', dark: '暗影詛咒' }; /* 同屬性：火＋火爆燃、冰＋冰冰封、雷＋雷雷鏈；厄運符文：任何元素都觸發「災厄應驗」 */
-    var RXD = { melt: { n: '融化', e: 'frost', r: 1.0, st: '融甲' }, over: { n: '超載', e: 'fire', r: 1.5 }, mag: { n: '磁導', e: 'lightning', r: 1.0, st: '磁化' },
-      burn: { n: '爆燃', e: 'fire', r: 1.2, aoe: 1 } /* 火＋火：全體 1.2 倍火焰物理 */, seal: { n: '冰封', e: 'frost', r: 1.0, ctl: '凍結', ch: 0.3 } /* 冰＋冰：30% 凍結 1 回合（首領減半） */,
-      chain: { n: '雷鏈', e: 'lightning', r: 1.0, bn: 2, br: 0.5, ctl: '麻痺', ch: 0.3 } /* 雷＋雷：再彈到另外 2 隻（0.5 倍），被打到的各 30% 麻痺 1 回合（首領減半） */,
-      doom: { n: '災厄應驗', r: 1.2, aoe: 1, curse: 1 } /* 厄運符文：觸發元素的全體 1.2 倍物理＋該元素詛咒 3 回合 */ }, RXB = 0;
+    var RXD = { melt: { n: '融化', e: 'frost', r: 0.7, st: '融甲' }, over: { n: '超載', e: 'fire', r: 1.0 }, mag: { n: '磁導', e: 'lightning', r: 0.7, st: '磁化' },
+      burn: { n: '爆燃', e: 'fire', r: 0.8, aoe: 1 } /* 火＋火：全體 0.8 倍火焰物理 */, seal: { n: '冰封', e: 'frost', r: 0.7, ctl: '凍結', ch: 0.3 } /* 冰＋冰：30% 凍結 1 回合（首領減半） */,
+      chain: { n: '雷鏈', e: 'lightning', r: 0.7, bn: 2, br: 0.5, ctl: '麻痺', ch: 0.3 } /* 雷＋雷：再彈到另外 2 隻（0.5 倍），被打到的各 30% 麻痺 1 回合（首領減半） */,
+      doom: { n: '災厄應驗', r: 0.8, aoe: 1, curse: 1 } /* 厄運符文：觸發元素的全體 0.8 倍物理＋該元素詛咒 3 回合 */ }, RXB = 0;
     function runeOf(d) { return d.st.filter(function (s) { return !s.paused && s.rows.some(function (r) { return r.k === 'rune_mark' }) })[0] || null }
     function runeReact(d, src, el, h) {
       if (RXB || d.side !== 'm' || d.dead || d.hp <= 0 || d._rxA === ACTN) return; var rs = runeOf(d); if (!rs) return; var rel = (rs.rows.filter(function (r) { return r.k === 'rune_mark' })[0] || {}).el, rk = rel === 'doom' ? (CURSE_N[el] ? 'doom' : null) : RXT[rel + '>' + el]; if (!rk) return;
