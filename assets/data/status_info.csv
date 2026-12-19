@@ -598,3 +598,9 @@ status_name,polarity,effect,value,base,element,dmg_type,status_desc
 煙遁,buff,eva_rate,0.3,,,,化身煙羅：閃避 +30%，下一次攻擊必定暴擊、暴擊傷害額外 +50%（攻擊後消失）
 煙遁,buff,sure_crit_next,1,,,,
 煙遁,buff,crit_damage_rate,0.5,,,,
+橡木之命,buff,p_atk_rate,0.2,,,,命格：物攻、魔攻 +20%，直到被替換或引爆；被其他命格替換時獻祭（宿主 2 回合增傷 +15%）
+橡木之命,buff,m_atk_rate,0.2,,,,
+橡木之命,buff,no_dispel,1,,,,
+橡木之命,buff,fate,1,橡木之祭,,,
+橡木之祭,buff,p_damage_rate,0.15,,,,橡木之命獻祭：物理、魔法增傷 +15%
+橡木之祭,buff,m_damage_rate,0.15,,,,

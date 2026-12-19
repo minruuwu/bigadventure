@@ -352,6 +352,10 @@
 
     /* --- 狀態 --- */
     function capFire(tgt, list, e) { String(list).split('|').forEach(function (nm) { if (nm && applyStatus(tgt, tgt, nm, 3, 1, null) && e) e.txt += '，' + tgt.name + ' 進入「' + nm + '」' }) }
+    /* 命格獻祭：發動 fate 那一行 base 寫的獻祭狀態（2 回合） */
+    function fateBurst(of, tgt, e) { var r = of.rows.filter(function (q) { return q.k === 'fate' })[0]; if (!r || !r.base || tgt.dead) return;
+      if (e) { e.txt += '，' + tgt.name + ' 的「' + of.n + '」獻祭了'; (e.fbur = e.fbur || []).push([tgt.side, tgt.i, of.n]) }
+      applyStatus(of.src || tgt, tgt, r.base, 2, 1, e, null, true) }
     function applyStatus(src, tgt, name, turns, chance, e, skName, sure) {
       var def = D.STS[name]; if (!def || tgt.dead) return false;
       /* 吞噬：只吞玩家；一隻怪肚子裡同時只能有一個人；已經在肚子裡的人什麼狀態都上不了 */
@@ -381,9 +385,12 @@
       if (def.rows.some(function (r) { return r.k === 'acid' })) { var ac = tgt.st.filter(function (q) { return q.n === name })[0]; if (ac) { ac.stk = Math.min(ACIDMAX, (ac.stk || 1) + 1); if (typeof t === 'number') ac.turns = Math.max(ac.turns, t); if (e) { e._st = e._st || {}; (e._st[name + ' ' + ac.stk + ' 層'] = e._st[name + ' ' + ac.stk + ' 層'] || []).push(tgt.name) } return true } } /* 已經有酸蝕：疊一層、刷新回合 */
       var capR = def.rows.filter(function (r) { return r.k === 'cap' })[0];
       if (capR) { var same = tgt.st.filter(function (x) { return x.n === name }); if (same.length >= (capR.v | 0)) { same.sort(function (p1, p2) { return p1.turns - p2.turns }); same[0].turns = t; same[0].fresh = tgt === nowAct; if (capR.base) capFire(tgt, capR.base, e); return true } } /* 疊層上限（預熱 3 層、光明 3 層）：滿了就刷新最舊的那層 */
+      /* 命格（綴命祭祀）：每人同時只有一個命格；附上同一個只刷新，換成別的命格時舊的先獻祭（發動它的獻祭效果）再拿掉 */
+      if (def.rows.some(function (r) { return r.k === 'fate' })) { var of9 = tgt.st.filter(function (q) { return q.rows.some(function (r) { return r.k === 'fate' }) })[0];
+        if (of9) { tgt.st.splice(tgt.st.indexOf(of9), 1); if (of9.n !== name) fateBurst(of9, tgt, e) } }
       var old = null; if (!def.rows.some(function (r) { return r.k === 'each' })) tgt.st.forEach(function (s) { if (s.n === name && s.src === src) old = s }); /* each：每層各自計時（風勢），每次都多一個 */
       var rows = def.rows.filter(function (r) { return !(r.base === 'not_boss' && tgt.boss) /* 縛風：王不吃命中下降 */ }).map(function (r) {
-        var o = { k: r.k, v: r.v, el: r.el, dt: r.dt }; if (r.k === 'st_ward') o.base = r.base;
+        var o = { k: r.k, v: r.v, el: r.el, dt: r.dt }; if (r.k === 'st_ward' || r.k === 'fate') o.base = r.base;
         if (r.k === 'dot' || r.k === 'hot' || r.k === 'banish') o.amt = r.base === 'mhp' ? r.v * tgt.b.mhp /* 幻獸木靈守護：照持有者最大生命 */ : r.v * (r.base === 'p_atk' ? stat(src, 'patk') : stat(src, 'matk'));
         if (r.k === 'shield') o.amt = r.base === 'hi_atk' ? r.v * Math.max(stat(src, 'patk'), stat(src, 'matk')) /* 幻獸：主人物攻、魔攻較高者 */ : r.base === 'm_atk' ? r.v * stat(src, 'matk') : r.base === 'p_atk' ? r.v * stat(src, 'patk') : r.base === 'mhp' ? r.v * tgt.b.mhp /* 振奮護盾：持有者最大生命 */ : r.base === 'pm_atk' ? r.v * (stat(src, 'patk') + stat(src, 'matk')) /* 摩羯行軍：物攻＋魔攻 */ : r.v;
         return o;
@@ -438,7 +445,7 @@
       if (t === 'enemy_all') return targetable(F, { parts: [{ d: 'm' }] }); /* 全體招式照樣打到放逐中的（物理部分會顯示無效） */
       if (t === 'ally_all') return A;
       if (t === 'ally_others') return A.filter(function (x) { return x !== u });
-      if (t === 'ally_single') return A.length ? [choose(A, sk.p, stn)] : [];
+      if (t === 'ally_single') { if (sk.p === 'fate_target') { var A3 = A.filter(function (x) { return x !== u }); if (A3.length) return [choose(A3, sk.p, stn)] } /* 命格：優先給自己以外的隊友（補師自己魔攻高，不然常常給到自己） */ return A.length ? [choose(A, sk.p, stn)] : [] }
       if (t === 'ally_dead') { var DD = (u.side === 'p' ? P : M).filter(function (x) { return x.dead && !x.summoned }); return DD.length ? [DD.reduce(function (a, b) { return (b._dt || 0) < (a._dt || 0) ? b : a })] : [] } /* 復生術：陣亡的隊友 */
       if (t === 'ally_other_single') { var A2 = A.filter(function (x) { return x !== u && !x.dead }); return A2.length ? [choose(A2, sk.p, stn)] : [] } /* 自己以外的一名同伴（牧羊權柄） */
       if (t === 'enemy_single') {
@@ -453,6 +460,9 @@
       if (pick === 'boss_debuff') { var bl2 = list.filter(function (x) { return x.boss }); if (bl2.length) return bl2.reduce(function (b, x) { return x.hp > b.hp ? x : b }); var mx = Math.max.apply(null, list.map(function (x) { return debuffs(x).length })); return pickOne(list.filter(function (x) { return debuffs(x).length === mx })) } /* 質量崩解：優先打王，沒有王打負面狀態最多的 */
       if (pick === 'prefer_hunt') { var hf = list.filter(function (x) { return x.st && x.st.some(function (q) { return !q.paused && q.rows.some(function (r) { return r.k === 'hunt_flag' }) }) }); if (hf.length) return hf.reduce(function (b, x) { return x.hp > b.hp ? x : b }) } /* 審判之槍：優先打插著戰旗的目標 */
       if (pick === 'most_debuff') { var md = Math.max.apply(null, list.map(function (x) { return debuffs(x).length })); return list.filter(function (x) { return debuffs(x).length === md }).reduce(function (b, x) { return x.hp > b.hp ? x : b }) } /* 死魂收割：負面最多的，一樣多打血最多的 */
+      if (pick === 'fate_target') { var nf = list.filter(function (x) { return !x.st.some(function (q) { return q.rows.some(function (r) { return r.k === 'fate' }) }) }); /* 橡木之命：先給還沒有命格、攻擊力最高的隊友；大家都有就給血量比例最低的 */
+        if (nf.length) return nf.reduce(function (b, x) { return Math.max(stat(x, 'patk'), stat(x, 'matk')) > Math.max(stat(b, 'patk'), stat(b, 'matk')) ? x : b });
+        return list.reduce(function (b, x) { return x.hp / x.b.mhp < b.hp / b.b.mhp ? x : b }, list[0]) }
       if (pick === 'lowest_hp') return list.reduce(function (b, x) { return x.hp / x.b.mhp < b.hp / b.b.mhp ? x : b }, list[0]);
       if (pick === 'prefer_without_status' && stn) { var w = list.filter(function (x) { return !x.st.some(function (s) { return s.n === stn }) }); if (w.length) return pickOne(w) }
       if (pick === 'prefer_with_debuff') { var d = list.filter(function (x) { return debuffs(x).length }); if (d.length) return pickOne(d) }
