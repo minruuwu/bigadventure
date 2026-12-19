@@ -513,6 +513,7 @@ function tickRun(now){
     p.f.style.opacity=sw.a*(sf.fx.ban?.5:1)*(bstGoldRealm(k)?.6:1)*(sf.fx.stealth?.6:1)*(B&&B.stNow&&B.stNow.p&&vjHas(B.stNow.p[k],'煙遁')?.45:1)*(p._opT===t?p._opA:1);/* 奧術爆裂隱身、滅閃光金光分身時本尊藏起來 */p.f.style.filter=bstAuraF(k,ko,t,bstGoldRealm(k)&&!ko?'sepia(1) saturate(2.6) hue-rotate(-8deg) brightness(1.4)'/* 星儀異象：全身金色 */:dk>0&&!ko?'brightness('+(1-dk*.94).toFixed(3)+') saturate('+(1-dk).toFixed(3)+')':fl?'brightness(2.4) saturate(.4)':ko?'grayscale(1) brightness(.9)':((stFilter(sf.fx,p.fireT&&now-p.fireT<260)+' '+castGlow('p',k,t)).trim()||'none'));
     if(apdK()>0&&APD.a!==k&&!(APD.al&&APD.al.indexOf(k)>=0&&performance.now()-APD.t<150)&&!(BOATK&&BOATK.k===k&&performance.now()-BOATK.t<150))p.f.style.filter=(p.f.style.filter==='none'?'':p.f.style.filter)+' brightness('+(1-apdK()).toFixed(3)+')';/* 奧義暗場：其他隊友一起暗 */
     if(B.live&&LV&&LV.hl&&!ko&&LV.hl.some(function(q){return q[0]==='p'&&q[1]===k})){p.f.style.filter=(p.f.style.filter==='none'?'':p.f.style.filter)+' brightness(1.35) drop-shadow(0 0 3px #ffffff)'}
+    var pg=PGLOW[k];if(pg&&performance.now()<pg.t&&!ko)p.f.style.filter=(p.f.style.filter==='none'?'':p.f.style.filter)+' drop-shadow(0 0 1px '+pg.c+') drop-shadow(0 0 '+pg.r+'px '+pg.c+')';/* 翡翠聖頌：貼邊綠光 */
     if(B.live&&LV&&LV.wait&&LV.wait.i===k&&!ko){var fq=Math.round(3+2*Math.sin(now/220));p.f.style.filter=(p.f.style.filter==='none'?'':p.f.style.filter)+' drop-shadow(0 0 1px #ffffff) drop-shadow(0 0 '+fq+'px #ffffff)'}/* 手動戰鬥：輪到的人發白光 */
     var shk=1-Math.min(.45,Math.max(0,bob)/70);p.sh.style.width=(16*shk*U)+'px';p.sh.style.height=(4*shk*U)+'px';p.sh.style.left=((pp[0]+lx-8*shk)*U)+'px';p.sh.style.top=((pp[1]-1.5)*U)+'px';p.sh.style.opacity=(1-fall)*sw.a*(1-Math.min(.4,Math.max(0,bob)/80));/* 地上的影子跟著本人移動，離地越高越小越淡 */
     hpBar(p.hb,B.hpNow&&B.hpNow.p[k],(B.hpNow&&B.hpNow.pm&&B.hpNow.pm[k])||(B.mhpP&&B.mhpP[k]),pp[0]-7,pp[1]+1,14,ko||walk||sw.a<.5);
@@ -3454,7 +3455,7 @@ function thornCastFx(e,d){fateFxAt((e.tg||[]).map(function(i){var m=j21Mon(i);re
    奧義條後畫面保持暗色、她身體邊緣一圈綠光 → 頭頂綠光球，綠光從四面八方繞著匯聚、光球變大、草葉花瓣飛舞 → 一閃
    → 畫面中央浮現金綠色卡巴拉生命之樹（十個圓＋二十二條路徑）→ 每個圓化成光球，走曲線飛向每位隊友，每位各 10 顆
    → 碰到隊友閃出綠色光暈＋十字星光，跳一次治療（共 10 段） */
-var EMR={gather:1300,flash:1450,tree:1450,fly:2350,flyT:650,hit:3000,hg:110,end:4500},EMC=['#0f3d1e','#2fbf5a','#7dffa0','#e8ffd0','#ffe08a','#fff6c8'];
+var EMR={gather:1300,flash:1450,tree:1450,fly:2350,bloom:320,flyT:650,hit:3320,hg:110,end:4800},PGLOW={},EMC=['#0f3d1e','#2fbf5a','#7dffa0','#e8ffd0','#ffe08a','#fff6c8'];
 var KAB=[[0,0],[1,1],[-1,1],[1,2.6],[-1,2.6],[0,3.4],[1,4.6],[-1,4.6],[0,5.4],[0,6.8]],KABP=[[0,1],[0,2],[0,5],[1,2],[1,5],[1,3],[2,5],[2,4],[3,4],[3,5],[3,6],[4,5],[4,7],[5,6],[5,7],[5,8],[6,7],[6,8],[6,9],[7,8],[7,9],[8,9]];
 function emrKab(cx,cy,sc,a,q){for(var i=0;i<KABP.length;i++){var A=KAB[KABP[i][0]],B=KAB[KABP[i][1]];bLine(cx+A[0]*sc*1.6,cy+A[1]*sc,cx+B[0]*sc*1.6,cy+B[1]*sc,EMC[4],a*.85,1)}
   KAB.forEach(function(P,k){var x=cx+P[0]*sc*1.6,y=cy+P[1]*sc,br=.8+.2*Math.sin(q/140+k);glowAt(x,y,sc*.9,'rgba(140,255,170,.7)','rgba(40,160,70,.25)',a*br);bRing(x,y,sc*.55,EMC[4],a,1);bRing(x,y,sc*.35,EMC[2],a*.9,1);VR(x-1,y-1,2,2,EMC[5],a)})}
@@ -3463,8 +3464,8 @@ function emeraldFx(e,d){var p=party[e.a],H=posOf(e.a);if(!p||!H)return;if(!e._sn
   var q=d-GODR.cut;if(q>EMR.end)return;var fa=FXA;FXA=1;var W=pfx.width/U,Hs=pfx.height/U,fo=q<EMR.end-500?1:Math.max(0,1-(q-EMR.end+500)/500),x=H[0],y=H[1];
   APD={k:.64*Math.min(1,q/250)*fo,a:e.a,t:performance.now()};
   /* 1. 身體邊緣一圈綠光（畫在人物後面，從輪廓透出來） */
-  behindP(e.a,function(){var br=.75+.25*Math.sin(q/120);glowAt(x,y-15,18,'rgba(120,255,150,.85)','rgba(30,160,60,.35)',fo*br);glowAt(x,y-15,10,'rgba(210,255,200,.6)','rgba(80,200,100,.2)',fo*br)});
-  var ox=x,oy=y-40;
+  var pnow=performance.now();if(fo>.1){PGLOW[e.a]={t:pnow+120,c:'#7dffa0',r:Math.round(3+1.5*Math.sin(q/120))};SINGX.push([x,pnow])}/* 施法中：全身貼邊綠光、閉眼 */
+  var kx=W*.5,ks=Math.min(9,Hs*.085)*1.5,kcy=Hs*.42,ky=kcy-3.4*ks,ox=kx,oy=kcy;/* 光球匯聚在之後卡巴拉出現的中心點 */
   /* 2. 頭頂光球：綠光從四面八方繞著匯聚、光球變大、草葉花瓣飛舞 */
   if(q<EMR.flash+150){var g=Math.min(1,q/EMR.gather),R=2+ease(g)*7,ga=q<EMR.flash?1:1-(q-EMR.flash)/150;
     for(var s=0;s<36;s++){var ph=((q/900)+hsh(s,3))%1,rr=(1-ph)*60+R,an=hsh(s,7)*6.283+ph*4.2*(s%2?1:-1);var sx=ox+Math.cos(an)*rr,sy=oy+Math.sin(an)*rr*.6;VP(sx,sy,s%3?EMC[2]:EMC[4],ga*(.4+.6*ph));VP(sx-Math.cos(an)*1.5,sy-Math.sin(an)*.9,EMC[1],ga*.5*ph)}
@@ -3473,14 +3474,16 @@ function emeraldFx(e,d){var p=party[e.a],H=posOf(e.a);if(!p||!H)return;if(!e._sn
   /* 3. 一閃 */
   if(q>=EMR.gather&&q<EMR.flash+250){var fl=q<EMR.flash?(q-EMR.gather)/(EMR.flash-EMR.gather):1-(q-EMR.flash)/250;VR(0,0,W,Hs,'#eaffe0',Math.max(0,fl)*.55);glowAt(ox,oy,30,'rgba(255,255,240,.95)','rgba(150,255,170,.4)',Math.max(0,fl))}
   /* 4. 畫面中央的卡巴拉生命之樹 */
-  var kx=W*.5,ky=Hs*.12,ks=Math.min(9,Hs*.085);
-  if(q>=EMR.tree&&q<EMR.fly+300){var ta=Math.min(1,(q-EMR.tree)/300)*(q<EMR.fly?1:1-(q-EMR.fly)/300),kg=ks*(.85+.15*ease(Math.min(1,(q-EMR.tree)/500)));glowAt(kx,ky+kg*3.4,kg*5,'rgba(120,255,150,.25)','rgba(30,120,50,.1)',ta);emrKab(kx,ky,kg,ta,q)}
+  if(q>=EMR.tree&&q<EMR.fly+EMR.bloom){var ta=Math.min(1,(q-EMR.tree)/300)*(q<EMR.fly?1:1-(q-EMR.fly)/EMR.bloom),kg=ks*(.85+.15*ease(Math.min(1,(q-EMR.tree)/500))),kyy=kcy-3.4*kg;
+    glowAt(kx,kcy,kg*6,'rgba(120,255,150,.22)','rgba(30,120,50,.08)',ta);for(var mf=0;mf<9;mf++){var ma=mf/9*6.283+q/2600,mr=kg*(3.2+Math.sin(q/700+mf)*.6);glowAt(kx+Math.cos(ma)*mr*1.1,kcy+Math.sin(ma)*mr*.95,kg*1.8,'rgba(170,255,180,.22)','rgba(60,170,90,.08)',ta*.9)}/* 周邊光霧 */
+    emrKab(kx,kyy,kg,ta,q)}
+  if(q>=EMR.fly&&q<EMR.fly+EMR.bloom+200){var bu=(q-EMR.fly)/(EMR.bloom+200),ba=bu<.5?1:1-(bu-.5)/.5;KAB.forEach(function(P,k){var bx0=kx+P[0]*ks*1.6,by0=ky+P[1]*ks,br0=ks*(.35+ease(Math.min(1,bu*1.6))*.55);glowAt(bx0,by0,br0*1.5,'rgba(230,255,210,.85)','rgba(110,230,130,.35)',ba);for(var ry=0;ry<6;ry++){var an3=ry/6*6.283+k*.5,l0=br0*.7,l1=br0*(1.05+.3*(ry%2));bLine(bx0+Math.cos(an3)*l0,by0+Math.sin(an3)*l0,bx0+Math.cos(an3)*l1,by0+Math.sin(an3)*l1,ry%2?EMC[4]:EMC[5],ba*.9,1)}})}/* 每個圓綻放開來，才化成光球 */
   /* 5. 十個圓化成光球，走曲線飛向每位隊友（每人 10 顆，第 k 顆從第 k 個圓出發） */
   var hl=e.hl||[];if(q>=EMR.fly-50){hl.forEach(function(i,pi){var T=posOf(i);if(!T)return;var tx=T[0],ty=T[1]-15;for(var k=0;k<10;k++){var t0=EMR.hit+k*EMR.hg-EMR.flyT,u=(q-t0)/EMR.flyT;var S=KAB[k],sx=kx+S[0]*ks*1.6,sy=ky+S[1]*ks;
       if(u>=0&&u<1){var eu=ease(u),sg=((k+pi)%2?1:-1),cxp=(sx+tx)/2+sg*(30+hsh(k,pi)*30),cyp=Math.min(sy,ty)-20-hsh(pi,k)*25,bx=(1-eu)*(1-eu)*sx+2*(1-eu)*eu*cxp+eu*eu*tx,by=(1-eu)*(1-eu)*sy+2*(1-eu)*eu*cyp+eu*eu*ty;
         for(var tr=1;tr<6;tr++){var uu=Math.max(0,eu-tr*.035),qx=(1-uu)*(1-uu)*sx+2*(1-uu)*uu*cxp+uu*uu*tx,qy=(1-uu)*(1-uu)*sy+2*(1-uu)*uu*cyp+uu*uu*ty;VP(qx,qy,tr<3?EMC[2]:EMC[1],(1-tr/6)*.8)}
         glowAt(bx,by,7,'rgba(200,255,190,.9)','rgba(60,200,90,.4)',1);glowAt(bx,by,3,'rgba(255,255,230,1)','rgba(180,255,180,.6)',1);VR(bx-1,by-1,3,3,k%2?EMC[4]:EMC[5],1)}
-      var dh=q-(EMR.hit+k*EMR.hg);if(dh>=0&&dh<260){var ha=1-dh/260,hr=4+dh/260*8;glowAt(tx,ty,hr+4,'rgba(150,255,170,.75)','rgba(40,170,70,.3)',ha);var L2=6+dh/26;bLine(tx-L2,ty,tx+L2,ty,EMC[5],ha,1);bLine(tx,ty-L2,tx,ty+L2,EMC[5],ha,1);bLine(tx-L2*.4,ty-L2*.4,tx+L2*.4,ty+L2*.4,EMC[3],ha*.6,1);bLine(tx-L2*.4,ty+L2*.4,tx+L2*.4,ty-L2*.4,EMC[3],ha*.6,1)}}})}/* 綠色光暈＋十字星光 */
+      var dh=q-(EMR.hit+k*EMR.hg);if(dh>=0&&dh<380)PGLOW[i]={t:performance.now()+120,c:'#9dffb5',r:Math.round(5-dh/100)};/* 被補到：全身發綠光 */if(dh>=0&&dh<260){var ha=1-dh/260,hr=4+dh/260*8;glowAt(tx,ty,hr+4,'rgba(150,255,170,.75)','rgba(40,170,70,.3)',ha);var L2=6+dh/26;bLine(tx-L2,ty,tx+L2,ty,EMC[5],ha,1);bLine(tx,ty-L2,tx,ty+L2,EMC[5],ha,1);bLine(tx-L2*.4,ty-L2*.4,tx+L2*.4,ty+L2*.4,EMC[3],ha*.6,1);bLine(tx-L2*.4,ty+L2*.4,tx+L2*.4,ty-L2*.4,EMC[3],ha*.6,1)}}})}/* 綠色光暈＋十字星光 */
   godrCutIn(e,d);FXA=fa}
 /* 天命祭儀：腳下亮起葉綠色祭壇法陣（雙圈、圈間一圈歐甘字母、中間生命之樹）→ 身邊升起半透明光柱（越高越淡）→ 光柱往外擴散、同時變矮，一圈一圈散開 → 所有命格的光樹亮起碎裂（fburFx） */
 var RITE={pil:350,wave:850,burst:1000,end:2000};
