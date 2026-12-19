@@ -884,3 +884,4 @@ skill643,天命祭儀,fate_rite,,self,,,,1,,,,,,
 skill643,天命祭儀,use_if,,,,,fate_min,2,,,,,,
 skill644,接骨木之呪,reaction,,attacker,,,counter,1,m_atk,nature,m,hit_any,0.2,
 skill644,接骨木之呪,reaction,接骨木之命,attacker,999,,apply_status,,,,,,,on_hit
+skill645,凝時命定,passive,,,,,fate_keep,0.35,,,,,,
