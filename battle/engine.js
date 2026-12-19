@@ -361,6 +361,8 @@
       var ar = of.rows.filter(function (q) { return q.k === 'fate_aoe' })[0]; if (ar && of.src) FBQ.push([of.src, tgt.side, ar.v, ar.el || '', of.n]); /* 凶命獻祭：全場敵人受傷（行動結束後結算） */
       var hr = of.rows.filter(function (q) { return q.k === 'fate_heal' })[0]; /* 接骨木之祭：施法者全隊恢復魔攻 v 倍的生命 */
       if (hr && of.src && !of.src.dead) { var amt = stat(of.src, 'matk') * (hr.v || 0.5), hl = []; friends(of.src).forEach(function (f) { var g = heal(of.src, f, amt, e); if (g > 0) hl.push(f.name + ' 恢復 ' + g) }); if (e) { e.txt += '，「' + of.n.replace('之命', '之祭') + '」' + (hl.length ? ' → ' + hl.join('、') : '：全隊生命已滿'); (e.fheal = e.fheal || []).push(of.src.side) } }
+      var sr = of.rows.filter(function (q) { return q.k === 'fate_self' })[0]; /* 樺木之祭：宿主恢復最大生命 v、解除 1 個負面 */
+      if (sr) { var g2 = heal(of.src || tgt, tgt, tgt.b.mhp * (sr.v || 0.2), e, true), dd2 = debuffs(tgt).filter(function (q) { return !q.swal && !q.banish && !q.rows.some(function (x) { return x.k === 'no_dispel' }) }), cl2 = dd2.length ? dd2[dd2.length - 1] : null; if (cl2) removeStatus(tgt, cl2); if (e) e.txt += '，「' + of.n.replace('之命', '之祭') + '」 → ' + tgt.name + (g2 ? ' 恢復 ' + g2 : ' 生命已滿') + (cl2 ? '、解除「' + cl2.n + '」' : '') }
       if (r.base) applyStatus(of.src || tgt, tgt, r.base, 2, 1, e, null, true) }
     var FBQ = [];
     function fateFlush() { if (!FBQ.length) return; var L = FBQ; FBQ = []; L.forEach(function (q) { var u = q[0]; if (u.dead) return; var side = q[1], pool = (side === 'm' ? M : P).filter(function (o) { return !o.dead && o.hp > 0 && !banished(o) && !swallowed(o) }); if (!pool.length) return;
@@ -457,6 +459,7 @@
       if (t === 'ally_all') return A;
       if (t === 'ally_others') return A.filter(function (x) { return x !== u });
       if (t === 'ally_single') { if (sk.p === 'fate_cleanse') { var Dq = A.filter(function (x) { return debuffs(x).some(function (q) { return !q.swal && !q.banish && !q.rows.some(function (r) { return r.k === 'no_dispel' }) }) }); if (Dq.length) { var mxd = Math.max.apply(null, Dq.map(function (x) { return debuffs(x).length })); return [choose(Dq.filter(function (x) { return debuffs(x).length === mxd }), 'lowest_hp', stn)] } var A4 = A.filter(function (x) { return x !== u }); return [choose(A4.length ? A4 : A, 'fate_target', stn)] } /* 冬青之命：先給負面最多的人（含自己），沒人有負面就照命格的選法 */ if (sk.p === 'fate_target') { var A3 = A.filter(function (x) { return x !== u }); if (A3.length) return [choose(A3, sk.p, stn)] } /* 命格：優先給自己以外的隊友（補師自己魔攻高，不然常常給到自己） */ return A.length ? [choose(A, sk.p, stn)] : [] }
+      if (t === 'ally_any') { var DA = (u.side === 'p' ? P : M).filter(function (x) { return x.dead && !x.summoned }); if (DA.length) return [DA.reduce(function (a, b) { return (b._dt || 0) < (a._dt || 0) ? b : a })]; if (!A.length) return []; var nfA = A.filter(function (x) { return !x.st.some(function (q) { return q.rows.some(function (r) { return r.k === 'fate' }) }) }); return [(nfA.length ? nfA : A).reduce(function (a, b) { return b.hp / b.b.mhp < a.hp / a.b.mhp ? b : a })] } /* 樺木之命：有人倒下先救最早倒下的；否則沒有命格、生命比例最低的 */
       if (t === 'ally_dead') { var DD = (u.side === 'p' ? P : M).filter(function (x) { return x.dead && !x.summoned }); return DD.length ? [DD.reduce(function (a, b) { return (b._dt || 0) < (a._dt || 0) ? b : a })] : [] } /* 復生術：陣亡的隊友 */
       if (t === 'ally_other_single') { var A2 = A.filter(function (x) { return x !== u && !x.dead }); return A2.length ? [choose(A2, sk.p, stn)] : [] } /* 自己以外的一名同伴（牧羊權柄） */
       if (t === 'enemy_single') {
@@ -993,7 +996,7 @@
       if (forced) {
         sk = D.SK[ctrl(u, 'seal') ? 'atk' : forced.sk] || D.SK.atk;
         if (SPM && u.side === 'p' && sk.id !== 'atk' && !canUse(u, sk)) { sk = D.SK.atk; forced = { sk: 'atk', tg: pickTargets(u, sk, charmed, confused) } }
-        tg = (forced.tg || []).filter(function (x) { return x && (sk.t === 'ally_dead' ? x.dead && !x.summoned : !x.dead) && !(x.side !== u.side && airborne(x)) }); /* 復生：手動點倒下的隊友 */
+        tg = (forced.tg || []).filter(function (x) { return x && (sk.t === 'ally_dead' ? x.dead && !x.summoned : sk.t === 'ally_any' ? !x.summoned : !x.dead) && !(x.side !== u.side && airborne(x)) }); /* 復生：手動點倒下的隊友 */
         if (!tg.length && sk.t !== 'self') sk = null; else if (sk.t === 'self') tg = [u];
       }
       /* 選技能：封禁只能普攻；沒有可用目標就換下一招。
@@ -1404,6 +1407,7 @@
     function cands(u, id) { var sk = D.SK[id] || D.SK.atk, t = sk.t;
       if (t === 'enemy_single') { var c = targetable(foes(u), sk), tn = c.filter(function (x) { return has(x, 'taunt') }); return tn.length ? tn : c }
       if (t === 'ally_single') return friends(u);
+      if (t === 'ally_any') return (u.side === 'p' ? P : M).filter(function (x) { return !x.summoned });
       if (t === 'ally_dead') return (u.side === 'p' ? P : M).filter(function (x) { return x.dead && !x.summoned });
       return pickTargets(u, sk, false, false) }
     function endAct(u, sk) {
@@ -1627,6 +1631,7 @@
         tg.forEach(function (t) { if (!t.dead) return; u._didHeal = 1; t.dead = false; t.undead = null; revive(t, sk.parts[0] ? sk.parts[0].r : (num(sk.raw && sk.raw.part1_ratio) || 0.25) /* 幻獸森靈輝光只填比例沒填傷害類型 */, sk.n, null); e.txt += '，' + t.name + ' 復活了（' + t.hp + ' 生命）'; (e.rev = e.rev || []).push([t.side, t.i]) });
         e.hp = hpSnap();
       } else if (sk.ty === 'heal') {
+        if (sk.t === 'ally_any') tg.forEach(function (t) { if (!t.dead) return; t.dead = false; t.undead = null; revive(t, num(sk.raw && sk.raw.part2_ratio) || 0.25, sk.n, null); e.txt += '，' + t.name + ' 復活了（' + t.hp + ' 生命）'; (e.rev = e.rev || []).push([t.side, t.i]) }); /* 樺木之命：倒下的先復活，再照常補血 */
         var amtList = [], tot = 0, cal = 0;
         if (bonus.bounce) { /* 律令：恩澤：治療鍊在我方隨機彈跳，每下補一次、解除最新的一個負面（不能驅散的跳過） */ var bseq = [], bN = num(bonus.bounce.value) || 6, base0 = sk.parts[0] ? sk.parts[0].r : 0.3;
           for (var bq = 0; bq < bN; bq++) { var al = friends(u).filter(function (x) { return !x.dead && !banished(x) }); if (!al.length) break; var bt = pickOne(al); bseq.push(bt.i); var c0 = RND() < stat(u, 'crit'), v0 = stat(u, 'matk') * base0 * (1 + u.b.heal) * (c0 ? 1 + stat(u, 'cdmg') : 1); NC = { c: c0, h: bq }; cal += healCalc(bt, v0); var g0 = skHeal(u, bt, v0, e); tot += g0; addStat(e, u, 'heal', g0, sk.n);
@@ -1637,7 +1642,7 @@
           if (base > 0) {
             var c = RND() < stat(u, 'crit'), v = stat(u, 'matk') * base * (1 + u.b.heal) * (c ? 1 + stat(u, 'cdmg') : 1);
             if (bonus.heal_if_hot && hasHot(t)) v *= 1 + num(bonus.heal_if_hot.value);
-            cal += healCalc(t, v); NC = { c: c }; var got = skHeal(u, t, v, e); tot += got; amtList.push(t.name + (got ? (c ? ' 暴擊！' : ' ') + '恢復 ' + got : ' 生命已滿')); addStat(e, u, 'heal', got, sk.n); if (tg.length === 1 && (sk.t === 'ally_single' || sk.t === 'self')) { NC = null; if (amtList.length) { e.txt += '，' + amtList.join('，'); amtList = [] } lifeFlow(u, t, v, e) } /* 命流 */
+            cal += healCalc(t, v); NC = { c: c }; var got = skHeal(u, t, v, e); tot += got; amtList.push(t.name + (got ? (c ? ' 暴擊！' : ' ') + '恢復 ' + got : ' 生命已滿')); addStat(e, u, 'heal', got, sk.n); if (tg.length === 1 && (sk.t === 'ally_single' || sk.t === 'self' || sk.t === 'ally_any')) { NC = null; if (amtList.length) { e.txt += '，' + amtList.join('，'); amtList = [] } lifeFlow(u, t, v, e) } /* 命流 */
           }
         });
         if (amtList.length) e.txt += '，' + amtList.join('，');

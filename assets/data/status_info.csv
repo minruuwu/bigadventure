@@ -621,3 +621,7 @@ status_name,polarity,effect,value,base,element,dmg_type,status_desc
 接骨木之命,debuff,no_dispel,1,,,,
 接骨木之命,debuff,fate,1,,,,
 接骨木之命,debuff,fate_heal,0.5,,,,
+樺木之命,buff,hot,0.08,mhp,,,命格：每回合恢復最大生命 8%，直到被替換或引爆；被其他命格替換時獻祭（宿主恢復最大生命 20%、解除 1 個負面狀態）
+樺木之命,buff,no_dispel,1,,,,
+樺木之命,buff,fate,1,,,,
+樺木之命,buff,fate_self,0.2,,,,

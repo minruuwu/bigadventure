@@ -278,7 +278,7 @@ select.sel.bad{color:var(--seal);border-color:var(--seal)}
 <script src="../common/aura.js?v=13"></script>
 <script src="../common/wall.js?v=1"></script>
 <script src="../common/nav.js?v=30"></script>
-<script src="../common/skilldesc.js?v=6"></script>
+<script src="../common/skilldesc.js?v=7"></script>
 <script src="../common/runevals.js?v=3"></script>
 <script src="../common/beastinfo.js?v=1"></script>
 <script src="../common/music.js?v=13"></script>
@@ -456,7 +456,7 @@ function skValid(set){var ex=exArr(set.extra).filter(function(x){return x!==S.jo
 /* 戰棋額外技能組：另一個職業、而且至少學會一招該職業的戰鬥技能才能帶 */
 function skSetOk(sn){return SKORDER.some(function(id){var sk=SKILL[id];return sk&&sk.j===sn&&sk.k==='combat'&&skLearned(sk)})}
 function skSetName(sn){return JOB[sn]&&JOB[sn].skill_set?JOB[sn].skill_set:jobName(sn)}
-var SKT={enemy_single:'敵方單體',enemy_all:'敵方全體',self:'自身',ally_single:'我方單體',ally_all:'我方全體',ally_others:'其他隊友全體'},SKP={random:'隨機',lowest_hp:'生命力最低',prefer_without_status:'優先沒有此狀態者',prefer_with_debuff:'優先有減益者',random_each:'每一下各自隨機'},SKEL={fire:'火焰',frost:'冰霜',lightning:'雷電',wind:'疾風',nature:'自然',light:'光明',dark:'黑暗'},SKKN={combat:'戰鬥',reaction:'反應',passive:'被動',ultimate:'奧義'};
+var SKT={enemy_single:'敵方單體',enemy_all:'敵方全體',self:'自身',ally_single:'我方單體',ally_any:'我方單體（可復活）',ally_all:'我方全體',ally_others:'其他隊友全體'},SKP={random:'隨機',lowest_hp:'生命力最低',prefer_without_status:'優先沒有此狀態者',prefer_with_debuff:'優先有減益者',random_each:'每一下各自隨機'},SKEL={fire:'火焰',frost:'冰霜',lightning:'雷電',wind:'疾風',nature:'自然',light:'光明',dark:'黑暗'},SKKN={combat:'戰鬥',reaction:'反應',passive:'被動',ultimate:'奧義'};
 function skPc(x){return Math.round(parseFloat(x)*100)+'%'}
 /* 附帶治療列（skill_effect 的 heal）：自動接在說明後面 */
 var SKHL={},SKHT={target:'目標',self:'自身',ally_all:'我方全體',ally_others:'其他隊友全體',ally_single:'我方單體'},SKHB={m_atk:'魔法攻擊力',p_atk:'物理攻擊力',sacrificed_hp:'犧牲生命'};
