@@ -886,3 +886,7 @@ skill644,接骨木之呪,reaction,,attacker,,,counter,1,m_atk,nature,m,hit_any,0
 skill644,接骨木之呪,reaction,接骨木之命,attacker,999,,apply_status,,,,,,,on_hit
 skill645,凝時命定,passive,,,,,fate_keep,0.35,,,,,,
 skill646,白樺之命,status,白樺之命,target,999,1,,,,,,,,
+skill647,翡翠聖頌,cleanse,,ally_all,,,,,,,,,,
+skill647,翡翠聖頌,bonus,,,,,heal_hits,10,,,,,,
+skill647,翡翠聖頌,sp_gain,,ally_all,,,,2,,,,,,
+skill647,翡翠聖頌,cd_cut,,ally_all,,,,2,,,,,,

@@ -356,18 +356,19 @@
     /* --- 狀態 --- */
     function capFire(tgt, list, e) { String(list).split('|').forEach(function (nm) { if (nm && applyStatus(tgt, tgt, nm, 3, 1, null) && e) e.txt += '，' + tgt.name + ' 進入「' + nm + '」' }) }
     /* 命格獻祭：發動 fate 那一行 base 寫的獻祭狀態（2 回合） */
-    function fateBurst(of, tgt, e) { var r = of.rows.filter(function (q) { return q.k === 'fate' })[0]; if (!r || tgt.dead) return;
-      if (e) { e.txt += '，' + tgt.name + ' 的「' + of.n + '」獻祭了'; (e.fbur = e.fbur || []).push([tgt.side, tgt.i, of.n]) }
-      var ar = of.rows.filter(function (q) { return q.k === 'fate_aoe' })[0]; if (ar && of.src) FBQ.push([of.src, tgt.side, ar.v, ar.el || '', of.n]); /* 凶命獻祭：全場敵人受傷（行動結束後結算） */
-      var hr = of.rows.filter(function (q) { return q.k === 'fate_heal' })[0]; /* 接骨木之祭：施法者全隊恢復魔攻 v 倍的生命 */
-      if (hr && of.src && !of.src.dead) { var amt = stat(of.src, 'matk') * (hr.v || 0.5), hl = []; friends(of.src).forEach(function (f) { var g = heal(of.src, f, amt, e); if (g > 0) hl.push(f.name + ' 恢復 ' + g) }); if (e) { e.txt += '，「' + of.n.replace('之命', '之祭') + '」' + (hl.length ? ' → ' + hl.join('、') : '：全隊生命已滿'); (e.fheal = e.fheal || []).push(of.src.side) } }
-      var sr = of.rows.filter(function (q) { return q.k === 'fate_self' })[0]; /* 白樺之祭：宿主恢復最大生命 v、解除 1 個負面 */
-      if (sr) { var g2 = heal(of.src || tgt, tgt, tgt.b.mhp * (sr.v || 0.2), e, true), dd2 = debuffs(tgt).filter(function (q) { return !q.swal && !q.banish && !q.rows.some(function (x) { return x.k === 'no_dispel' }) }), cl2 = dd2.length ? dd2[dd2.length - 1] : null; if (cl2) removeStatus(tgt, cl2); if (e) e.txt += '，「' + of.n.replace('之命', '之祭') + '」 → ' + tgt.name + (g2 ? ' 恢復 ' + g2 : ' 生命已滿') + (cl2 ? '、解除「' + cl2.n + '」' : '') }
-      if (r.base) applyStatus(of.src || tgt, tgt, r.base, 2, 1, e, null, true) }
+    function fateBurst(of, tgt, e) { var r = of.rows.filter(function (q) { return q.k === 'fate' })[0]; if (!r || tgt.dead) return; /* 命格昇華（天命祭儀）：fate 列的 base 是昇華後的名稱，有同名狀態就附上 */
+      var sub = r.base || of.n;
+      if (e) { e.txt += '，' + tgt.name + ' 的「' + of.n + '」昇華為「' + sub + '」'; (e.fbur = e.fbur || []).push([tgt.side, tgt.i, of.n]) }
+      var ar = of.rows.filter(function (q) { return q.k === 'fate_aoe' })[0]; if (ar && of.src) FBQ.push([of.src, tgt.side, ar.v, ar.el || '', sub]); /* 黑棘之殤：全場敵人受傷（行動結束後結算） */
+      var hr = of.rows.filter(function (q) { return q.k === 'fate_heal' })[0]; /* 死生之賜：施法者全隊恢復魔攻 v 倍的生命 */
+      if (hr && of.src && !of.src.dead) { var amt = stat(of.src, 'matk') * (hr.v || 0.5), hl = []; friends(of.src).forEach(function (f) { var g = heal(of.src, f, amt, e); if (g > 0) hl.push(f.name + ' 恢復 ' + g) }); if (e) { e.txt += (hl.length ? ' → ' + hl.join('、') : '（全隊生命已滿）'); (e.fheal = e.fheal || []).push(of.src.side) } }
+      var sr = of.rows.filter(function (q) { return q.k === 'fate_self' })[0]; /* 白樺之息：宿主恢復最大生命 v、解除 1 個負面 */
+      if (sr) { var g2 = heal(of.src || tgt, tgt, tgt.b.mhp * (sr.v || 0.2), e, true), dd2 = debuffs(tgt).filter(function (q) { return !q.swal && !q.banish && !q.rows.some(function (x) { return x.k === 'no_dispel' }) }), cl2 = dd2.length ? dd2[dd2.length - 1] : null; if (cl2) removeStatus(tgt, cl2); if (e) e.txt += ' → ' + tgt.name + (g2 ? ' 恢復 ' + g2 : ' 生命已滿') + (cl2 ? '、解除「' + cl2.n + '」' : '') }
+      if (r.base && D.STS[r.base]) applyStatus(of.src || tgt, tgt, r.base, 2, 1, e, null, true) }
     var FBQ = [];
     function fateFlush() { if (!FBQ.length) return; var L = FBQ; FBQ = []; L.forEach(function (q) { var u = q[0]; if (u.dead) return; var side = q[1], pool = (side === 'm' ? M : P).filter(function (o) { return !o.dead && o.hp > 0 && !banished(o) && !swallowed(o) }); if (!pool.length) return;
-        var e = line({ side: u.side, a: u.i, sk: 'fate_burst', ty: 'damage', thornB: 1, tg: pool.map(function (o) { return o.i }), txt: u.name + ' 的「' + q[4] + '」獻祭爆發' });
-        var sk = { id: 'fate_burst', n: q[4].replace('之命', '之祭'), t: 'enemy_all', p: '', ty: 'damage', kind: 'summon', parts: [{ d: 'm', e: q[3], r: q[2] }], hits: 1, sp: 0, cdN: 0 }; if (!D.EFF.fate_burst) D.EFF.fate_burst = [];
+        var e = line({ side: u.side, a: u.i, sk: 'fate_burst', ty: 'damage', thornB: 1, tg: pool.map(function (o) { return o.i }), txt: '「' + q[4] + '」爆發' });
+        var sk = { id: 'fate_burst', n: q[4], t: 'enemy_all', p: '', ty: 'damage', kind: 'summon', parts: [{ d: 'm', e: q[3], r: q[2] }], hits: 1, sp: 0, cdN: 0 }; if (!D.EFF.fate_burst) D.EFF.fate_burst = [];
         doSkill(u, sk, pool, e); if (e._x) { e.txt += '，' + e._x.join('，'); delete e._x } e.hp = hpSnap() }) }
     function applyStatus(src, tgt, name, turns, chance, e, skName, sure) {
       var def = D.STS[name]; if (!def || tgt.dead) return false;
@@ -1639,6 +1640,9 @@
           e.bnc = bseq; tg = [] }
         tg.forEach(function (t) {
           var base = sk.parts[0] ? sk.parts[0].r : 0;
+          if (base > 0 && bonus.heal_hits) { /* 翡翠聖頌：每人分 N 段補，每段各自判定暴擊、各跳一個數字 */
+            var HN = num(bonus.heal_hits.value) || 10, hs = 0, hc = 0; for (var hk = 0; hk < HN; hk++) { var ck = RND() < stat(u, 'crit'), vk = stat(u, 'matk') * base * (1 + u.b.heal) * (ck ? 1 + stat(u, 'cdmg') : 1); cal += healCalc(t, vk); NC = { c: ck, h: hk }; var gk = skHeal(u, t, vk, e); hs += gk; if (ck) hc++ }
+            NC = null; tot += hs; addStat(e, u, 'heal', hs, sk.n); amtList.push(t.name + (hs ? ' 恢復 ' + hs + '（' + HN + ' 段' + (hc ? '，暴擊 ' + hc + ' 次' : '') + '）' : ' 生命已滿')); return }
           if (base > 0) {
             var c = RND() < stat(u, 'crit'), v = stat(u, 'matk') * base * (1 + u.b.heal) * (c ? 1 + stat(u, 'cdmg') : 1);
             if (bonus.heal_if_hot && hasHot(t)) v *= 1 + num(bonus.heal_if_hot.value);
@@ -1695,6 +1699,7 @@
             if (!keep) t.st.splice(t.st.indexOf(of), 1); fateBurst(of, t, e); if (keep) { e.txt += '（凝時命定：命格保留）'; (e.fkeep = e.fkeep || []).push([t.side, t.i]) }
             if (SPM && t.side === o.side && t.side === 'p') { var s1 = t.sp | 0, g1 = num(r.value) || 1; t.sp = Math.min(SPMAX, s1 + g1); if (t.sp > s1) { numAdd(t, t.sp - s1, 'sp'); e.txt += '，' + t.name + ' SP +' + (t.sp - s1) } } }); return }
         if (r.effect_kind === 'sp_gain' && SPM && o.side === 'p') (r.target === 'ally_all' ? P.filter(function (q) { return !q.dead && !banished(q) }) : [o]).forEach(function (o) { var vs = String(r.value).trim(), w = /^w(\d)(\d)(\d)$/.exec(vs), n0 = vs === 'r0-2' ? Math.floor(RND() * 3) : w ? (function () { var x = RND() * 10; return x < +w[1] ? 1 : x < +w[1] + +w[2] ? 2 : 3 })() /* w613：60% +1、30% +2、10% +3（神輝治療術） */ : (num(r.value) | 0), s0 = o.sp | 0; o.sp = Math.min(SPMAX, s0 + n0); if (o.sp > s0) { numAdd(o, o.sp - s0, 'sp'); e.txt += '，' + o.name + ' SP +' + (o.sp - s0) } }); /* target = ally_all：全隊（萬物復甦、神輝治療術） */
+        if (r.effect_kind === 'cd_cut') { var cv = num(r.value) || 2; (r.target === 'ally_all' ? P.filter(function (q) { return !q.dead && !banished(q) }) : [o]).forEach(function (q) { if (q.cd) Object.keys(q.cd).forEach(function (k) { q.cd[k] = Math.max(0, q.cd[k] - cv) }) }); e.txt += '，' + (r.target === 'ally_all' ? '我方全體' : o.name) + '技能冷卻 −' + cv } /* 翡翠聖頌：所有技能冷卻減少 */
         if (r.effect_kind === 'cd_reset' && o.cd) { o.cd = {}; e.txt += '，' + o.name + ' 的技能冷卻歸零' }
         if (r.effect_kind === 'extra_turn' && o.side === 'p' && !o.dead) { if (o._xr !== rounds) { o._xr = rounds; o._again = true; e.txt += '，' + o.name + ' 立刻再行動一次' } else e.txt += '（這回合已經再行動過了）' } });
       NC = null; /* 額外治療列（生命脈衝、至高打擊、奉獻詩歌…）；target 填 target = 跟技能同一個目標（堅毅禱言、意志禱言） */
