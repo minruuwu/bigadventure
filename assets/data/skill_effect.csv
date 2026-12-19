@@ -875,3 +875,4 @@ skill636,神嵐‧斬鐮鼬,bonus,,,,,split_parts,,,,,,,
 skill637,百鬼夜行‧禍夢斬,bonus,,,,,seg_split,0.2|0.2|0.2|0.2|0.2|0.2|0.2|0.2|2,,,,,,
 skill637,百鬼夜行‧禍夢斬,bonus,,,,,exec_last,0.5,,,,,,0.3
 skill638,橡木之命,status,橡木之命,target,999,1,,,,,,,,
+skill639,命流,passive,,,,,life_flow,0.25,,,,,,

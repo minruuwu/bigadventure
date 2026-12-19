@@ -253,7 +253,7 @@ html,body,*{touch-action:manipulation}
 <script src="../common/aura.js?v=13"></script>
 <script src="../common/wall.js?v=1"></script>
 <script src="../common/nav.js?v=30"></script>
-<script src="engine.js?v=157"></script>
+<script src="engine.js?v=158"></script>
 <script src="../common/skilldesc.js?v=6"></script>
 <script src="tactics.js?v=19"></script>
 <script>
@@ -3361,7 +3361,7 @@ function cpopFx(cp,d){if(d<0||d>1900)return;var fa=FXA;FXA=1;(cp[1]||[]).forEach
 /* 除錯（?perf=1）：左下角每半秒列出每位隊友的冥界使骸狀態 */
 (function(){try{if(localStorage.getItem('perf')!=='1')return}catch(e){return}window.__nwd={};var d=document.createElement('div');d.style.cssText='position:fixed;left:4px;bottom:120px;z-index:99999;background:rgba(0,0,0,.8);color:#9f9;font:10px/1.4 monospace;padding:3px 5px;pointer-events:none;white-space:pre';setInterval(function(){if(!document.body)return;if(!d.isConnected)document.body.appendChild(d);var L=[],now=performance.now();(typeof party!=='undefined'?party:[]).forEach(function(p,k){var q=window.__nwd[k];L.push(k+' vis:'+(p.vis?1:0)+(q?' 使骸:'+q[0]+' on:'+q[1]+' pos:'+q[2]+' 狀態數:'+q[3]+' '+Math.round((now-q[4])/100)/10+'s前':' 未畫'))});d.textContent=L.join('\n')},500)})();
 function peShow(tag,er){console.error(tag,er);try{if(localStorage.getItem('perf')!=='1')return;var d=document.createElement('div');d.style.cssText='position:fixed;left:4px;bottom:70px;z-index:99999;background:rgba(80,0,0,.88);color:#fff;font:10px/1.4 monospace;padding:4px 6px;max-width:94vw;white-space:pre-wrap;pointer-events:none';d.textContent='特效錯誤 '+tag+': '+(er&&er.stack||er).toString().slice(0,300);document.body.appendChild(d)}catch(e){}}
-function j30Persist(now,t){if(!B)return;if(t!=null&&B.ev)B.ev.forEach(function(e){if(e.pnc)pncFx(e.pnc,t-e.t);if(e.aqua)aquaFx(e.aqua,t-e.t);if(e.cpop)cpopFx(e.cpop,t-e.t-(e.hit||400)-200);if(e.rech)rechFx(e,t-e.t);if(e.mias!=null)miasFx(e.mias,t-e.t);if(e.msp)mspFx(e.msp,t-e.t)});var fa=FXA;FXA=1;var hasP=function(sp,n){return sp&&sp.some(function(x){return String(x).split('|')[0]===n})};
+function j30Persist(now,t){if(!B)return;if(t!=null&&B.ev)B.ev.forEach(function(e){if(e.lflow)lflowFx(e,t-e.t-(e.hit||400));if(e.pnc)pncFx(e.pnc,t-e.t);if(e.aqua)aquaFx(e.aqua,t-e.t);if(e.cpop)cpopFx(e.cpop,t-e.t-(e.hit||400)-200);if(e.rech)rechFx(e,t-e.t);if(e.mias!=null)miasFx(e.mias,t-e.t);if(e.msp)mspFx(e.msp,t-e.t)});var fa=FXA;FXA=1;var hasP=function(sp,n){return sp&&sp.some(function(x){return String(x).split('|')[0]===n})};
   party.forEach(function(p,k){try{var sp=B.stNow&&B.stNow.p&&B.stNow.p[k];if(!sp||!p.vis)return;var P=posOf(k);if(!P)return;var x=P[0]+(p.lx||0),hy=P[1]-30;
     var M3=hasP(sp,'大三度'),m3=hasP(sp,'小三度');if(M3||m3){var by=hy-10-Math.abs(Math.sin(now/260*Math.PI/1.8))*5;chIv(x+24,by,M3,1,1)}/* 音程拋在頭旁邊 */
     if(hasP(sp,'雙魚撫慰')){var br2=.5+.5*Math.sin(now/400+k);bRing(x,P[1],9+br2*2,'#7fe8ff',.75,.35);bRing(x,P[1],6+br2*1.5,'#c8f6ff',.45,.35);for(var j2=0;j2<3;j2++){var ju=((now/700+j2/3+k*.2)%1),jx=x+(j2-1)*7,jy=P[1]-2-Math.abs(Math.sin(ju*Math.PI))*7;chNote(jx,jy,.9,'#7fe8ff',.85)}}/* 雙魚撫慰：腳下水藍光圈＋跳動的小音符 */
@@ -3440,6 +3440,14 @@ function oakFx(e,d){if(d<0||d>OAK.end)return;var fa=FXA;FXA=1;
     else{var q=d-OAK.hit,v=Math.min(1,q/(OAK.end-OAK.hit)),ev=ease(v),fo=1-v;oakTree(x,base,.88+ev*.8,fo*.5,.7*fo);glowAt(x,base-26,22+ev*30,'rgba(200,255,215,.75)','rgba(30,140,70,.35)',fo);
       for(var r=0;r<14;r++){var ra=r/14*6.283+.2,rl=10+ev*38;bLine(x+Math.cos(ra)*6,base-26+Math.sin(ra)*6,x+Math.cos(ra)*rl,base-26+Math.sin(ra)*rl*.8,r%2?OAKC[2]:OAKC[3],fo*.7,1)}
       bRing(x,base,8+ev*30,OAKC[2],fo*.8,.35);bRing(x,base,4+ev*18,OAKC[3],fo*.6,.35)}});FXA=fa}
+/* 命流：主目標身上拉出綠色、金色兩股交纏的絲線連到其他隊友，光點順著絲線流過去 */
+var LFLOW={grow:260,hold:420,end:760};
+function lflowFx(e,d){if(d<0||d>LFLOW.end)return;var fa=FXA;FXA=1;(e.lflow||[]).forEach(function(L){var A=posOf(L.f);if(!A)return;var ax=A[0],ay=A[1]-16;
+  L.t.forEach(function(k,n){var Bq=posOf(k);if(!Bq)return;var bx=Bq[0],by=Bq[1]-16,dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len,gu=Math.min(1,d/LFLOW.grow),fo=d<LFLOW.hold?1:1-(d-LFLOW.hold)/(LFLOW.end-LFLOW.hold),N=Math.max(8,Math.round(len/1.2)),arc=Math.min(14,len*.18);
+    for(var i=0;i<=N*gu;i++){var u=i/N,bow=Math.sin(u*Math.PI)*arc,cx=ax+dx*u+nx*bow*-.6,cy=ay+dy*u-Math.abs(bow)*.9,w1=Math.sin(u*14-d/60+n)*2.2,w2=-w1;
+      VP(cx+nx*w1,cy+ny*w1,'#3ccf6a',fo*.9);VP(cx+nx*w2,cy+ny*w2,'#ffd060',fo*.9);if(i%5===0)VP(cx,cy,'#f4fff0',fo*.6)}
+    if(gu>=1)for(var j=0;j<3;j++){var pu=((d-LFLOW.grow)/320+j/3)%1,bw=Math.sin(pu*Math.PI)*arc,px=ax+dx*pu+nx*bw*-.6,py=ay+dy*pu-Math.abs(bw)*.9;glowAt(px,py,4,'rgba(220,255,200,.9)','rgba(80,200,110,.4)',fo)}
+    if(d>LFLOW.grow){var hu=Math.min(1,(d-LFLOW.grow)/300);glowAt(bx,by,8+hu*6,'rgba(200,255,200,.6)','rgba(60,180,90,.3)',(1-hu)*fo)}})});FXA=fa}
 /* 橡木之命持續中：深綠色光點在身邊繞圈往上飄 */
 function oakPersist(x,base,now,k){for(var j=0;j<7;j++){var u=((now/1700)+j/7+k*.11)%1,an=j*.9+now/650,rx=10-u*4,px=x+Math.cos(an)*rx,py=base-3-u*30,fr=Math.sin(an)>0,a=Math.sin(u*Math.PI)*(fr?.9:.55);glowAt(px,py,5,'rgba(120,240,150,.8)','rgba(15,110,50,.35)',a);VR(px-.5,py-.5,2,2,OAKC[1],a);VR(px,py,1,1,j%3?OAKC[2]:OAKC[3],a)}}
 /* ===== 冥界使骸（妖術領主 Lv7）===== */

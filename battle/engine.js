@@ -110,7 +110,7 @@
       if (e.condition && /^weapon/.test(e.condition) && e.condition !== ws) return;
       var v = num(e.value);
       if (/^status:/.test(e.condition || '')) { cpas.push({ id: id, k: e.effect, v: v, sts: e.condition.slice(7).split('|').map(function (x) { return x.trim() }).filter(Boolean) }); return } /* 怒戰英豪：condition = status:怒意|戰意，身上有其中一個才算（同一招只算一次） */
-      if (e.trigger || ['revive_self', 'forge_bonus', 'exp_bonus', 'apply_status', 'elem_orb', 'deep_freeze', 'sp_elem', 'crit_wind', 'prey_mark', 'over_grace', 'holy_stack', 'sp_support', 'red_refine', 'eq_exchange', 'arc_barrier', 'wpn_infuse', 'arc_burst', 'lushan', 'st_immune', 'preheat_atk', 'cd_ramp', 'leaf_turn', 'pg_turn', 'blood_oath', 'rune_sonata', 'rune_amp', 'pisces_noc', 'virgo_conc', 'cancer_bub', 'rift_echo', 'curse_burst', 'verdict_scale', 'judge_shift', 'twin_aura', 'tri_stance', 'hundred_mark'].indexOf(e.effect) >= 0) { special.push({ id: id, k: e.effect, v: v, ch: num(e.trigger_chance) || 1, tr: e.trigger, st: e.status_name, turns: e.turns, cond: e.condition, el: e.element, dt: e.dmg_type, tg: e.target }); return }
+      if (e.trigger || ['revive_self', 'forge_bonus', 'exp_bonus', 'apply_status', 'elem_orb', 'deep_freeze', 'sp_elem', 'crit_wind', 'prey_mark', 'over_grace', 'holy_stack', 'sp_support', 'red_refine', 'eq_exchange', 'arc_barrier', 'wpn_infuse', 'arc_burst', 'lushan', 'st_immune', 'preheat_atk', 'cd_ramp', 'leaf_turn', 'pg_turn', 'blood_oath', 'rune_sonata', 'rune_amp', 'pisces_noc', 'virgo_conc', 'cancer_bub', 'rift_echo', 'curse_burst', 'verdict_scale', 'judge_shift', 'twin_aura', 'tri_stance', 'hundred_mark', 'life_flow'].indexOf(e.effect) >= 0) { special.push({ id: id, k: e.effect, v: v, ch: num(e.trigger_chance) || 1, tr: e.trigger, st: e.status_name, turns: e.turns, cond: e.condition, el: e.element, dt: e.dmg_type, tg: e.target }); return }
       self[e.effect] = (self[e.effect] || 0) + v;
       if (e.target === 'ally_all' || e.effect === 'curse_field') aura.push({ id: id, k: e.effect, v: v }); /* curse_field：亡咒法陣，作用在敵人身上的靈氣 */
       else if (['lifesteal', 'extra_dmg', 'heal_echo', 'auto_cleanse'].indexOf(e.effect) >= 0) special.push({ id: id, k: e.effect, v: v, el: e.element, dt: e.dmg_type });
@@ -509,6 +509,11 @@
     /* 獵物標記：t 身上由 u 標記的（每個獵人各算各的），回傳增傷值 */
     function preyV(t, u) { var s = t.st.filter(function (q) { return !q.paused && q.src === u && q.rows.some(function (r) { return r.k === 'prey' }) })[0]; return s ? (s.rows.filter(function (r) { return r.k === 'prey' })[0].v || 0.15) : 0 }
     /* 樞機神使：技能治療（過量恩典：溢出轉神聖護盾，上限目標最大生命 35%、3 回合）；u._didHeal 給聖光蓄能判斷 */
+    /* 命流（綴命祭祀 Lv5）：自己主動施放單體治療時，把完整治療量（含暴擊、不扣溢出）的 value 比例分給其他每位隊友（含自己），不再吃受治療加成 */
+    function lifeFlow(u, mt, v, e) { var lf = u.special && u.special.filter(function (x) { return x.k === 'life_flow' })[0]; if (!lf || !e || !mt || !(v > 0)) return;
+      var amt = v * (lf.v || 0.25), out = [], to = [];
+      friends(u).forEach(function (f) { if (f === mt || f.dead || banished(f)) return; NC = { h: 1 }; var g = heal(u, f, amt, e, true); NC = null; if (g) { out.push(f.name + ' 恢復 ' + g); addStat(e, u, 'heal', g, '命流') } if (f.side === 'p') to.push(f.i) });
+      if (out.length) e.txt += '，命流 → ' + out.join('、'); if (mt.side === 'p' && to.length) (e.lflow = e.lflow || []).push({ f: mt.i, t: to }) }
     function skHeal(u, t, v, e) { if (t.dead) return 0; var want = healCalc(t, v), got = heal(u, t, v); u._didHeal = 1; var og = u.special && u.special.filter(function (x) { return x.k === 'over_grace' })[0], over = want - got;
       if (og && over > 0 && !t.dead) { var cap = Math.round(t.b.mhp * (og.v || 0.35)), sh = t.st.filter(function (q) { return q.n === '神聖護盾' && !q.paused })[0];
         if (sh) { sh.shield = Math.min(cap, (sh.shield || 0) + over); sh.turns = 3; sh.fresh = t === nowAct } else if (applyStatus(u, t, '神聖護盾', 3, 1, null)) { sh = t.st.filter(function (q) { return q.n === '神聖護盾' })[0]; if (sh) sh.shield = Math.min(cap, over) }
@@ -1619,7 +1624,7 @@
           if (base > 0) {
             var c = RND() < stat(u, 'crit'), v = stat(u, 'matk') * base * (1 + u.b.heal) * (c ? 1 + stat(u, 'cdmg') : 1);
             if (bonus.heal_if_hot && hasHot(t)) v *= 1 + num(bonus.heal_if_hot.value);
-            cal += healCalc(t, v); NC = { c: c }; var got = skHeal(u, t, v, e); tot += got; amtList.push(t.name + (got ? (c ? ' 暴擊！' : ' ') + '恢復 ' + got : ' 生命已滿')); addStat(e, u, 'heal', got, sk.n);
+            cal += healCalc(t, v); NC = { c: c }; var got = skHeal(u, t, v, e); tot += got; amtList.push(t.name + (got ? (c ? ' 暴擊！' : ' ') + '恢復 ' + got : ' 生命已滿')); addStat(e, u, 'heal', got, sk.n); if (tg.length === 1 && (sk.t === 'ally_single' || sk.t === 'self')) { NC = null; if (amtList.length) { e.txt += '，' + amtList.join('，'); amtList = [] } lifeFlow(u, t, v, e) } /* 命流 */
           }
         });
         if (amtList.length) e.txt += '，' + amtList.join('，');
@@ -1681,6 +1686,7 @@
           else if (r.base === 'mhp') v = num(r.value) * t.b.mhp; /* 照目標最大生命的比例（褪皮），不擲暴擊 */
           else { c = RND() < stat(u, 'crit'); v = num(r.value) * (r.base === 'p_atk' ? stat(u, 'patk') : stat(u, 'matk')) * (1 + u.b.heal) * (c ? 1 + stat(u, 'cdmg') : 1) }
           cal += healCalc(t, v); var got = heal(u, t, v); tot += got; if (got) { out.push(t.name + (c ? ' 暴擊！' : ' ') + '恢復 ' + got); addStat(e, u, 'heal', got, sk.n) }
+          if (who.length === 1 && r.base !== 'sacrificed_hp' && (r.target === 'ally_single' || r.target === 'self' || (r.target === 'target' && tg.length === 1))) { if (out.length) { e.txt += '，' + out.join('，'); out = [] } lifeFlow(u, t, v, e) } /* 命流：單體治療（祕法共振這類附帶的也算） */
         });
         if (out.length) e.txt += '，' + out.join('，');
         if ((tot > 0 || cal > 0) && r.base !== 'sacrificed_hp') echo(u, tot, e, cal);
