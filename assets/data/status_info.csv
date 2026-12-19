@@ -616,3 +616,8 @@ status_name,polarity,effect,value,base,element,dmg_type,status_desc
 黑刺李之命,debuff,no_dispel,1,,,,
 黑刺李之命,debuff,fate,1,,,,
 黑刺李之命,debuff,fate_aoe,1.2,,nature,m,
+接骨木之命,debuff,dmg_taken_rate,0.1,,,,凶命：受到的傷害 +10%、受到的治療 −50%，直到被替換或引爆；被其他凶命替換時獻祭（施法者全隊恢復施法者 50% 魔攻的生命）
+接骨木之命,debuff,heal_taken_rate,-0.5,,,,
+接骨木之命,debuff,no_dispel,1,,,,
+接骨木之命,debuff,fate,1,,,,
+接骨木之命,debuff,fate_heal,0.5,,,,

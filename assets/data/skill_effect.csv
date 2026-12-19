@@ -882,3 +882,5 @@ skill641,命羅網織,passive,,,,,fate_web,0.15,,,,,,0.03
 skill642,黑刺李之命,status,黑刺李之命,enemy_single,999,1,,,,,,,,
 skill643,天命祭儀,fate_rite,,self,,,,1,,,,,,
 skill643,天命祭儀,use_if,,,,,fate_min,2,,,,,,
+skill644,接骨木之呪,reaction,,attacker,,,counter,1,m_atk,nature,m,hit_any,0.2,
+skill644,接骨木之呪,reaction,接骨木之命,attacker,999,,apply_status,,,,,,,on_hit

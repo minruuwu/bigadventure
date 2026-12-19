@@ -359,6 +359,8 @@
     function fateBurst(of, tgt, e) { var r = of.rows.filter(function (q) { return q.k === 'fate' })[0]; if (!r || tgt.dead) return;
       if (e) { e.txt += '，' + tgt.name + ' 的「' + of.n + '」獻祭了'; (e.fbur = e.fbur || []).push([tgt.side, tgt.i, of.n]) }
       var ar = of.rows.filter(function (q) { return q.k === 'fate_aoe' })[0]; if (ar && of.src) FBQ.push([of.src, tgt.side, ar.v, ar.el || '', of.n]); /* 凶命獻祭：全場敵人受傷（行動結束後結算） */
+      var hr = of.rows.filter(function (q) { return q.k === 'fate_heal' })[0]; /* 接骨木之祭：施法者全隊恢復魔攻 v 倍的生命 */
+      if (hr && of.src && !of.src.dead) { var amt = stat(of.src, 'matk') * (hr.v || 0.5), hl = []; friends(of.src).forEach(function (f) { var g = heal(of.src, f, amt, e); if (g > 0) hl.push(f.name + ' 恢復 ' + g) }); if (e) { e.txt += '，「' + of.n.replace('之命', '之祭') + '」' + (hl.length ? ' → ' + hl.join('、') : '：全隊生命已滿'); (e.fheal = e.fheal || []).push(of.src.side) } }
       if (r.base) applyStatus(of.src || tgt, tgt, r.base, 2, 1, e, null, true) }
     var FBQ = [];
     function fateFlush() { if (!FBQ.length) return; var L = FBQ; FBQ = []; L.forEach(function (q) { var u = q[0]; if (u.dead) return; var side = q[1], pool = (side === 'm' ? M : P).filter(function (o) { return !o.dead && o.hp > 0 && !banished(o) && !swallowed(o) }); if (!pool.length) return;
