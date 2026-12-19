@@ -610,3 +610,9 @@ status_name,polarity,effect,value,base,element,dmg_type,status_desc
 冬青之命,buff,fate,1,冬青之祭,,,
 冬青之祭,buff,shield,1,m_atk,,,冬青之命獻祭：吸收施法者魔法攻擊力 100% 的物理與魔法傷害
 命羅網織,buff,,,,,,場上每有一個命格：魔攻 +15%、物理與魔法減傷 +3%（數字是目前場上的命格數）
+黑刺李之命,debuff,nature_res_rate,-0.25,,,,凶命：自然抗性 −25%、魔法減傷 −15%，每回合受到施法者 20% 魔攻的自然傷害，直到被替換或引爆；被其他凶命替換時獻祭（全場敵人受到施法者 1.2 倍魔攻自然傷害）
+黑刺李之命,debuff,m_reduce_rate,-0.15,,,,
+黑刺李之命,debuff,dot,0.2,m_atk,nature,m,
+黑刺李之命,debuff,no_dispel,1,,,,
+黑刺李之命,debuff,fate,1,,,,
+黑刺李之命,debuff,fate_aoe,1.2,,nature,m,

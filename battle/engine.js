@@ -356,9 +356,15 @@
     /* --- 狀態 --- */
     function capFire(tgt, list, e) { String(list).split('|').forEach(function (nm) { if (nm && applyStatus(tgt, tgt, nm, 3, 1, null) && e) e.txt += '，' + tgt.name + ' 進入「' + nm + '」' }) }
     /* 命格獻祭：發動 fate 那一行 base 寫的獻祭狀態（2 回合） */
-    function fateBurst(of, tgt, e) { var r = of.rows.filter(function (q) { return q.k === 'fate' })[0]; if (!r || !r.base || tgt.dead) return;
+    function fateBurst(of, tgt, e) { var r = of.rows.filter(function (q) { return q.k === 'fate' })[0]; if (!r || tgt.dead) return;
       if (e) { e.txt += '，' + tgt.name + ' 的「' + of.n + '」獻祭了'; (e.fbur = e.fbur || []).push([tgt.side, tgt.i, of.n]) }
-      applyStatus(of.src || tgt, tgt, r.base, 2, 1, e, null, true) }
+      var ar = of.rows.filter(function (q) { return q.k === 'fate_aoe' })[0]; if (ar && of.src) FBQ.push([of.src, tgt.side, ar.v, ar.el || '', of.n]); /* 凶命獻祭：全場敵人受傷（行動結束後結算） */
+      if (r.base) applyStatus(of.src || tgt, tgt, r.base, 2, 1, e, null, true) }
+    var FBQ = [];
+    function fateFlush() { if (!FBQ.length) return; var L = FBQ; FBQ = []; L.forEach(function (q) { var u = q[0]; if (u.dead) return; var side = q[1], pool = (side === 'm' ? M : P).filter(function (o) { return !o.dead && o.hp > 0 && !banished(o) && !swallowed(o) }); if (!pool.length) return;
+        var e = line({ side: u.side, a: u.i, sk: 'fate_burst', ty: 'damage', thornB: 1, tg: pool.map(function (o) { return o.i }), txt: u.name + ' 的「' + q[4] + '」獻祭爆發' });
+        var sk = { id: 'fate_burst', n: q[4].replace('之命', '之祭'), t: 'enemy_all', p: '', ty: 'damage', kind: 'summon', parts: [{ d: 'm', e: q[3], r: q[2] }], hits: 1, sp: 0, cdN: 0 }; if (!D.EFF.fate_burst) D.EFF.fate_burst = [];
+        doSkill(u, sk, pool, e); if (e._x) { e.txt += '，' + e._x.join('，'); delete e._x } e.hp = hpSnap() }) }
     function applyStatus(src, tgt, name, turns, chance, e, skName, sure) {
       var def = D.STS[name]; if (!def || tgt.dead) return false;
       /* 吞噬：只吞玩家；一隻怪肚子裡同時只能有一個人；已經在肚子裡的人什麼狀態都上不了 */
@@ -463,6 +469,7 @@
       if (pick === 'boss_debuff') { var bl2 = list.filter(function (x) { return x.boss }); if (bl2.length) return bl2.reduce(function (b, x) { return x.hp > b.hp ? x : b }); var mx = Math.max.apply(null, list.map(function (x) { return debuffs(x).length })); return pickOne(list.filter(function (x) { return debuffs(x).length === mx })) } /* 質量崩解：優先打王，沒有王打負面狀態最多的 */
       if (pick === 'prefer_hunt') { var hf = list.filter(function (x) { return x.st && x.st.some(function (q) { return !q.paused && q.rows.some(function (r) { return r.k === 'hunt_flag' }) }) }); if (hf.length) return hf.reduce(function (b, x) { return x.hp > b.hp ? x : b }) } /* 審判之槍：優先打插著戰旗的目標 */
       if (pick === 'most_debuff') { var md = Math.max.apply(null, list.map(function (x) { return debuffs(x).length })); return list.filter(function (x) { return debuffs(x).length === md }).reduce(function (b, x) { return x.hp > b.hp ? x : b }) } /* 死魂收割：負面最多的，一樣多打血最多的 */
+      if (pick === 'fate_enemy') { var nf2 = list.filter(function (x) { return !x.st.some(function (q) { return q.rows.some(function (r) { return r.k === 'fate' }) }) }); return (nf2.length ? nf2 : list).reduce(function (b, x) { return x.hp > b.hp ? x : b }) } /* 黑刺李之命：先打還沒有凶命、血最多的敵人 */
       if (pick === 'fate_target') { var nf = list.filter(function (x) { return !x.st.some(function (q) { return q.rows.some(function (r) { return r.k === 'fate' }) }) }); /* 橡木之命：先給還沒有命格、攻擊力最高的隊友；大家都有就給血量比例最低的 */
         if (nf.length) return nf.reduce(function (b, x) { return Math.max(stat(x, 'patk'), stat(x, 'matk')) > Math.max(stat(b, 'patk'), stat(b, 'matk')) ? x : b });
         return list.reduce(function (b, x) { return x.hp / x.b.mhp < b.hp / b.b.mhp ? x : b }, list[0]) }
@@ -952,7 +959,7 @@
         if (s.paused) return;
         s.rows.forEach(function (r) {
           if (r.k === 'dot' && r.amt) { var red = r.dt === 'm' ? stat(u, 'mred') : stat(u, 'pred'), v = Math.max(1, Math.round(r.amt * (1 - Math.min(red, 0.9)) * (1 - Math.min(resOf(u, r.el), 0.9)) * (1 + sv(u, 'dmg_taken_rate') + curseField(u))));
-            NC = { el: r.el || '', dt: r.dt }; var real = hurt(u, v, s.src, true); tick.push('「' + s.n + '」' + real + ' 傷害'); if (s.n === '死氣') e.mias = u.i; /* 死氣：畫面上死霧閃一下 */ addStat(e, s.src, 'dmg', real, s.n); addStat(e, u, 'taken', real, s.n);
+            NC = { el: r.el || '', dt: r.dt }; var real = hurt(u, v, s.src, true); tick.push('「' + s.n + '」' + real + ' 傷害'); if (s.n === '死氣') e.mias = u.i; if (s.rows.some(function (q) { return q.k === 'fate' })) e.thornT = [u.side, u.i]; /* 凶命扣血：畫面上荊棘環收緊 */ /* 死氣：畫面上死霧閃一下 */ addStat(e, s.src, 'dmg', real, s.n); addStat(e, u, 'taken', real, s.n);
             if (s.rows.some(function (q) { return q.k === 'drain' }) && !s.src.dead) { NC = { ls: 1 }; var g = heal(s.src, s.src, real, null, true); if (g) { addStat(e, s.src, 'heal', g, s.n); (e.drain = e.drain || []).push([s.src.side, s.src.i]) } } }
           if (r.k === 'deathcurse') { var dl = Math.max(1, Math.round(u.b.mhp * (r.v || 0.1))); NC = { el: '', dt: 'm' }; var rdl = hurt(u, dl, s.src, true); tick.push('「' + s.n + '」失去 ' + rdl + ' 生命'); addStat(e, s.src, 'dmg', rdl, s.n); addStat(e, u, 'taken', rdl, s.n) } /* 死之詛咒：每回合失去最大生命的 v */
           if (r.k === 'hot' && r.amt) { var h = heal(s.src, u, r.amt); if (h) { tick.push('「' + s.n + '」恢復 ' + h); addStat(e, s.src, 'heal', h, s.n) } }
@@ -1054,6 +1061,7 @@
       chordCheck(u);
       riftFlush();
       curseFlush();
+      fateFlush(); /* 凶命獻祭 */
       nwrTurn(u); /* 冥界使骸：召喚者行動結束後出手 */
       /* 翠嵐順風：這次行動結束後立刻再行動一次（插在行動順序裡自己的下一位） */
       if (u._again) { u._again = false; var j9 = curOrder ? curOrder.lastIndexOf(u) : -1; if (j9 >= 0 && !u.dead) { curOrder.splice(j9 + 1, 0, u); u._xtra = true } }
