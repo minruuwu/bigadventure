@@ -7,7 +7,7 @@
 (function (root) {
   'use strict';
   var RND = Math.random;
-  var VJ = { atk: 0.02, res: 0.02, red: 0.02, cd: 0.15, dmg: 0.01, aOut: 0.15, aRed: 0.15, aRes: 0.3 }, VJN = { holy: '聖裁型態', sin: '斷罪型態', div: '神罰型態' }; /* 罪罰聖誡 */
+  var VJ = { atk: 0.04, res: 0.02, red: 0.02, cd: 0.3, dmg: 0.01, aOut: 0.15, aRed: 0.15, aRes: 0.3 }, VJN = { holy: '聖裁型態', sin: '斷罪型態', div: '神罰型態' }; /* 罪罰聖誡 */
   var ELS = ['fire', 'frost', 'lightning', 'wind', 'nature', 'light', 'dark'];
   var ELN = { fire: '火焰', frost: '冰霜', lightning: '雷電', wind: '疾風', nature: '自然', light: '光明', dark: '黑暗' };
   var CONTROL = { stun: 1, sleep: 1, confuse: 1, seal: 1, petrify: 1, charm: 1, banish: 1 };
