@@ -874,7 +874,7 @@ skill635,百鬼之印,passive,,,,,hundred_mark,0.05,,,,,,5
 skill636,神嵐‧斬鐮鼬,bonus,,,,,split_parts,,,,,,,
 skill637,百鬼夜行‧禍夢斬,bonus,,,,,seg_split,0.2|0.2|0.2|0.2|0.2|0.2|0.2|0.2|2,,,,,,
 skill637,百鬼夜行‧禍夢斬,bonus,,,,,exec_last,0.5,,,,,,0.3
-skill638,橡木之命,status,橡木之命,target,999,1,,,,,,,,
+skill638,橡樹之命,status,橡樹之命,target,999,1,,,,,,,,
 skill639,命力分流,passive,,,,,life_flow,0.25,,,,,,
 skill640,冬青之命,cleanse,,target,,,debuff,all,,,,,,
 skill640,冬青之命,status,冬青之命,target,999,1,,,,,,,,
@@ -885,4 +885,4 @@ skill643,天命祭儀,use_if,,,,,fate_min,2,,,,,,
 skill644,接骨木之呪,reaction,,attacker,,,counter,1,m_atk,nature,m,hit_any,0.2,
 skill644,接骨木之呪,reaction,接骨木之命,attacker,999,,apply_status,,,,,,,on_hit
 skill645,凝時命定,passive,,,,,fate_keep,0.35,,,,,,
-skill646,樺木之命,status,樺木之命,target,999,1,,,,,,,,
+skill646,白樺之命,status,白樺之命,target,999,1,,,,,,,,

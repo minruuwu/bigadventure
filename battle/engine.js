@@ -361,7 +361,7 @@
       var ar = of.rows.filter(function (q) { return q.k === 'fate_aoe' })[0]; if (ar && of.src) FBQ.push([of.src, tgt.side, ar.v, ar.el || '', of.n]); /* 凶命獻祭：全場敵人受傷（行動結束後結算） */
       var hr = of.rows.filter(function (q) { return q.k === 'fate_heal' })[0]; /* 接骨木之祭：施法者全隊恢復魔攻 v 倍的生命 */
       if (hr && of.src && !of.src.dead) { var amt = stat(of.src, 'matk') * (hr.v || 0.5), hl = []; friends(of.src).forEach(function (f) { var g = heal(of.src, f, amt, e); if (g > 0) hl.push(f.name + ' 恢復 ' + g) }); if (e) { e.txt += '，「' + of.n.replace('之命', '之祭') + '」' + (hl.length ? ' → ' + hl.join('、') : '：全隊生命已滿'); (e.fheal = e.fheal || []).push(of.src.side) } }
-      var sr = of.rows.filter(function (q) { return q.k === 'fate_self' })[0]; /* 樺木之祭：宿主恢復最大生命 v、解除 1 個負面 */
+      var sr = of.rows.filter(function (q) { return q.k === 'fate_self' })[0]; /* 白樺之祭：宿主恢復最大生命 v、解除 1 個負面 */
       if (sr) { var g2 = heal(of.src || tgt, tgt, tgt.b.mhp * (sr.v || 0.2), e, true), dd2 = debuffs(tgt).filter(function (q) { return !q.swal && !q.banish && !q.rows.some(function (x) { return x.k === 'no_dispel' }) }), cl2 = dd2.length ? dd2[dd2.length - 1] : null; if (cl2) removeStatus(tgt, cl2); if (e) e.txt += '，「' + of.n.replace('之命', '之祭') + '」 → ' + tgt.name + (g2 ? ' 恢復 ' + g2 : ' 生命已滿') + (cl2 ? '、解除「' + cl2.n + '」' : '') }
       if (r.base) applyStatus(of.src || tgt, tgt, r.base, 2, 1, e, null, true) }
     var FBQ = [];
@@ -400,7 +400,7 @@
       if (capR) { var same = tgt.st.filter(function (x) { return x.n === name }); if (same.length >= (capR.v | 0)) { same.sort(function (p1, p2) { return p1.turns - p2.turns }); same[0].turns = t; same[0].fresh = tgt === nowAct; if (capR.base) capFire(tgt, capR.base, e); return true } } /* 疊層上限（預熱 3 層、光明 3 層）：滿了就刷新最舊的那層 */
       /* 命格（綴命祭祀）：每人同時只有一個命格；附上同一個只刷新，換成別的命格時舊的先獻祭（發動它的獻祭效果）再拿掉 */
       if (def.rows.some(function (r) { return r.k === 'fate' })) { var of9 = tgt.st.filter(function (q) { return q.rows.some(function (r) { return r.k === 'fate' }) })[0];
-        if (of9) { tgt.st.splice(tgt.st.indexOf(of9), 1); if (of9.n !== name) fateBurst(of9, tgt, e) } }
+        if (of9) tgt.st.splice(tgt.st.indexOf(of9), 1) } /* 被不同命格替換：舊命格直接消失（只有天命祭儀才會獻祭） */
       var old = null; if (!def.rows.some(function (r) { return r.k === 'each' })) tgt.st.forEach(function (s) { if (s.n === name && s.src === src) old = s }); /* each：每層各自計時（風勢），每次都多一個 */
       var rows = def.rows.filter(function (r) { return !(r.base === 'not_boss' && tgt.boss) /* 縛風：王不吃命中下降 */ }).map(function (r) {
         var o = { k: r.k, v: r.v, el: r.el, dt: r.dt }; if (r.k === 'st_ward' || r.k === 'fate') o.base = r.base;
@@ -459,7 +459,7 @@
       if (t === 'ally_all') return A;
       if (t === 'ally_others') return A.filter(function (x) { return x !== u });
       if (t === 'ally_single') { if (sk.p === 'fate_cleanse') { var Dq = A.filter(function (x) { return debuffs(x).some(function (q) { return !q.swal && !q.banish && !q.rows.some(function (r) { return r.k === 'no_dispel' }) }) }); if (Dq.length) { var mxd = Math.max.apply(null, Dq.map(function (x) { return debuffs(x).length })); return [choose(Dq.filter(function (x) { return debuffs(x).length === mxd }), 'lowest_hp', stn)] } var A4 = A.filter(function (x) { return x !== u }); return [choose(A4.length ? A4 : A, 'fate_target', stn)] } /* 冬青之命：先給負面最多的人（含自己），沒人有負面就照命格的選法 */ if (sk.p === 'fate_target') { var A3 = A.filter(function (x) { return x !== u }); if (A3.length) return [choose(A3, sk.p, stn)] } /* 命格：優先給自己以外的隊友（補師自己魔攻高，不然常常給到自己） */ return A.length ? [choose(A, sk.p, stn)] : [] }
-      if (t === 'ally_any') { var DA = (u.side === 'p' ? P : M).filter(function (x) { return x.dead && !x.summoned }); if (DA.length) return [DA.reduce(function (a, b) { return (b._dt || 0) < (a._dt || 0) ? b : a })]; if (!A.length) return []; var nfA = A.filter(function (x) { return !x.st.some(function (q) { return q.rows.some(function (r) { return r.k === 'fate' }) }) }); return [(nfA.length ? nfA : A).reduce(function (a, b) { return b.hp / b.b.mhp < a.hp / a.b.mhp ? b : a })] } /* 樺木之命：有人倒下先救最早倒下的；否則沒有命格、生命比例最低的 */
+      if (t === 'ally_any') { var DA = (u.side === 'p' ? P : M).filter(function (x) { return x.dead && !x.summoned }); if (DA.length) return [DA.reduce(function (a, b) { return (b._dt || 0) < (a._dt || 0) ? b : a })]; if (!A.length) return []; var nfA = A.filter(function (x) { return !x.st.some(function (q) { return q.rows.some(function (r) { return r.k === 'fate' }) }) }); return [(nfA.length ? nfA : A).reduce(function (a, b) { return b.hp / b.b.mhp < a.hp / a.b.mhp ? b : a })] } /* 白樺之命：有人倒下先救最早倒下的；否則沒有命格、生命比例最低的 */
       if (t === 'ally_dead') { var DD = (u.side === 'p' ? P : M).filter(function (x) { return x.dead && !x.summoned }); return DD.length ? [DD.reduce(function (a, b) { return (b._dt || 0) < (a._dt || 0) ? b : a })] : [] } /* 復生術：陣亡的隊友 */
       if (t === 'ally_other_single') { var A2 = A.filter(function (x) { return x !== u && !x.dead }); return A2.length ? [choose(A2, sk.p, stn)] : [] } /* 自己以外的一名同伴（牧羊權柄） */
       if (t === 'enemy_single') {
@@ -475,7 +475,7 @@
       if (pick === 'prefer_hunt') { var hf = list.filter(function (x) { return x.st && x.st.some(function (q) { return !q.paused && q.rows.some(function (r) { return r.k === 'hunt_flag' }) }) }); if (hf.length) return hf.reduce(function (b, x) { return x.hp > b.hp ? x : b }) } /* 審判之槍：優先打插著戰旗的目標 */
       if (pick === 'most_debuff') { var md = Math.max.apply(null, list.map(function (x) { return debuffs(x).length })); return list.filter(function (x) { return debuffs(x).length === md }).reduce(function (b, x) { return x.hp > b.hp ? x : b }) } /* 死魂收割：負面最多的，一樣多打血最多的 */
       if (pick === 'fate_enemy') { var nf2 = list.filter(function (x) { return !x.st.some(function (q) { return q.rows.some(function (r) { return r.k === 'fate' }) }) }); return (nf2.length ? nf2 : list).reduce(function (b, x) { return x.hp > b.hp ? x : b }) } /* 黑刺李之命：先打還沒有凶命、血最多的敵人 */
-      if (pick === 'fate_target') { var nf = list.filter(function (x) { return !x.st.some(function (q) { return q.rows.some(function (r) { return r.k === 'fate' }) }) }); /* 橡木之命：先給還沒有命格、攻擊力最高的隊友；大家都有就給血量比例最低的 */
+      if (pick === 'fate_target') { var nf = list.filter(function (x) { return !x.st.some(function (q) { return q.rows.some(function (r) { return r.k === 'fate' }) }) }); /* 橡樹之命：先給還沒有命格、攻擊力最高的隊友；大家都有就給血量比例最低的 */
         if (nf.length) return nf.reduce(function (b, x) { return Math.max(stat(x, 'patk'), stat(x, 'matk')) > Math.max(stat(b, 'patk'), stat(b, 'matk')) ? x : b });
         return list.reduce(function (b, x) { return x.hp / x.b.mhp < b.hp / b.b.mhp ? x : b }, list[0]) }
       if (pick === 'lowest_hp') return list.reduce(function (b, x) { return x.hp / x.b.mhp < b.hp / b.b.mhp ? x : b }, list[0]);
@@ -1631,7 +1631,7 @@
         tg.forEach(function (t) { if (!t.dead) return; u._didHeal = 1; t.dead = false; t.undead = null; revive(t, sk.parts[0] ? sk.parts[0].r : (num(sk.raw && sk.raw.part1_ratio) || 0.25) /* 幻獸森靈輝光只填比例沒填傷害類型 */, sk.n, null); e.txt += '，' + t.name + ' 復活了（' + t.hp + ' 生命）'; (e.rev = e.rev || []).push([t.side, t.i]) });
         e.hp = hpSnap();
       } else if (sk.ty === 'heal') {
-        if (sk.t === 'ally_any') tg.forEach(function (t) { if (!t.dead) return; t.dead = false; t.undead = null; revive(t, num(sk.raw && sk.raw.part2_ratio) || 0.25, sk.n, null); e.txt += '，' + t.name + ' 復活了（' + t.hp + ' 生命）'; (e.rev = e.rev || []).push([t.side, t.i]) }); /* 樺木之命：倒下的先復活，再照常補血 */
+        if (sk.t === 'ally_any') tg.forEach(function (t) { if (!t.dead) return; t.dead = false; t.undead = null; revive(t, num(sk.raw && sk.raw.part2_ratio) || 0.25, sk.n, null); e.txt += '，' + t.name + ' 復活了（' + t.hp + ' 生命）'; (e.rev = e.rev || []).push([t.side, t.i]) }); /* 白樺之命：倒下的先復活，再照常補血 */
         var amtList = [], tot = 0, cal = 0;
         if (bonus.bounce) { /* 律令：恩澤：治療鍊在我方隨機彈跳，每下補一次、解除最新的一個負面（不能驅散的跳過） */ var bseq = [], bN = num(bonus.bounce.value) || 6, base0 = sk.parts[0] ? sk.parts[0].r : 0.3;
           for (var bq = 0; bq < bN; bq++) { var al = friends(u).filter(function (x) { return !x.dead && !banished(x) }); if (!al.length) break; var bt = pickOne(al); bseq.push(bt.i); var c0 = RND() < stat(u, 'crit'), v0 = stat(u, 'matk') * base0 * (1 + u.b.heal) * (c0 ? 1 + stat(u, 'cdmg') : 1); NC = { c: c0, h: bq }; cal += healCalc(bt, v0); var g0 = skHeal(u, bt, v0, e); tot += g0; addStat(e, u, 'heal', g0, sk.n);
