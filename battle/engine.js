@@ -445,7 +445,7 @@
       if (t === 'enemy_all') return targetable(F, { parts: [{ d: 'm' }] }); /* 全體招式照樣打到放逐中的（物理部分會顯示無效） */
       if (t === 'ally_all') return A;
       if (t === 'ally_others') return A.filter(function (x) { return x !== u });
-      if (t === 'ally_single') { if (sk.p === 'fate_target') { var A3 = A.filter(function (x) { return x !== u }); if (A3.length) return [choose(A3, sk.p, stn)] } /* 命格：優先給自己以外的隊友（補師自己魔攻高，不然常常給到自己） */ return A.length ? [choose(A, sk.p, stn)] : [] }
+      if (t === 'ally_single') { if (sk.p === 'fate_cleanse') { var Dq = A.filter(function (x) { return debuffs(x).some(function (q) { return !q.swal && !q.banish && !q.rows.some(function (r) { return r.k === 'no_dispel' }) }) }); if (Dq.length) { var mxd = Math.max.apply(null, Dq.map(function (x) { return debuffs(x).length })); return [choose(Dq.filter(function (x) { return debuffs(x).length === mxd }), 'lowest_hp', stn)] } var A4 = A.filter(function (x) { return x !== u }); return [choose(A4.length ? A4 : A, 'fate_target', stn)] } /* 冬青之命：先給負面最多的人（含自己），沒人有負面就照命格的選法 */ if (sk.p === 'fate_target') { var A3 = A.filter(function (x) { return x !== u }); if (A3.length) return [choose(A3, sk.p, stn)] } /* 命格：優先給自己以外的隊友（補師自己魔攻高，不然常常給到自己） */ return A.length ? [choose(A, sk.p, stn)] : [] }
       if (t === 'ally_dead') { var DD = (u.side === 'p' ? P : M).filter(function (x) { return x.dead && !x.summoned }); return DD.length ? [DD.reduce(function (a, b) { return (b._dt || 0) < (a._dt || 0) ? b : a })] : [] } /* 復生術：陣亡的隊友 */
       if (t === 'ally_other_single') { var A2 = A.filter(function (x) { return x !== u && !x.dead }); return A2.length ? [choose(A2, sk.p, stn)] : [] } /* 自己以外的一名同伴（牧羊權柄） */
       if (t === 'enemy_single') {

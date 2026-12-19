@@ -604,3 +604,8 @@ status_name,polarity,effect,value,base,element,dmg_type,status_desc
 橡木之命,buff,fate,1,橡木之祭,,,
 橡木之祭,buff,p_damage_rate,0.15,,,,橡木之命獻祭：物理、魔法增傷 +15%
 橡木之祭,buff,m_damage_rate,0.15,,,,
+冬青之命,buff,p_reduce_rate,0.2,,,,命格：物理、魔法減傷 +20%，直到被替換或引爆；被其他命格替換時獻祭（宿主獲得施法者魔攻 100% 的護盾 2 回合）
+冬青之命,buff,m_reduce_rate,0.2,,,,
+冬青之命,buff,no_dispel,1,,,,
+冬青之命,buff,fate,1,冬青之祭,,,
+冬青之祭,buff,shield,1,m_atk,,,冬青之命獻祭：吸收施法者魔法攻擊力 100% 的物理與魔法傷害

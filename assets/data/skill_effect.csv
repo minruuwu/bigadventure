@@ -876,3 +876,5 @@ skill637,百鬼夜行‧禍夢斬,bonus,,,,,seg_split,0.2|0.2|0.2|0.2|0.2|0.2|0.
 skill637,百鬼夜行‧禍夢斬,bonus,,,,,exec_last,0.5,,,,,,0.3
 skill638,橡木之命,status,橡木之命,target,999,1,,,,,,,,
 skill639,命流,passive,,,,,life_flow,0.25,,,,,,
+skill640,冬青之命,cleanse,,target,,,debuff,all,,,,,,
+skill640,冬青之命,status,冬青之命,target,999,1,,,,,,,,
