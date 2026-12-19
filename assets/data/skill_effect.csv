@@ -657,7 +657,7 @@ skill517,精靈真儀,status,雷電詛咒,enemy_all,3,1,,,,,,,,before
 skill517,精靈真儀,bonus,,,,,split_parts,,,,,,,
 skill518,風烈矢,status,風勢,self,4,1,,,,,,,,
 skill519,順風獵殺,passive,,,,,crit_wind,1,,,,,,
-skill520,風靈驟雨,bonus,,,,,wind_stack_dmg,0.1,,,,,,0.5
+skill520,風靈驟雨,bonus,,,,,wind_stack_dmg,0.1,,,,,,0.7
 skill521,獵物標記,passive,,,,,prey_mark,0.15,,,,,,
 skill522,颶光汲取,heal,,self,,,,0.05,mhp,,,,,
 skill522,颶光汲取,status,颶光,self,4,1,,,,,,,,
