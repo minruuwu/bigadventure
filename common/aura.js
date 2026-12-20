@@ -23,7 +23,7 @@
   function ids(p) {
     if (!p) return [];
     var lv = Math.max(1, p.lv | 0 || 1), jl = p.jobLv || {}, pas = (p.skills && Array.isArray(p.skills.passive)) ? p.skills.passive : [], out = [];
-    pas.forEach(function (id, q) { var d = DEF[id]; if (d && lv >= PSLOT[q] && (jl[d.j] | 0) >= d.lv && out.indexOf(id) < 0) out.push(id) });
+    pas.forEach(function (id, q) { var d = DEF[id]; if (d && lv >= PSLOT[q] && (p.npcLearn ? lv >= (p.npcLearn[id] || 999) : (jl[d.j] | 0) >= d.lv) && out.indexOf(id) < 0) out.push(id) /* NPC：依人物等級學會（npcLearn） */ });
     return out;
   }
   /* 現在輪到哪一種、透明度（切換時淡入淡出 0.3 秒） */

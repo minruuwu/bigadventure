@@ -246,11 +246,11 @@ html,body,*{touch-action:manipulation}
  <nav class="tabs" id="tabs" role="tablist" aria-label="主分頁"></nav>
 </div>
 <script src="../common/doll.js?v=19"></script>
-<script src="../common/npc.js?v=2"></script>
+<script src="../common/npc.js?v=3"></script>
 <script src="../common/story.js?v=9"></script>
 <script src="../common/music.js?v=13"></script>
 <script src="../common/sfx.js?v=14"></script>
-<script src="../common/aura.js?v=13"></script>
+<script src="../common/aura.js?v=14"></script>
 <script src="../common/wall.js?v=1"></script>
 <script src="../common/nav.js?v=30"></script>
 <script src="engine.js?v=171"></script>
@@ -364,7 +364,7 @@ function buildData(R){
   return Promise.all(jobs)}
 function stage(lv){return lv>=75?3:lv>=60?2:lv>=30?1:0}
 function wst(p,k){var d=(p.weapons&&p.weapons[k])||{},lv=Math.max(1,d.lv|0||1);return Math.min(3,Math.max(0,(d.stage|0)-1,stage(lv)))}
-function look(p){if(p&&p.npc&&window.NPC){var nl=NPC.look(p.npc,true);if(nl)return nl}/* NPC 同伴：身體＋眼睛兩層＋自己的武器圖 */var w=WBYNAME[p.weapon],wd=w&&W[w],s=w?wst(p,w):0;
+function look(p){if(p&&p.npc&&window.NPC){var nl=NPC.look(p.npc,true);if(nl){var nk=Object.keys(p.weapons||{})[0];if(nk)nl.halo=haloOf(p,nk);return nl}}/* NPC 同伴：身體＋眼睛兩層＋自己的武器圖 */var w=WBYNAME[p.weapon],wd=w&&W[w],s=w?wst(p,w):0;
   return{skin:Doll.val(p.skin,0),style:Doll.val(p.style,0),hair:p.hair|0,eyes:Doll.val(p.eyes,5),outfit:p.outfit==null?(p.job|0):Doll.val(p.outfit,0),bare:p.outfit==null&&!Doll.assets.outfits[p.job|0],
     weapon:wd&&(wd.img[s]||wd.img[0])?{img:wd.img[s]||wd.img[0],key:w+'_'+s,cut:wd.cut,ox:wd.ox,oy:wd.oy}:null,
     shield:wd&&wd.offImg&&(wd.offImg[s]||wd.offImg[0])?{img:wd.offImg[s]||wd.offImg[0],key:'off_'+w+'_'+s}:null,halo:w?haloOf(p,w):[]}}

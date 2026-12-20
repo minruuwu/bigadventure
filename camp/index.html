@@ -398,9 +398,9 @@ html,body,*{touch-action:manipulation}
 <div class="pcard" id="pcard" hidden><div class="bg" id="pcBg"></div><div class="box"><button type="button" class="x" id="pcX" aria-label="關閉">✕</button><canvas id="pcDoll" width="192" height="192" style="width:192px;height:192px"></canvas><div class="nm" id="pcName"></div><div class="sub" id="pcSub"></div><div class="pet" id="pcPet" hidden></div><div class="ptabs" id="pcTabs" hidden></div><div class="pn" id="pcPanel" hidden></div><div class="say" id="pcSayBox" hidden><h3>想說的話</h3><div class="txt" id="pcSayTxt"></div><textarea id="pcSayIn" maxlength="50" rows="2" placeholder="留一句話給路過的冒險者（最多 50 字）" hidden></textarea><div class="row" id="pcSayRow" hidden><span class="cnt" id="pcSayCnt">0/50</span><button type="button" class="sv" id="pcSaySv">儲存</button></div><div class="when" id="pcSayWhen"></div><div class="msg" id="pcSayMsg"></div></div><div class="tp" id="pcTeam" hidden></div></div></div>
 <script src="../common/paper.js?v=6"></script>
 <script src="../common/doll.js?v=19"></script>
-<script src="../common/npc.js?v=2"></script>
+<script src="../common/npc.js?v=3"></script>
 <script src="../common/music.js?v=13"></script>
-<script src="../common/aura.js?v=13"></script>
+<script src="../common/aura.js?v=14"></script>
 <script src="../common/wall.js?v=1"></script>
 <script src="../common/nav.js?v=30"></script>
 <script src="../common/runevals.js?v=3"></script>
@@ -631,7 +631,7 @@ var scene=document.getElementById('scene'),sx=scene.getContext('2d'),tagsEl=docu
 var PETLIST=[],ACT=[],ME_UID=null,BG=null,WBYNAME={};
 function jobIcon(p){return BASE+'icons/jobs/framed/'+(p.jobSn||Doll.JOBSN[p.job|0]||'job01')+'.png?v='+V}
 function wst(p,k){var d=(p.weapons&&p.weapons[k])||{},lv=Math.max(1,d.lv|0||1);return Math.min(3,Math.max(0,(d.stage|0)-1,stage(lv)))}
-function look(p){if(p&&p.npc&&window.NPC){var nl=NPC.look(p.npc,true);if(nl)return nl}/* NPC 同伴 */var w=WBYNAME[p.weapon],wd=w&&W[w],s=w?wst(p,w):0;
+function look(p){if(p&&p.npc&&window.NPC){var nl=NPC.look(p.npc,true);if(nl){var nk=Object.keys(p.weapons||{})[0];if(nk)nl.halo=haloOf(p,nk);return nl}}/* NPC 同伴 */var w=WBYNAME[p.weapon],wd=w&&W[w],s=w?wst(p,w):0;
   return{skin:Doll.val(p.skin,0),style:Doll.val(p.style,0),hair:p.hair|0,eyes:Doll.val(p.eyes,5),outfit:p.outfit==null?(p.job|0):Doll.val(p.outfit,0),bare:p.outfit==null&&!Doll.assets.outfits[p.job|0],
     weapon:wd&&(wd.img[s]||wd.img[0])?{img:wd.img[s]||wd.img[0],key:w+'_'+s,cut:wd.cut,ox:wd.ox,oy:wd.oy}:null,
     shield:wd&&wd.offImg&&(wd.offImg[s]||wd.offImg[0])?{img:wd.offImg[s]||wd.offImg[0],key:'off_'+w+'_'+s}:null,halo:w?haloOf(p,w):[]}}
