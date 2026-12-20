@@ -6105,7 +6105,8 @@ var ATKV=null;function monAtkV(k){if(!ATKV){ATKV={};if(ENG&&ENG.mon)Object.keys(
 function lastArea(){try{var v=parseInt(localStorage.getItem('adv.lastArea'),10);return v>=0&&v<AREA.length?v:0}catch(e){return 0}}
 function setLastArea(i){try{localStorage.setItem('adv.lastArea',String(i))}catch(e){}}
 var NST=20;/* 每章節關數 */
-function stMax(i){var n0=stMax0(i);return i===0&&!demo&&!storyDone('ch1_4')&&cleared(0)<=10?Math.min(n0,10):n0}/* 森林第 11 關起：看完第一章之四才開（已經打過 10 關以上的舊玩家不鎖） */
+function stLock(i){if(demo)return null;var c=cleared(i);return (ASTORY[i]||[]).filter(function(x){return stOpen(i,x)&&!storyDone(x.id)&&c<x.at&&x.at<=NST}).sort(function(a,b){return a.at-b.at})[0]||null}/* 章節劇情還沒看：劇情後面那一關先鎖住（已經打過的關卡不鎖） */
+function stMax(i){var n0=stMax0(i),k=stLock(i);if(k)n0=Math.min(n0,k.at-1);return i===0&&!demo&&!storyDone('ch1_4')&&cleared(0)<=10?Math.min(n0,10):n0}/* 森林第 11 關起：看完第一章之四才開（已經打過 10 關以上的舊玩家不鎖） */
 function stMax0(i){var a=AREAID[i],has={},any=0;(ENG&&ENG.stage||[]).forEach(function(r){if(r.area_id===a){has[parseInt(r.stage,10)]=1;any=1}});if(!any)return NST;var n=0;while(has[n+1])n++;return n}/* 從第 1 關往後連續做好的關數（中間缺一關，後面就算有資料也先鎖著） *//* 這章目前做好幾關（stage_info 有的）：還沒做的關卡鎖住，先上半章也不會打到空關 */
 function stageNo(a,l){return a*NST+l}
 function isBoss(a,l){var r=ENG&&BattleEngine.stageRow(ENG,AREAID[a],l);return r?r.boss==='1':l%10===0}
@@ -6480,7 +6481,7 @@ function startTactics(a,l){setLastArea(a);var allies=Math.min(3,MEMB.length-1),P
     reward:function(o){var b={res:'win',a:a,l:l,mons:o.mons,lead:o.lead},req=makeReq(b),mail=req.share||[];
       return{req:req,html:'獲得 經驗 <b>'+req.exp+'</b>、鍛造石 <b>'+req.stones+'</b>'+(req.cookie?'、寵物餅乾 <b>1</b>':'')+(req.bx&&req.bx.length?'<br><small>'+req.bx.join('、')+'</small>':'')+lvTxt(req.lvi)+
         (mail.length?'<br>隊友各得 經驗 <b>'+mail[0].exp+'</b>、鍛造石 <b>'+mail[0].stones+'</b>（每天早上 6 點後到營地「組隊獎勵」領取）':'')+
-        (req.clear&&l<NST&&l>=stMax(a)?'<br>後續關卡尚未開放，敬請期待':req.clear&&l<NST?'<br>解鎖第 '+(l+1)+' 關':req.clear?'<br>'+AREA[a].n+'全部通關！':'')+'<br><small id="trsave">獎勵寫入中…</small>'}},
+        (req.clear&&l<NST&&l>=stMax(a)?(stLock(a)?'<br>看完劇情「'+stLock(a).t+'」後開放下一關':'<br>後續關卡尚未開放，敬請期待'):req.clear&&l<NST?'<br>解鎖第 '+(l+1)+' 關':req.clear?'<br>'+AREA[a].n+'全部通關！':'')+'<br><small id="trsave">獎勵寫入中…</small>'}},
     save:function(req,ui){saveWin({saved:false},req,ui)},P:P,M:M,D:ENG,look:look,msrc:msrc,msz:msz,msc:mscale,fx:tacFx,fxInfo:tacFxInfo,jobs:JOBI,lv:l,tune:/[?&]tune=1/.test(location.search),bg:BG[AREA[a].bg],onExit:function(){showView('map')}})}
 
 /* ---- 正式戰鬥：用 battle/engine.js 算完整場，再把每一行排上時間、加上動畫用的欄位 ---- */
@@ -6756,7 +6757,7 @@ function showResult(){if(B&&B.tut){tutEnd(B.res==='win');return}var w=B.res==='w
   var req=B.req||(B.req=makeReq(B)),me=MEMB[0],mail=req.share||[];
   var h='獲得 經驗 <b>'+req.exp+'</b>、鍛造石 <b>'+req.stones+'</b>'+(req.cookie?'、寵物餅乾 <b>1</b>':'')+(req.bx&&req.bx.length?'<br><small>'+req.bx.join('、')+'</small>':'')+lvTxt(req.lvi)+
     (mail.length?'<br>隊友各得 經驗 <b>'+mail[0].exp+'</b>、鍛造石 <b>'+mail[0].stones+'</b>（每天早上 6 點後到營地「組隊獎勵」領取）':'')+
-    (req.clear&&B.l<NST&&B.l>=stMax(B.a)?'<br>後續關卡尚未開放，敬請期待':req.clear&&B.l<NST?'<br>解鎖第 '+(B.l+1)+' 關':req.clear?'<br>'+AREA[B.a].n+'全部通關！':'')+'<br><small id="rsave">'+(B.saved?'已存檔':'獎勵寫入中…')+'</small>';
+    (req.clear&&B.l<NST&&B.l>=stMax(B.a)?(stLock(B.a)?'<br>看完劇情「'+stLock(B.a).t+'」後開放下一關':'<br>後續關卡尚未開放，敬請期待'):req.clear&&B.l<NST?'<br>解鎖第 '+(B.l+1)+' 關':req.clear?'<br>'+AREA[B.a].n+'全部通關！':'')+'<br><small id="rsave">'+(B.saved?'已存檔':'獎勵寫入中…')+'</small>';
   $('rtxt').innerHTML=h;$('frame').scrollIntoView({block:'nearest',behavior:'smooth'});
   saveWin(B,req,{msg:function(t){var q=$('rsave');if(q)q.textContent=t},lock:function(v){$('rok').disabled=v}})}
 
