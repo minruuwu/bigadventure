@@ -451,7 +451,7 @@ function openBeast(id){var b=(D.beasts||[]).filter(function(x){return x.beast_id
   s.appendChild(el('p','hint',b.stage==='幼年體'?'幼年體依固定順序在 Lv1、6、12、18 學會；同時只能配戴 2 招，每回合 25% 機率從配戴的招式中隨機施放一招。':'成熟體在進化時與 Lv6、12、18 隨機學會；同時只能配戴 2 招，每回合 25% 機率從配戴的招式中隨機施放一招。'))})}
 
 /* ---- 事典 ---- */
-var TOC=[['el','屬性與元素','基礎屬性、戰鬥屬性、七種元素與抗性'],['st','狀態','增益、減益的效果'],['rule','戰鬥規則','命中、暴擊、傷害與順序'],['rune','符文','武器附魔的 26 種符文'],['mst','職業精通','職業 50 級的永久天賦'],['bst','幻獸培養','取得蛋、孵化、素材、餵養與進化']];
+var TOC=[['el','屬性與元素','基礎屬性、戰鬥屬性、七種元素與抗性'],['st','狀態','增益、減益的效果'],['rule','戰鬥規則','命中、暴擊、傷害與順序'],['rune','符文','武器附魔的 26 種符文'],['mst','職業精通','職業 50 級的永久天賦'],['bst','幻獸培養','取得蛋、孵化、素材、餵養與進化'],['npc','劇情同伴','同伴的等級、技能、武器與入隊規則']];
 function renderToc(){var t=$('toc');t.textContent='';TOC.forEach(function(x){var b=el('button');b.type='button';b.appendChild(el('span',null,x[1]));b.appendChild(el('small',null,x[2]));b.addEventListener('click',function(){openDoc(x[0])});t.appendChild(b)})}
 function ent(img,title,txt,extra){var d=el('div','ent'+(img?'':' noi'));if(img)d.appendChild(icon(img));var b=el('b',null,title);if(extra)b.appendChild(extra);d.appendChild(b);d.appendChild(el('p',null,txt));return d}
 function rule(t,txt){var d=el('div','rule');d.appendChild(el('b',null,t));d.appendChild(document.createTextNode(txt));return d}
@@ -515,6 +515,13 @@ function openDoc(k){openSheet(function(s){
     s.appendChild(rule('戰報','回血、SP 增加只在角色身上跳數字；驅魔解除狀態、劍心獲得劍氣才會寫進戰報。'));
     var my=(ME&&ME.jobLv)||{};
     D.mst.forEach(function(m){var on=(my[m.sn]|0)>=50;s.appendChild(rule((on?'★ ':'')+m.n+'（'+m.job+'）',m.d))})}
+  else if(k==='npc'){s.appendChild(el('h2',null,'劇情同伴'));s.appendChild(el('p','sub','跟著劇情加入的同伴（例如瑟琳、蓋爾），可以跟玩家隊友一起上陣。'));
+    s.appendChild(rule('加入','看完對應的劇情就會加入；隊伍還有空位就直接入隊，滿了就先在營地等，之後可以從營地的「隊伍」把他放進來。全隊最多 4 人（含自己），同伴和玩家隊友合計最多 3 位。'));
+    s.appendChild(rule('等級','同伴的等級永遠跟你的人物等級一樣，不用另外練，也沒有職業等級。屬性每級自動分配。'));
+    s.appendChild(rule('技能','技能隨等級自動學會。只有同伴在你隊伍裡的時候，才能從營地的「隊伍」調整他的戰鬥、反應、被動技能；被動欄和玩家一樣在人物 1／30／60／90 級開格。'));
+    s.appendChild(rule('武器','每位同伴有自己的專屬武器，不能更換、不能鍛造或淬火。武器等級等於人物等級（最高 100），數值跟著提升。'));
+    s.appendChild(rule('符文','武器 Lv30／60／75 各開一格符文，使用你自己的符文等級，Lv1 以上才能裝。'));
+  }
   else if(k==='bst'){s.appendChild(el('h2',null,'幻獸培養'));s.appendChild(el('p','sub','幻獸跟在主人身邊戰鬥：提升主人的屬性，主人每次行動結束後也有機會放出幻獸的技能。看完第一章之四「幻境的傳說」後開放。'));
     s.appendChild(el('div','k2','取得幻獸蛋'));
     s.appendChild(rule('劇情','第一章之四「幻境的傳說」裡選一種顏色，就會得到那顆蛋（每個帳號一次）。'));
