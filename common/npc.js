@@ -23,7 +23,7 @@ function build(r){
   var skills=String(r.skills||'').split(';').map(function(s){var q=s.trim().split('@');return q[0]?{id:q[0].trim(),lv:parseInt(q[1],10)||1,g:(q[2]||'').trim()}:null}).filter(Boolean);
   var fixed={};String(r.fixed_stats||'').split(';').forEach(function(s){var q=s.split(':');if(q[0]&&q[1]!=null)fixed[q[0].trim()]=pn(q[1].trim())});
   var w=[];for(var i=1;i<=6;i++){if(r['w_stat_'+i])w.push({stat:r['w_stat_'+i],per:r['w_per_level_'+i]})}
-  return{id:r.npc_id,name:r.npc_name,job:r.job_name||'',frame:r.frame||'',body:r.body,eyes:r.eyes,back:r.back||'',outfit:r.outfit||'',hair:r.hair||'',simg:r.shield_img||'',weapon:r.weapon||'',wimg:r.weapon_img||'',battle:r.battle==='1',
+  return{id:r.npc_id,name:r.npc_name,job:r.job_name||'',frame:r.frame||'',body:r.body,eyes:r.eyes,back:r.back||'',outfit:r.outfit||'',hair:r.hair||'',simg:r.shield_img||'',wname:r.weapon_name||'',wdesc:r.weapon_desc||'',weapon:r.weapon||'',wimg:r.weapon_img||'',battle:r.battle==='1',
     lv:{str:num(r.lv_str),int:num(r.lv_int),agi:num(r.lv_agi),vit:num(r.lv_vit),luk:num(r.lv_luk)},w:w,wmax:parseInt(r.w_max_lv,10)||100,fixed:fixed,skills:skills,
     def:String(r.default_combat||'').split(';').map(function(s){return s.trim()}).filter(Boolean),desc:r.npc_desc||''}}
 function load(base,v){if(ready)return ready;var q=v?'?v='+v:'';
