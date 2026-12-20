@@ -152,7 +152,7 @@
       /* 4 格只認「現職＋額外技能組（最多兩組）」的技能，其他當普通攻擊 */
       cycle: (Array.isArray(sv.combat) ? sv.combat : []).slice(0, 4).map(function (id) { return id && D.SK[id] && D.SK[id].kind === 'combat' && learned(p, D.SK[id]) && (p.npcLearn || setJobs(p).indexOf(D.SK[id].j) >= 0) ? id : 'atk' }),
       reaction: sv.reaction && D.SK[sv.reaction] && learned(p, D.SK[sv.reaction]) ? sv.reaction : '',
-      pgm: jobSn(p) === 'job28' ? 5 : 0, pg: 0, /* 聖光軍團長：防盾值（上限 5，只能靠技能取得） */
+      pgm: jobSn(p) === 'job28' || (p.npcLearn && Object.keys(p.npcLearn).some(function (id) { return D.SK[id] && D.SK[id].j === 'job28' })) ? 5 : 0, pg: 0, /* 聖光軍團長（或會聖光軍團長技能的 NPC，例如蓋爾）：防盾值（上限 5，只能靠技能取得） */
       aura: aura, special: special, cpas: cpas, mst: mst, runes: en.slice(), rlv: rlv, weapon: p.weapon || '', p: p,
       apa: sp('atk_per_ally'), apaN: opt.allies || 0, pB: s + wsum('p_atk') + Math.round(v * sp('vit_to_p_atk')), mB: i + wsum('m_atk') + Math.round(s * sp('str_to_m_atk')),
       ult: (Object.keys(D.SK).map(function (id) { return D.SK[id] }).filter(function (k) { return k.kind === 'ultimate' && learned(p, k) })[0] || {}).id || '', /* 奧義：學會就能用，不佔戰鬥格、不限目前職業（每人只會有一招） */

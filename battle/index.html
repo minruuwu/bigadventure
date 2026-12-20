@@ -245,15 +245,15 @@ html,body,*{touch-action:manipulation}
  <div class="lvov" id="lvov" hidden></div>
  <nav class="tabs" id="tabs" role="tablist" aria-label="主分頁"></nav>
 </div>
-<script src="../common/doll.js?v=18"></script>
-<script src="../common/npc.js?v=1"></script>
+<script src="../common/doll.js?v=19"></script>
+<script src="../common/npc.js?v=2"></script>
 <script src="../common/story.js?v=9"></script>
 <script src="../common/music.js?v=13"></script>
 <script src="../common/sfx.js?v=14"></script>
 <script src="../common/aura.js?v=13"></script>
 <script src="../common/wall.js?v=1"></script>
 <script src="../common/nav.js?v=30"></script>
-<script src="engine.js?v=170"></script>
+<script src="engine.js?v=171"></script>
 <script src="../common/skilldesc.js?v=7"></script>
 <script src="tactics.js?v=19"></script>
 <script>
@@ -470,7 +470,7 @@ function ease(t){return t<0?0:t>1?1:t*t*(3-2*t)}
 function spBar(p,k,pp,hide){if(!p.spb||!p.spb.isConnected){p.spb=el('div','spb');for(var i=0;i<5;i++)p.spb.appendChild(el('i'));frame.appendChild(p.spb);els.push(p.spb)}var d=p.spb;if(hide){d.style.display='none';return}d.style.display='';
   var n=(B.hpNow&&B.hpNow.pp&&B.hpNow.pp[k])|0;d.style.left=((pp[0]-7)*U)+'px';d.style.top=((pp[1]+3)*U)+'px';d.style.width=(14*U)+'px';d.style.height=Math.max(4,Math.round(2.2*U))+'px';[].forEach.call(d.children,function(c,i){c.className=i<n?'on':''})}
 /* 奧義值條：學會奧義的人才有，畫在 SP 點下面 */
-function ultJob(k){var c=crew()[k]||{},jl=c.jobLv||{},r='';for(var j=21;j<=35&&!r;j++){var js='job'+j;if((jl[js]|0)>=35&&Object.keys(ENG.SK).some(function(id){var q=ENG.SK[id];return q.kind==='ultimate'&&q.j===js}))r=js}return r}
+function ultJob(k){var c=crew()[k]||{},jl=c.jobLv||{},r='';if(c.npc&&ULTC[c.npc])return c.npc;for(var j=21;j<=35&&!r;j++){var js='job'+j;if((jl[js]|0)>=35&&Object.keys(ENG.SK).some(function(id){var q=ENG.SK[id];return q.kind==='ultimate'&&q.j===js}))r=js}return r}
 /* 奧術爆裂計數：SP 點右邊 4 個小紫菱形 */
 function abBar(p,k,pp,hide){var v=B.hpNow&&B.hpNow.ab?B.hpNow.ab[k]:-1;if(v==null||v<0){if(p.abb)p.abb.style.display='none';return}if(!p.abb||!p.abb.isConnected){p.abb=el('div','abb');for(var i=0;i<4;i++)p.abb.appendChild(el('i'));frame.appendChild(p.abb);els.push(p.abb)}var d=p.abb;if(hide){d.style.display='none';return}d.style.display='';d.style.left=((pp[0]+8)*U)+'px';d.style.top=((pp[1]+2.6)*U)+'px';d.style.height=Math.max(5,Math.round(2.4*U))+'px';[].forEach.call(d.children,function(c,i){c.className=i<v?'on':''});d.classList.toggle('full',v>=4)}
 function ugBar(p,k,pp,hide){var v=B.hpNow&&B.hpNow.ug?B.hpNow.ug[k]:-1;if(v==null||v<0){if(p.ugb)p.ugb.style.display='none';return}
@@ -2808,7 +2808,7 @@ function bloodMark(x,y,n,dd,big){if(dd<0||dd>300)return;var fo=dd<140?1:1-(dd-14
    1500～1800 全身金紅光蓄力 → 1800 起 8 下：每 170 毫秒瞬間穿梭到一個敵人身邊砍一道金紅劍氣（榮耀打擊的光斬改金紅色），身後拖金紅殘影
    → 3170 起退回原位 */
 var GODR={cut:1500,hit:1800,gap:136,n:10};/* 10 下，間隔縮短讓總長度跟原本 8 下差不多 */
-var ULTC={npc01:['#2a0010','#b8123c','#ff5a7a','#ffe2ea'],job21:['#2a0000','#d0100c','#ff5038','#ffe2d8'],job22:['#060c34','#2c44c8','#86a2ff','#eaf0ff'],job23:['#03281f','#12806a','#5ae0b8','#eafff6'],job24:['#3a2a08','#c8a040','#fff0b0','#ffffff'],job25:['#032a2c','#00808a','#2cc8d0','#e4fffe'],job26:['#1c0a30','#6a2cb0','#c8c8dc','#ffffff'],job27:['#2a0402','#b8201a','#ffb040','#fff4c8'],job28:['#2c2410','#d4a838','#e6e8f0','#ffffff'],job29:['#1e0208','#7a0c26','#c84060','#ffd6e0'],job30:['#2a1048','#128a80','#ffd870','#c8a0f0'],job31:['#200838','#a030e0','#e08cff','#fbeaff'],job32:['#000000','#020c0c','#24dcbc','#1a6a58'],job33:['#000000','#2a220c','#a8862a','#f0d890'],job34:['#1a0610','#8a2a50','#ff9cc4','#fff0f6'],job34:['#0a0414','#3a1258','#7a3aa8','#d8b8f0'],job35:['#0a2808','#3a9a20','#9ae050','#f0ffd8']};/* 奧義光帶顏色：每個二轉各自一組（暗邊、主色、亮色、高光） */
+var ULTC={npc01:['#2a0010','#b8123c','#ff5a7a','#ffe2ea'],npc03:['#2a1e08','#8a6a28','#d8b060','#fff0c8'],job21:['#2a0000','#d0100c','#ff5038','#ffe2d8'],job22:['#060c34','#2c44c8','#86a2ff','#eaf0ff'],job23:['#03281f','#12806a','#5ae0b8','#eafff6'],job24:['#3a2a08','#c8a040','#fff0b0','#ffffff'],job25:['#032a2c','#00808a','#2cc8d0','#e4fffe'],job26:['#1c0a30','#6a2cb0','#c8c8dc','#ffffff'],job27:['#2a0402','#b8201a','#ffb040','#fff4c8'],job28:['#2c2410','#d4a838','#e6e8f0','#ffffff'],job29:['#1e0208','#7a0c26','#c84060','#ffd6e0'],job30:['#2a1048','#128a80','#ffd870','#c8a0f0'],job31:['#200838','#a030e0','#e08cff','#fbeaff'],job32:['#000000','#020c0c','#24dcbc','#1a6a58'],job33:['#000000','#2a220c','#a8862a','#f0d890'],job34:['#1a0610','#8a2a50','#ff9cc4','#fff0f6'],job34:['#0a0414','#3a1258','#7a3aa8','#d8b8f0'],job35:['#0a2808','#3a9a20','#9ae050','#f0ffd8']};/* 奧義光帶顏色：每個二轉各自一組（暗邊、主色、亮色、高光） */
 function godrSlot(e,i){var tg=e.tgh&&e.tgh.length?e.tgh:(e.tg||[0]),q=j21Mon(tg[i%tg.length]);if(!q)return null;var sd=i%2?1:-1,R=pfx.width/U-8;return[Math.min(R,q.x+sd*(q.tw*.5+6)),q.gy+(hsh(i,3)-.5)*5,sd>0?1:0,q]}
 function godrAt(e,d){var H=supHome(e);if(!H||d<0||d>3600)return null;if(d<GODR.hit-90)return[H[0],H[1],0];
   var n=Math.min(GODR.n-1,Math.floor((d-(GODR.hit-90))/GODR.gap)),tA=GODR.hit-90+n*GODR.gap,Sn=godrSlot(e,n);if(!Sn)return[H[0],H[1],0];
@@ -6122,7 +6122,7 @@ function renderMap(){var h=$('zones');h.textContent='';$('portal2').hidden=!(dem
     var zn=el('span','zn',a.n);if(np){b.classList.add('lock');zn.appendChild(el('small',null,i===0?'看完序章後開放':'尚未開放'))}else if(!OPENED(i)){b.classList.add('lock');zn.appendChild(el('small',null,OPEN[i]?'通關'+AREA[i-1].n+'後開放':'尚未開放'))}if(!np&&OPENED(i)&&(ASTORY[i]||[]).some(function(x){return stOpen(i,x)&&!storyDone(x.id)}))zn.appendChild(el('b','vnew','！'));/* 這章有還沒看的劇情 */b.appendChild(zn);if(!np&&(i===la||OPENED(i))){var o=el('span',i===la?'orb':'orb off');o.setAttribute('aria-hidden','true');b.appendChild(o)}/* 最後打的章節：亮綠光球；其他已開放的章節：不亮的米黃色點 */
     b.addEventListener('click',function(){if(needPrologue()){toast('先到帕拉迪村看完序章');return}if(OPENED(i))openLevels(i)});h.appendChild(b)})}
 function openLevels(i){pickA=i;pickL=0;var a=AREA[i],h='<div class="lvbox" role="dialog" aria-modal="true" aria-label="'+a.n+'"><button class="x" type="button" data-a="lvx" aria-label="關閉">✕</button><h2>'+a.n+'</h2>'+(ALORE[i]?'<p class="lore">'+esc(ALORE[i])+'</p>':'<p class="lvh"></p>')+'<div class="lvg">';
-  var cl=cleared(i),sm=stMax(i),lpad=0;for(var l=1;l<=NST;l++){var bs=isBoss(i,l),sl=(ASTORY[i]||[]).filter(function(x){return x.at===l&&stOpen(i,x)});if(sl.length){h+=storyList(sl);if((l-1)%5)lpad=(l-1)%5}h+='<button type="button" class="lv'+(bs?' boss':'')+'" data-a="lv" data-l="'+l+'"'+(l>cl+1||l>sm?' disabled':'')+(l>sm?' title="尚未開放" style="opacity:.35"':'')+'>'+(l>sm?'🔒':bs?'Boss':l)+(l<=cl&&l<=sm?' ✓':'')+'</button>';if(lpad&&l%5===0){h+='<i style="grid-column:span '+lpad+'"></i>';lpad=0}/* 劇情插在一排中間時補空格，後面的關卡維持每排五關對齊 */}
+  var cl=cleared(i),sm=stMax(i),lpad=0;for(var l=1;l<=NST;l++){var bs=isBoss(i,l),sl=(ASTORY[i]||[]).filter(function(x){return x.at===l&&stOpen(i,x)});if(sl.length){h+=storyList(sl);if((l-1)%5)lpad=(l-1)%5}h+='<button type="button" class="lv'+(bs?' boss':'')+'" data-a="lv" data-l="'+l+'"'+(l>cl+1||l>sm?' disabled':'')+(l>sm?' title="尚未開放" style="opacity:.35"':'')+'>'+(l>sm?'🔒':bs?'Boss':l)+(l<=cl&&l<=sm?' ✓':'')+'</button>';if(lpad&&l%5===0){h+='<i style="grid-column:span '+lpad+'"></i>';lpad=0}/* 劇情插在一排中間時補空格，後面的關卡維持每排五關對齊 */}var stT=(ASTORY[i]||[]).filter(function(x){return x.at===NST+1&&stOpen(i,x)});if(stT.length)h+=storyList(stT);/* at = 21：章末首領後的劇情 */
   var md=advMode();if(MANUAL){h+='</div><div class="lvinfo" id="lvinfo">先點一個關卡</div><div class="lvgo3"><button type="button" class="go" data-a="lvgo" data-m="live" disabled>戰鬥</button><label class="abchk"><input type="checkbox" id="autoChk"'+(autoPref()?' checked':'')+'>自動戰鬥</label></div></div>';var o0=$('lvov');o0.innerHTML='<div class="lvbg" data-a="lvx"></div>'+h;o0.hidden=false;return}
   h+='</div><div class="lvinfo" id="lvinfo">先點一個關卡</div><div class="lvgo2"><button type="button" class="go'+(md==='auto'?'':' alt')+'" data-a="lvgo" data-m="auto" disabled>自動戰鬥</button>'+(TACT?'<button type="button" class="go'+(md==='tac'?'':' alt')+'" data-a="lvgo" data-m="tac" disabled>戰棋</button>':'')+'</div></div>';/* 戰棋模式暫時隱藏，只有 ?tactics=1 測試入口看得到 */
   var o=$('lvov');o.innerHTML='<div class="lvbg" data-a="lvx"></div>'+h;o.hidden=false}
@@ -6138,7 +6138,7 @@ var STORIES=[{id:'prologue',t:'序章‧漂流者'},{id:'ch1_4',t:'第一章之�
 function vOpen(x){return !x.need||demo||storyDone(x.need)}
 /* 各章劇情：放在該章關卡選單 1～5 關的上方（劇本 assets/data/story/<id>.json） */
 function stOpen(i,x){return cleared(i)>=x.at-1}/* 劇情要打到前一關才出現 */
-var ASTORY={0:[{id:'ch1_1',t:'第一章之一‧變異之始',at:1},{id:'ch1_2',t:'第一章之二‧森林的暴徒',at:10},{id:'ch1_3',t:'第一章之三‧神秘的蛋',at:11}]};/* at：放在第幾關那一排的上方 */
+var ASTORY={0:[{id:'ch1_1',t:'第一章之一‧變異之始',at:1},{id:'ch1_2',t:'第一章之二‧森林的暴徒',at:10},{id:'ch1_3',t:'第一章之三‧神秘的蛋',at:11},{id:'ch1_5',t:'第一章之五‧流浪騎士',at:16},{id:'ch1_6',t:'第一章之六‧森林之主',at:20},{id:'ch1_7',t:'第一章之七‧深淵的低語',at:21}]};/* at：放在第幾關那一排的上方 */
 function storyList(L){var h='<div class="stl">';L.forEach(function(x){h+='<button type="button" class="sti" data-a="story" data-s="'+esc(x.id)+'"><span>'+esc(x.t)+'</span>'+(storyDone(x.id)?'<small>重看</small>':'<em>NEW</em>')+'</button>'});return h+'</div>'}/* 之後新章節加在這裡（劇本放 assets/data/story/<id>.json） */
 function storyDone(id){var me=MEMB[0]||{};return !!(me.story&&me.story[id])}
 function advAny(){var m=(MEMB[0]&&MEMB[0].adv)||{};return Object.keys(m).some(function(k){return (m[k]|0)>0})}
@@ -6546,6 +6546,7 @@ function mkMapper(ms,M){var RSTEP=760,pkl={},psw={},mko={},ev=[],STEP=1000,mp={e
     if(e.wt){o.gs=e.side;o.ga=e.a;o.cast='#5ec8ff';o.castLen=700;o.idle=1}/* 待機恢復 SP：身上亮藍光 */
       if(e.kind!=='round')t+=e.soulR?1500:e.tf?(e.tf[3]==='bone'?BONELEN:e.tf[3]==='rise'?RISELEN:TFLEN):e.rk?RSTEP:e.rfx?(RDUR[e.rfx]||800):(e.tick||e.idle)?650:STEP;if(e.rvr&&e.rvr.length)t+=1400;/* 先祖之鄉、神恩：先倒下，等這一招演完再金光復活，多留一點時間 */
       if(e.kind!=='round'&&!e.soulR&&o.hit>=600)t=Math.max(t,o.t+o.hit+500);/* 大招：下一行至少等到打中後 0.5 秒，血條、倒下才不會被下一招搶先 */
+      if(o.ujob&&e.side==='p'&&MEMB[e.a]&&MEMB[e.a].npc&&ULTC[MEMB[e.a].npc])o.ujob=MEMB[e.a].npc;/* NPC 放奧義：光帶用 NPC 自己的顏色（瑟琳紅寶石、蓋爾暗金） */
       if(!o.kod&&(o.ujob&&o.ultN!=null||o.tg&&o.tg.length===1&&((o.hits||1)>1||o.hts))){var lastH=o.hts&&o.hts.length?Math.max.apply(null,o.hts):o.hit+((o.hits||1)-1)*(o.hg||0);o.kod=lastH+150}/* 奧義、單體多段技能：敵人在中途就被打死也照樣演完，最後一段打完才倒下 */
       var KOD=o.kod||(o.hit>=600?o.hit+80:260);/* 倒下時間跟著招式真正打中的時間走（大招蓄力久，不會動畫還沒打到人就先倒） */(e.dead||[]).forEach(function(i){if(mko[i]==null)mko[i]=o.t+KOD});
       (e.summon||[]).forEach(function(i){if(ms[i])ms[i].at=o.t+500});
@@ -6629,7 +6630,7 @@ function renderMenu(){var m=$('bmenu');if(!m||!MS)return;var u=MS.u,S=LV.S,p=cre
   var c1=col(),sets=skillSets(u,p);
   item(c1,'攻擊',MS.sk==='atk',null,function(){selSkill('atk')});
   sets.forEach(function(g){var b=item(c1,g.n,MS.set===g.j,'set',function(){MS.set=MS.set===g.j?null:g.j;MS.sk=null;MS.tg=null;LV.hl=null;renderMenu();desc(null)});if(sealed)b.disabled=true});
-  if(u.ult&&ENG.SK[u.ult]){var uk=ENG.SK[u.ult],ug=Math.max(0,Math.min(100,u.ug|0)),uc=ULTC[uk.j]||ULTC.job21,ub=item(c1,'奧義',MS.sk===uk.id,'ult'+(ug>=100?' full':''),function(){MS.set=null;selSkill(uk.id)},null);ub.style.setProperty('--ugw',ug+'%');ub.style.setProperty('--u1',uc[0]);ub.style.setProperty('--u2',uc[1]);ub.style.setProperty('--u3',uc[2]);if(!S.canUse(u,uk)||sealed)ub.disabled=true}/* 奧義：學會就有，獨立一顆紫色按鈕（不在技能組裡） */
+  if(u.ult&&ENG.SK[u.ult]){var uk=ENG.SK[u.ult],ug=Math.max(0,Math.min(100,u.ug|0)),uc=(p&&p.npc&&ULTC[p.npc])||ULTC[uk.j]||ULTC.job21,ub=item(c1,'奧義',MS.sk===uk.id,'ult'+(ug>=100?' full':''),function(){MS.set=null;selSkill(uk.id)},null);ub.style.setProperty('--ugw',ug+'%');ub.style.setProperty('--u1',uc[0]);ub.style.setProperty('--u2',uc[1]);ub.style.setProperty('--u3',uc[2]);if(!S.canUse(u,uk)||sealed)ub.disabled=true}/* 奧義：學會就有，獨立一顆紫色按鈕（不在技能組裡） */
   item(c1,'待機',false,'wt',function(){liveWait(u)});
   item(c1,'自動',false,'au',function(){liveAct(u,null)});
   if(MS.set){var g=sets.filter(function(x){return x.j===MS.set})[0],c2=col();
@@ -6830,7 +6831,7 @@ var VTT=null;function vtTree(){if(VTT)return VTT;var T=[],used={};
   var monNode=function(id){var r=ENG.mon[id];if(!r||!r.sprite)return null;var L=monSk(r);if(!L.length)return null;used[id]=1;return{n:r.monster_name,sk:L.map(function(s){return[s+'|'+r.sprite,ENG.SK[s].n]})}};
   var byJ={};Object.keys(ENG.SK).forEach(function(s){var k=ENG.SK[s];if((k.kind!=='combat'&&k.kind!=='ultimate'&&!(k.kind==='passive'&&window.Aura&&Aura.DEF&&Aura.DEF[s]))||!k.j||k.j==='monster'||s==='atk')return;(byJ[k.j]=byJ[k.j]||[]).push(s)});
   T.push({n:'職業',kids:Object.keys(byJ).sort().map(function(j){var jn=(JOBI[j]&&JOBI[j].job_name)||j;return{n:jn,j:j,sk:byJ[j].sort(function(a,b){return(ENG.SK[a].lv||0)-(ENG.SK[b].lv||0)}).map(function(s){return[s+'|',ENG.SK[s].n+(ENG.SK[s].kind==='passive'?'（靈氣）':'')]})}})});
-  if(window.NPC){var nk=NPC.list().filter(function(n){return n.battle}).map(function(n){var GO=[];n.skills.forEach(function(x){if(GO.indexOf(x.g)<0)GO.push(x.g)});var L=n.skills.filter(function(x){return ENG.SK[x.id]&&ENG.SK[x.id].kind==='combat'}).sort(function(a,b){return GO.indexOf(a.g)-GO.indexOf(b.g)||a.lv-b.lv});return L.length?{n:n.name,sk:L.map(function(x){return[x.id+'|npc:'+n.id,x.g+'・'+ENG.SK[x.id].n+'（Lv'+x.lv+'）']})}:null}).filter(Boolean);if(nk.length)T.push({n:'NPC',kids:nk})}
+  if(window.NPC){var nk=NPC.list().filter(function(n){return n.battle}).map(function(n){var GO=[];n.skills.forEach(function(x){if(GO.indexOf(x.g)<0)GO.push(x.g)});var L=n.skills.filter(function(x){return ENG.SK[x.id]&&(ENG.SK[x.id].kind==='combat'||ENG.SK[x.id].kind==='ultimate')}).sort(function(a,b){return GO.indexOf(a.g)-GO.indexOf(b.g)||a.lv-b.lv});return L.length?{n:n.name,sk:L.map(function(x){return[x.id+'|npc:'+n.id,x.g+'・'+ENG.SK[x.id].n+'（Lv'+x.lv+'）']})}:null}).filter(Boolean);if(nk.length)T.push({n:'NPC',kids:nk})}
   T.push({n:'幻獸',kids:[].concat.apply([],BSTMENU).map(function(b){var tp={atk:'攻擊型',def:'生存型',sup:'輔助型'}[b.split('_')[1]];return{n:BST[b].n+(tp?'（'+tp+'）':''),sk:BST[b].sk.map(function(x,i){return['bst:'+b+':'+i,x[0]]})}})});/* 幻獸：名稱 → 幼體技能（從測試角色身旁的幻獸放出） *//* NPC：名稱 → 技能（由 NPC 本人從我方施放） */
   var rk=Object.keys(ENG.mon).filter(function(id){return String(ENG.mon[id].rift||'').trim()}).sort(),rn=withTf(rk).map(function(id){return used[id]?null:monNode(id)}).filter(Boolean);if(rn.length)T.push({n:'秘境',kids:rn});
   var ar={},ao=[];(ENG.stage||[]).forEach(function(r){var a=r.area_id;if(!ar[a]){ar[a]={n:r.area_name||a,ids:[]};ao.push(a)}[r.monster_pool,r.fixed_monsters,r.fixed_small].forEach(function(x){String(x||'').split(';').forEach(function(id){id=id.trim();if(id&&ar[a].ids.indexOf(id)<0)ar[a].ids.push(id)})})});
