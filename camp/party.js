@@ -100,8 +100,11 @@
     for (var q = 0; q < 4; q++) { var id = pa[q], k = id && K[id]; if (!k || lv < PSLOT[q] || !knows(p, k)) continue; (E[id] || []).forEach(function (e) { if (e.k === key && (!e.c || e.c === ws)) t += e.v }) }
     /* 職業精通（職業 50 級）的數值天賦 */
     var MS = D.mst || {}; Object.keys(MS).forEach(function (js) { var m = MS[js]; if (m.kind !== 'stat' || (jl[js] | 0) < 50) return; [1, 2].forEach(function (q) { if (m['stat_' + q] === key) t += parseFloat(m['value_' + q]) || 0 }) });
+    (p.npcMst || []).forEach(function (q0) { var m = MS[q0.id]; if (m && m.kind === 'stat' && lv >= q0.lv) [1, 2].forEach(function (q) { if (m['stat_' + q] === key) t += parseFloat(m['value_' + q]) || 0 }) }); /* NPC 專屬精通（數值型） */
     return t
   }
+  /* NPC 已學會的專屬精通（kind 相符的那一列） */
+  function npcMstK(p, kind) { var MS = (STAT && STAT.mst) || {}, lv = charLv(p), r = null; (p.npcMst || []).forEach(function (q) { var m = MS[q.id]; if (m && m.kind === kind && lv >= q.lv) r = m }); return r }
   function combat(p, allies) {
     if (allies == null) allies = p._allies != null ? p._allies : Math.min(3, (p.party || []).length); var apa = skPas(p, 'atk_per_ally') * allies; /* 觀眾熱情：每位隊友 +x% 物攻、魔攻 */
     var D = STAT || { attr: {}, grow: {} }, sn = jobSn(p), K = ['str', 'int', 'agi', 'vit', 'luk'], T = {}, jl = p.jobLv || {}, al = p.alloc || {};
@@ -116,11 +119,12 @@
       for (var u = 1; u <= 3; u++) { if (row['temper_stat_' + u] !== key || !pts[u - 1]) continue; t += (parseFloat(row['temper_per_point_' + u]) || 0) * pts[u - 1] / 100 } return t }
     function ps(stat) { var t = 0, pe = p.pets || {}; Object.keys(C.petinfo).forEach(function (id) { var pi = C.petinfo[id]; if (pi.stat !== stat) return; t += pi.per * Math.max(0, Math.min(10, ((pe[id] || {}).lv) | 0)) }); return t }
     var v = T.vit, s = T.str, i = T.int, a = T.agi, l = T.luk;
-    var P0 = Math.round((s + wsum('p_atk') + Math.round(v * skPas(p, 'vit_to_p_atk'))) * (1 + pb + skPas(p, 'p_atk_rate') + apa)), M0 = Math.round((i + wsum('m_atk') + Math.round(s * skPas(p, 'str_to_m_atk'))) * (1 + mb + skPas(p, 'm_atk_rate') + apa)), balP = 0, balM = 0;
+    var P0 = Math.round((s + wsum('p_atk') + Math.round(v * skPas(p, 'vit_to_p_atk'))) * (1 + pb + skPas(p, 'p_atk_rate') + apa)), M0 = Math.round((i + wsum('m_atk') + skPas(p, 'm_atk_flat') + Math.round(s * skPas(p, 'str_to_m_atk'))) * (1 + mb + skPas(p, 'm_atk_rate') + apa)), balP = 0, balM = 0;
     if (rOn('rune09')) { var hi = Math.max(P0, M0), lo = Math.min(P0, M0), ad = Math.max(0, Math.min(Math.round(hi * RV('rune09', 0, 0.5)), hi - lo)); if (P0 > M0) balM = ad; else if (M0 > P0) balP = ad }
     var r5 = rOn('rune05') ? RV('rune05', 0, 0.2) : 0, r5d = rOn('rune05') ? RV('rune05', 1, 1) : 0;
     var pdT = pd + wsum('p_reduce_rate') + ps('p_reduce_rate') + (rOn('rune06') ? RV('rune06', 0, 0.2) : 0) + skPas(p, 'p_reduce_rate'), mdT = md + wsum('m_reduce_rate') + ps('m_reduce_rate') + (rOn('rune07') ? RV('rune07', 0, 0.2) : 0) + skPas(p, 'm_reduce_rate');
     /* 羊之新生：減傷同時加成為增傷（上限看 rune_info） */
+    var ob = npcMstK(p, 'oath_break'), obR = ob ? Math.max(0, Math.min(pdT, 0.8)) : 0; /* 破誓騎士：物理減傷轉物理增傷、暴擊率（面板只算常駐的減傷） */
     var BB = bstBonus(p), hiP = (P0 + balP) >= (M0 + balM);/* 幻獸加成（跟戰鬥一致；NPC 沒有幻獸） */
     var r24 = rOn('rune24'), k24 = RV('rune24', 0, 1), c24 = RV('rune24', 1, 9), pd24 = r24 ? Math.min(Math.min(pdT, 0.8) * k24, c24) : 0, md24 = r24 ? Math.min(Math.min(mdT, 0.8) * k24, c24) : 0;
     return [
@@ -128,11 +132,11 @@
       ['eva', '閃避率', pct(a / (a + 800) + eb + wsum('eva_rate') + ps('eva_rate') + skPas(p, 'eva_rate') + BB.eva)],
       ['patk', '物理攻擊力', Math.round((P0 + balP) * (1 + (hiP ? BB.atk : 0)))],
       ['matk', '魔法攻擊力', Math.round((M0 + balM) * (1 + (hiP ? 0 : BB.atk)))],
-      ['pdmg', '物理加成', pct(wsum('p_damage_rate') + skPas(p, 'p_damage_rate') + pd24 + BB.dmg)],
+      ['pdmg', '物理加成', pct(wsum('p_damage_rate') + skPas(p, 'p_damage_rate') + pd24 + BB.dmg + (ob ? obR * (parseFloat(ob.value_1) || 0) : 0))],
       ['mdmg', '魔法加成', pct(wsum('m_damage_rate') + skPas(p, 'm_damage_rate') + md24 + BB.dmg)],
       ['pdef', '物理減傷', pct(pdT + BB.red)],
       ['mdef', '魔法減傷', pct(mdT + BB.red)],
-      ['crit', '暴擊率', pct(a / (a + 500) + cb + wsum('crit_rate') + r5 + skPas(p, 'crit_rate') + BB.crit)],
+      ['crit', '暴擊率', pct(a / (a + 500) + cb + wsum('crit_rate') + r5 + skPas(p, 'crit_rate') + BB.crit + (ob ? obR * (parseFloat(ob.value_2) || 0) : 0))],
       ['critdmg', '暴擊傷害', pct(0.5 + l * 0.01 + db + wsum('crit_damage_rate') + r5d + skPas(p, 'crit_damage_rate') + BB.cdmg)]].concat(skPas(p, 'atk_per_ally') ? [['patk', '觀眾熱情', '隊友 ' + allies + ' 人 → 物攻魔攻 +' + pct(apa)]] : []);
   }
   function resists(p) { var at = (STAT && STAT.attr[jobSn(p)]) || {}; var BB = bstBonus(p); return RES.map(function (r) { return ['res_' + r[0], r[1], pct(Math.min(pn(at[r[0] + '_res_rate_bonus']) + skPas(p, r[0] + '_res_rate') + (BB.el ? (r[0] === BB.el ? BB.res : BB.ores) : 0), 0.75))] }) }
@@ -396,6 +400,8 @@
       for (var i = 0; i < 6; i++) { var ci = (sv.combat || [])[i] || 'atk'; h += '<label><span>戰鬥 ' + (i + 1) + '</span><select data-c="' + i + '"><option value="atk"' + (ci === 'atk' ? ' selected' : '') + '>（空）</option>' + opt(cb, ci) + '</select></label>' + '<div data-qw="' + i + '">' + (ci !== 'atk' ? condSel(i, ci) : '') + '</div>' }
       h += '<label><span>反應</span><select data-r="1">' + opt(re, sv.reaction, '（不放）') + '</select></label>';
       for (var q = 0; q < 4; q++) h += lv >= PSLOT[q] ? '<label><span>被動 ' + (q + 1) + '</span><select data-p="' + q + '">' + opt(pa, (sv.passive || [])[q], '（不放）') + '</select></label>' : '<div class="off">被動 ' + (q + 1) + '：人物 Lv' + PSLOT[q] + ' 解鎖</div>';
+      var nm0 = (n.mst || []).map(function (q) { var r = (STAT.mst || {})[q.id]; if (!r) return ''; var ok = lv >= q.lv; return '<div class="rw' + (ok ? '' : ' off') + '"><span class="tx"><b>' + (ok ? '★ ' : '') + esc(r.talent_name || '') + '</b><small style="white-space:normal;line-height:1.5">' + esc(r.talent_desc || '') + '</small></span><span class="g">' + (ok ? '已習得' : '人物 Lv' + q.lv) + '</span></div>' }).join('');
+      if (nm0) h += '<div class="pnote" style="margin-top:10px"><b>專屬精通</b>：人物到達指定等級自動生效，不佔被動欄</div>' + nm0;
       h += '</div><div class="cmsg"></div><div class="nsv"><button type="button" class="pbtn" data-a="sv">儲存</button></div>';
       box.insertAdjacentHTML('beforeend', h); var msg = box.querySelector('.cmsg');
       box.querySelectorAll('select[data-c]').forEach(function (se) { se.addEventListener('change', function () { var i = +se.getAttribute('data-c'); cnd[i] = ''; box.querySelector('[data-qw="' + i + '"]').innerHTML = se.value !== 'atk' ? condSel(i, se.value) : '' }) });

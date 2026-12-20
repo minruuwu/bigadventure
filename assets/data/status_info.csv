@@ -626,3 +626,5 @@ status_name,polarity,effect,value,base,element,dmg_type,status_desc
 白樺之命,buff,no_dispel,1,,,,
 白樺之命,buff,fate,1,白樺之息,,,
 白樺之命,buff,fate_self,0.2,,,,
+深淵之力,buff,abyss_next,0.3,,,,下一次魔法技能的傷害 +30%（普通攻擊不會用掉）
+守望,buff,watch,0.3,,,,蓋爾替隊友承受 30% 的傷害（轉過來的部分再吃蓋爾的減傷）

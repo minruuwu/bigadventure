@@ -246,14 +246,14 @@ html,body,*{touch-action:manipulation}
  <nav class="tabs" id="tabs" role="tablist" aria-label="主分頁"></nav>
 </div>
 <script src="../common/doll.js?v=21"></script>
-<script src="../common/npc.js?v=7"></script>
+<script src="../common/npc.js?v=8"></script>
 <script src="../common/story.js?v=10"></script>
 <script src="../common/music.js?v=17"></script>
 <script src="../common/sfx.js?v=14"></script>
 <script src="../common/aura.js?v=14"></script>
 <script src="../common/wall.js?v=1"></script>
 <script src="../common/nav.js?v=30"></script>
-<script src="engine.js?v=173"></script>
+<script src="engine.js?v=174"></script>
 <script src="../common/skilldesc.js?v=8"></script>
 <script src="tactics.js?v=19"></script>
 <script>
@@ -1654,7 +1654,7 @@ function stCls(n){if(STC[n])return STC[n];var q=String(n).split('|'),nm=q[0],re=
     var v=r.v||0,ic=null;
     if(/_res_rate$/.test(k)&&k!=='hit_taken_rate'){var el=k==='rand_res_rate'?re:k.replace('_res_rate','');if(el&&el!=='none'&&v)ic={k:'res_'+el,m:v>0?'up':'down'}}else ic=stIc(k,v);
     if(ic)o.ic.push(ic)});
-  if(nm==='神聖護盾')o.fx.gshield=1;if(nm==='神威')o.fx.dmight=1;if(nm==='劍魂')o.fx.ksoul=1;/* 劍聖精通 */if(nm==='爆熱')o.fx.fire=1;/* 工匠爆熱：冒火（身體發紅在 j1Persist） */if(nm==='聖光')o.fx.holyN=Math.max(1,parseInt(re,10)||1);/* 樞機神使 */if(nm==='風勢')o.fx.wgust=1;if(nm==='颶光')o.fx.gale=1;if(nm==='獵物標記')o.fx.prey=1;if(nm==='討伐')o.fx.hflag=1;/* 聖光軍團長：身上插著光明戰旗 */if(nm==='風纏')o.fx.wbind=1;if(nm==='縛風')o.fx.bindw=1;if(nm==='風靈榮甲')o.fx.wbutter=1;/* 逐風追獵者 */if(nm==='雷動')o.fx.zap=1;if(nm==='深層凍結')o.fx.dfreeze=1;if(nm==='火精共鳴')o.fx.orb_fire=1;if(nm==='冰精共鳴')o.fx.orb_frost=1;if(nm==='雷精共鳴')o.fx.orb_lightning=1;if(nm==='風精共鳴')o.fx.orb_wind=1;/* 魔導精靈使 */
+  if(nm==='神聖護盾')o.fx.gshield=1;if(nm==='神威')o.fx.dmight=1;if(nm==='劍魂')o.fx.ksoul=1;/* 劍聖精通 */if(nm==='爆熱')o.fx.fire=1;/* 工匠爆熱：冒火（身體發紅在 j1Persist） */if(nm==='聖光')o.fx.holyN=Math.max(1,parseInt(re,10)||1);/* 樞機神使 */if(nm==='風勢')o.fx.wgust=1;if(nm==='颶光')o.fx.gale=1;if(nm==='獵物標記')o.fx.prey=1;if(nm==='討伐')o.fx.hflag=1;/* 聖光軍團長：身上插著光明戰旗 */if(nm==='風纏')o.fx.wbind=1;if(nm==='縛風')o.fx.bindw=1;if(nm==='風靈榮甲')o.fx.wbutter=1;/* 逐風追獵者 */if(nm==='雷動')o.fx.zap=1;if(nm==='深層凍結')o.fx.dfreeze=1;if(nm==='火精共鳴')o.fx.orb_fire=1;if(nm==='冰精共鳴')o.fx.orb_frost=1;if(nm==='雷精共鳴')o.fx.orb_lightning=1;if(nm==='深淵之力')o.fx.orb_abyss=1;if(nm==='守望')o.fx.watch=1;if(nm==='風精共鳴')o.fx.orb_wind=1;/* 魔導精靈使 */
   if(nm==='輝煌')o.fx.sun=1;if(nm==='恐懼'){o.fx.fear=1;o.fx.shake=0}if(nm==='劍氣')o.fx.qi=1;if(nm==='枷鎖')o.fx.chain=1;if(nm==='霜甲')o.fx.fshield=1;if(nm==='焰甲')o.fx.flarm=1;if(nm==='硫磺毒')o.fx.sulfur=1;if(nm==='妖火')o.fx.wisp=1;if(nm==='酸蝕')o.fx.acid=1;if(nm==='汽化')o.fx.vapor=1;if(nm==='自燃')o.fx.sburn=1;if(nm==='聖盾')o.fx.hshield=1;if(nm==='暴走')o.fx.rage=1;if(nm==='腐化覺醒')o.fx.rage=2;if(nm==='黑暗守護')o.fx.dguard=1;if(nm==='羽翼庇護')o.fx.feather=1;if(nm==='血羽庇護')o.fx.bfeather=1;if(nm==='死之詛咒')o.fx.dcurse=1;if(nm==='罪咎')o.fx.guilt=1;if(nm==='秘術護罩')o.fx.aorb=1;if(nm==='元素屏障')o.fx.ebar=1;if(nm==='冰之守護')o.fx.iguard=1;if(nm==='骨牢'){o.fx.cage=1;o.fx.shake=0}if(nm==='瘴氣')o.fx.miasma=1;if(nm==='潛伏')o.fx.stealth=1;if(STCOLD[nm]){o.fx.cold=1;o.ic=[]}/* 冷凍類（霜凍、凍足、冷凝）固定是閃避下降，看冷氣就知道，不另外出腳邊圖示 */return STC[n]=o}
 function stOf(list){var fx={},ic=[],seen={};(list||[]).forEach(function(n){var c=stCls(n);if(n==='風勢')fx.wgustN=(fx.wgustN||0)+1;/* 風勢：數層數 */Object.keys(c.fx).forEach(function(k){fx[k]=c.fx[k]>1?Math.max(fx[k]||0,c.fx[k]):(fx[k]||1)});c.ic.forEach(function(x){var key=x.k+'|'+x.m;if(!seen[key]){seen[key]=1;ic.push(x)}})});return{fx:fx,ic:ic}}
 function stNowP(k){var q=B&&B.stNow;return stOf(q&&q.p&&q.p[k])}
@@ -2857,9 +2857,9 @@ function godrFx(e,d){if(d<0||d>3700)return;if(!e._snd&&window.Sfx){e._snd=1;try{
 /* == 魔導精靈使（job22）技能特效 ===============================================
    烈焰焚滅 blazepillar、雷霆轟鳴 thunderroar、風暴奇點 vortex、冰川尖刺 glacierspike、混沌風暴 chaosstorm、奧義‧精靈真儀 apocalypse；
    狀態：精靈共鳴光球、雷動、深層凍結；被動觸發：深層凍結爆發；反應：元素反衝 */
-var J22P={fire:['#5a0a04','#c8301a','#ff8a2a','#ffd24a','#fff6c0'],frost:['#0a2a5a','#2a7ad0','#7ac8ff','#cfeeff','#ffffff'],lightning:['#3a2a04','#c89a10','#ffe24a','#fff6a0','#ffffff'],wind:['#0a3a2a','#2aa87a','#7cf0c4','#cffff0','#ffffff']};
+var J22P={abyss:['#0c0210','#c0203a','#4a1468','#9a4ae0','#2a0838'],fire:['#5a0a04','#c8301a','#ff8a2a','#ffd24a','#fff6c0'],frost:['#0a2a5a','#2a7ad0','#7ac8ff','#cfeeff','#ffffff'],lightning:['#3a2a04','#c89a10','#ffe24a','#fff6a0','#ffffff'],wind:['#0a3a2a','#2aa87a','#7cf0c4','#cffff0','#ffffff']};
 var J22EL=['frost','fire','wind','lightning'];/* 光球位置：左上冰、右上火、左下風、右下雷 */
-var J22OP={frost:[-12,.22],fire:[12,.22],wind:[-14,.62],lightning:[14,.62]};
+var J22OP={abyss:[0,.02],frost:[-12,.22],fire:[12,.22],wind:[-14,.62],lightning:[14,.62]};
 function j22Orb(x,y,el,a,sz){var P=J22P[el]||J22P.fire;sz=sz||1;glowAt(x,y,5*sz,P[3],P[1],a*.75);for(var j=-2;j<=2;j++)for(var k=-2;k<=2;k++){var q=j*j+k*k;if(q>5)continue;VP(x+j,y+k,q<=1?P[4]:q<=2?P[3]:P[2],a)}}
 /* 光球（元素共鳴）：角色身邊四個位置上下飄；x,top,by = 人物中心、頭頂、腳底 */
 function j22Orbs(f,x,top,by,t){J22EL.forEach(function(el,n){if(!f['orb_'+el])return;var o=J22OP[el],y=top+(by-top)*o[1]+Math.sin(t/420+n*1.7)*1.6;j22Orb(x+o[0],y,el,1);
@@ -2870,7 +2870,11 @@ function j22Zap(x,top,by,t){for(var n=0;n<3;n++){var ph=((t/70)|0)+n*5;if(hsh(n,
 /* 深層凍結（還沒爆發）：腳邊淡淡的冰霧，偶爾飄下一兩片雪花 */
 function j22Mist(x,by,t){for(var n=0;n<16;n++){var u=((t+n*173)%2600)/2600,ax=x+(hsh(n,3)-.5)*24+Math.sin(t/900+n)*2,ay=by-1-u*4+hsh(3,n)*2;VP(ax,ay,n%3?'#cfeeff':'#9ad8ff',(1-Math.abs(u-.5)*2)*.35)}
   for(var s=0;s<2;s++){var u2=((t+s*1900)%3800)/3800;if(u2>.6)continue;var sx=x+(hsh(s,(t/3800)|0)-.5)*22,sy=by-34+u2*36,a=u2<.1?u2/.1:1-u2/.6;VP(sx,sy,'#ffffff',a);VP(sx-1,sy,'#cfeeff',a*.6);VP(sx+1,sy,'#cfeeff',a*.6);VP(sx,sy-1,'#cfeeff',a*.6);VP(sx,sy+1,'#cfeeff',a*.6)}}
-function j22St(f,x,gy,top,lf,t){var by=gy-lf;if(f.dfreeze)j22Mist(x,by,t);if(f.zap)j22Zap(x,top,by,t);if(f.orb_fire||f.orb_frost||f.orb_wind||f.orb_lightning)j22Orbs(f,x,top,by,t)}
+function j22St(f,x,gy,top,lf,t){var by=gy-lf;if(f.dfreeze)j22Mist(x,by,t);if(f.zap)j22Zap(x,top,by,t);if(f.orb_fire||f.orb_frost||f.orb_wind||f.orb_lightning)j22Orbs(f,x,top,by,t);if(f.orb_abyss)abyOrb(x,top,by,t);if(f.watch)watchAura(x,gy,top,t)}
+/* 深淵之力（瑟琳 120 級）：頭頂一顆紫黑色光球，外圈暗紅光，偶爾冒出紅色火星 */
+function abyOrb(x,top,by,t){var o=J22OP.abyss,y=top-3+Math.sin(t/480)*1.8;glowAt(x,y,8,'rgba(150,30,60,.55)','rgba(60,0,30,.25)',.8);j22Orb(x+o[0],y,'abyss',1);var ph=(t/110|0)%9;if(ph<3)VP(x+(hsh(ph,t/110|0)-.5)*7,y-3-ph,'#ff4a5a',.8-ph*.2)}
+/* 守望（蓋爾 120 級）：腳下一圈暗金色光環，細細的光點往上飄 */
+function watchAura(x,gy,top,t){glowAt(x,gy-2,16,'rgba(255,220,130,.28)','rgba(180,120,30,.12)',.9);for(var j=0;j<22;j++){var an=j/22*Math.PI*2+t/1400,px=x+Math.cos(an)*14,py=gy-1+Math.sin(an)*3.4,a=.65+.3*Math.sin(t/300+j);VP(px,py,j%3?'#ffd870':'#fff6d8',a)}for(var k=0;k<4;k++){var u=((t/1600)+k/4)%1;VP(x+Math.sin(k*2.3+t/900)*9,gy-2-u*(gy-top)*.8,'#e8c878',Math.sin(u*Math.PI)*.7)}}
 
 /* == 烈焰焚滅 =====
    0～300 腳下左右兩股火苗逆時針繞成一圈 → 300～550 圈中火堆鼓起 → 550～900 螺旋火柱轉著升高（900 命中）→ 900～1450 旋轉碎散成火舌往上飄 */
@@ -3364,7 +3368,7 @@ function cpopFx(cp,d){if(d<0||d>1900)return;var fa=FXA;FXA=1;(cp[1]||[]).forEach
 /* 除錯（?perf=1）：左下角每半秒列出每位隊友的冥界使骸狀態 */
 (function(){try{if(localStorage.getItem('perf')!=='1')return}catch(e){return}window.__nwd={};var d=document.createElement('div');d.style.cssText='position:fixed;left:4px;bottom:120px;z-index:99999;background:rgba(0,0,0,.8);color:#9f9;font:10px/1.4 monospace;padding:3px 5px;pointer-events:none;white-space:pre';setInterval(function(){if(!document.body)return;if(!d.isConnected)document.body.appendChild(d);var L=[],now=performance.now();(typeof party!=='undefined'?party:[]).forEach(function(p,k){var q=window.__nwd[k];L.push(k+' vis:'+(p.vis?1:0)+(q?' 使骸:'+q[0]+' on:'+q[1]+' pos:'+q[2]+' 狀態數:'+q[3]+' '+Math.round((now-q[4])/100)/10+'s前':' 未畫'))});d.textContent=L.join('\n')},500)})();
 function peShow(tag,er){console.error(tag,er);try{if(localStorage.getItem('perf')!=='1')return;var d=document.createElement('div');d.style.cssText='position:fixed;left:4px;bottom:70px;z-index:99999;background:rgba(80,0,0,.88);color:#fff;font:10px/1.4 monospace;padding:4px 6px;max-width:94vw;white-space:pre-wrap;pointer-events:none';d.textContent='特效錯誤 '+tag+': '+(er&&er.stack||er).toString().slice(0,300);document.body.appendChild(d)}catch(e){}}
-function j30Persist(now,t){if(!B)return;if(t!=null&&B.ev)B.ev.forEach(function(e){if(e.lflow)lflowFx(e,t-e.t-(e.hit||400));if(e.thornT||e.thornB)thornRingFx(e,t-e.t);if(e.fbur)fburFx(e,t-e.t-(e.fbD||0));if(e.eldT!=null){var em=j21Mon(e.eldT);if(em)fateFxAt([[em.x,em.gy+2]],t-e.t-(e.eldR?0:250),'elder')}if(e.pnc)pncFx(e.pnc,t-e.t);if(e.aqua)aquaFx(e.aqua,t-e.t);if(e.cpop)cpopFx(e.cpop,t-e.t-(e.hit||400)-200);if(e.rech)rechFx(e,t-e.t);if(e.mias!=null)miasFx(e.mias,t-e.t);if(e.msp)mspFx(e.msp,t-e.t)});var fa=FXA;FXA=1;var hasP=function(sp,n){return sp&&sp.some(function(x){return String(x).split('|')[0]===n})};
+function j30Persist(now,t){if(!B)return;if(t!=null&&B.ev)B.ev.forEach(function(e){if(e.lflow)lflowFx(e,t-e.t-(e.hit||400));if(e.wtch)wtchFx(e,t-e.t-(e.hit||400));if(e.wtOn)wtOnFx(e,t-e.t-(e.hit||400));if(e.thornT||e.thornB)thornRingFx(e,t-e.t);if(e.fbur)fburFx(e,t-e.t-(e.fbD||0));if(e.eldT!=null){var em=j21Mon(e.eldT);if(em)fateFxAt([[em.x,em.gy+2]],t-e.t-(e.eldR?0:250),'elder')}if(e.pnc)pncFx(e.pnc,t-e.t);if(e.aqua)aquaFx(e.aqua,t-e.t);if(e.cpop)cpopFx(e.cpop,t-e.t-(e.hit||400)-200);if(e.rech)rechFx(e,t-e.t);if(e.mias!=null)miasFx(e.mias,t-e.t);if(e.msp)mspFx(e.msp,t-e.t)});var fa=FXA;FXA=1;var hasP=function(sp,n){return sp&&sp.some(function(x){return String(x).split('|')[0]===n})};
   party.forEach(function(p,k){try{var sp=B.stNow&&B.stNow.p&&B.stNow.p[k];if(!sp||!p.vis)return;var P=posOf(k);if(!P)return;var x=P[0]+(p.lx||0),hy=P[1]-30;
     var M3=hasP(sp,'大三度'),m3=hasP(sp,'小三度');if(M3||m3){var by=hy-10-Math.abs(Math.sin(now/260*Math.PI/1.8))*5;chIv(x+24,by,M3,1,1)}/* 音程拋在頭旁邊 */
     if(hasP(sp,'雙魚撫慰')){var br2=.5+.5*Math.sin(now/400+k);bRing(x,P[1],9+br2*2,'#7fe8ff',.75,.35);bRing(x,P[1],6+br2*1.5,'#c8f6ff',.45,.35);for(var j2=0;j2<3;j2++){var ju=((now/700+j2/3+k*.2)%1),jx=x+(j2-1)*7,jy=P[1]-2-Math.abs(Math.sin(ju*Math.PI))*7;chNote(jx,jy,.9,'#7fe8ff',.85)}}/* 雙魚撫慰：腳下水藍光圈＋跳動的小音符 */
@@ -3526,6 +3530,12 @@ function fateThorn(m,d,k){if(d<0||d>THRG.end||!m)return;var u=Math.min(1,d/THRG.
 function thornRingFx(e,d){var fa=FXA;FXA=1;if(e.thornT&&e.thornT[0]==='m')fateThorn(j21Mon(e.thornT[1]),d,0);if(e.thornB)(e.tg||[]).forEach(function(i,n){fateThorn(j21Mon(i),d-n*40,n)});FXA=fa}
 /* 命力分流：主目標身上拉出綠色、金色兩股交纏的絲線連到其他隊友，光點順著絲線流過去 */
 var LFLOW={grow:260,hold:420,end:760};
+/* 不滅守望：從受傷的隊友拉一道暗金細線到蓋爾，光點沿線流向蓋爾 */
+function wtchFx(e,d0){var fa=FXA;FXA=1;var dn={};(e.wtch||[]).forEach(function(L){var key=L[0]+'_'+L[1];if(dn[key])return;dn[key]=1;var d=d0;if(d<0||d>LFLOW.end)return;var A=posOf(L[0]),Bq=posOf(L[1]);if(!A||!Bq)return;var ax=A[0],ay=A[1]-16,bx=Bq[0],by=Bq[1]-16,dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy)||1,gu=Math.min(1,d/LFLOW.grow),fo=d<LFLOW.hold?1:1-(d-LFLOW.hold)/(LFLOW.end-LFLOW.hold),N=Math.max(8,Math.round(len/1.4)),arc=Math.min(10,len*.12);
+  for(var i=0;i<=N*gu;i++){var u=i/N,cy=ay+dy*u-Math.sin(u*Math.PI)*arc;VP(ax+dx*u,cy,i%4?'#c89a40':'#fff0c8',fo*.85)}
+  if(gu>=1)for(var j=0;j<3;j++){var pu=((d-LFLOW.grow)/300+j/3)%1;glowAt(ax+dx*pu,ay+dy*pu-Math.sin(pu*Math.PI)*arc,4,'rgba(255,230,160,.9)','rgba(180,130,40,.4)',fo)}
+  if(d>LFLOW.grow){var hu=Math.min(1,(d-LFLOW.grow)/300);glowAt(bx,by,8+hu*6,'rgba(255,220,140,.6)','rgba(160,110,30,.3)',(1-hu)*fo)}});FXA=fa}
+function wtOnFx(e,d){if(d<0||d>700)return;var fa=FXA;FXA=1;(e.wtOn||[]).forEach(function(k){var P=posOf(k);if(!P)return;var u=d/700;glowAt(P[0],P[1]-14,10+u*14,'rgba(255,225,150,.7)','rgba(150,100,20,.3)',1-u)});FXA=fa}
 function lflowFx(e,d){if(d<0||d>LFLOW.end)return;var fa=FXA;FXA=1;(e.lflow||[]).forEach(function(L){var A=posOf(L.f);if(!A)return;var ax=A[0],ay=A[1]-16;
   L.t.forEach(function(k,n){var Bq=posOf(k);if(!Bq)return;var bx=Bq[0],by=Bq[1]-16,dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len,gu=Math.min(1,d/LFLOW.grow),fo=d<LFLOW.hold?1:1-(d-LFLOW.hold)/(LFLOW.end-LFLOW.hold),N=Math.max(8,Math.round(len/1.2)),arc=Math.min(14,len*.18);
     for(var i=0;i<=N*gu;i++){var u=i/N,bow=Math.sin(u*Math.PI)*arc,cx=ax+dx*u+nx*bow*-.6,cy=ay+dy*u-Math.abs(bow)*.9,w1=Math.sin(u*14-d/60+n)*2.2,w2=-w1;
@@ -6513,7 +6523,7 @@ function mkMapper(ms,M){var RSTEP=760,pkl={},psw={},mko={},ev=[],STEP=1000,mp={e
   mp.add=function(e){var t=mp.t;
     var o={txt:e.txt,kind:e.kind,st:e.st,hp:e.hp,hz:e.hz||null,dead:e.dead,pko:e.pko,t:t,thr:e.thr||null,sumR:e.sk&&!e.idle&&(ENG.EFF[e.sk]||[]).some(function(r){return r.effect_kind==='summon'})?((SKN[e.sk]||{}).el||''):null,ls:e.ls||0,drain:e.drain||null,dside:e.side,da:e.a,hbk:e.hbk||null,cwave:e.cwave||0,scorch:e.scorch||0,sburn:e.sburn||0,sunN:e.sunN||null,sunB:e.sunB||null,soul:e.soul||null,soulEat:e.soulEat||null,soulR:e.soulR||null,boom:e.boom||0,bspl:e.bspl?e.bspl.filter(function(q){return q[0]==='p'}).map(function(q){return q[1]}):null,fallen:e.fallen||0,bfh:e.bfh||null,hel:e.hel||null,dfz:e.dfz||null,chase:e.chase||null,bnc:e.bnc||null,arcG:e.arcG||null,arcU:e.arcU||null,arcR:e.arcR||null,wpI:e.wpI||null,pzH:e.pzH||null,pzD:e.pzD||null,gcS:e.gcS||null,gcH:e.gcH||null,gcD:e.gcD||null,rcr:e.rcr||null,eqx:e.eqx||null,orbB:e.orbB!=null?e.orbB:null,pgg:e.pgg||null,gsp:e.gsp||null,boath:e.boath||null,pgl:e.pgl||null,dawn:e.dawn||null,pnc:e.pnc||null,aqua:e.aqua||null,cpop:e.cpop||null,rech:e.rech||null,msp:e.msp||null,mias:e.mias!=null?e.mias:null,tick:e.tick||0};/* hel = 每一下的屬性（混沌風暴）；dfz = 深層凍結爆發的人 *//* ls = 這招有吸血；drain = 持續扣血被吸回去 [陣營, 編號] */
       if(e.sumFx==='frostgate'&&e.summon&&e.summon.length){o.fgate=e.summon[0]}
-      if(e.lflow)o.lflow=e.lflow;if(e.rname==='接骨木之呪'&&e.rt&&e.rt[0]==='m'&&/陷入「接骨木之命」/.test(e.txt||''))o.eldT=e.rt[1];if(e.fbur)o.fbur=e.fbur;if(e.fkeep)o.fkeep=e.fkeep;if(e.thornT){o.thornT=e.thornT;if(!o.hit)o.hit=THRG.tight+40}/* 命流絲線、凶命扣血荊棘環 */
+      if(e.lflow)o.lflow=e.lflow;if(e.wtch)o.wtch=e.wtch;if(e.wtOn)o.wtOn=e.wtOn;/* 不滅守望：轉嫁傷害的暗金細線、進入守望的光 */if(e.rname==='接骨木之呪'&&e.rt&&e.rt[0]==='m'&&/陷入「接骨木之命」/.test(e.txt||''))o.eldT=e.rt[1];if(e.fbur)o.fbur=e.fbur;if(e.fkeep)o.fkeep=e.fkeep;if(e.thornT){o.thornT=e.thornT;if(!o.hit)o.hit=THRG.tight+40}/* 命流絲線、凶命扣血荊棘環 */
       if(e.dread&&e.dread.length){o.side='m';o.a=e.a;o.dread=e.dread;o.dst=e.dst||'';o.cast=e.dst==='凍結'?'#9ae6ff':'#5af0c8';o.castLen=800}/* 死靈威壓：每回合開始的暈眩 */
       if(e.sk==='skill147'&&!e.idle&&!e.tick)o.hsh=1;/* 聖光盾衛：身上浮現白金光盾 */if(e.sk&&e.sk!=='atk'&&!e.idle&&!e.tick){var ck=SKN[e.sk]||{};o.cast=castCol(ck.el,e.ty||ck.ty)}/* 放技能：施放者身上發光（屬性色） *//* thr = 被荊棘反彈／熊之力量濺射打到的單位 [陣營, 編號]，畫面上閃一下 */
       if(e.sk&&!e.idle&&!e.tick){
@@ -6558,7 +6568,7 @@ function mkMapper(ms,M){var RSTEP=760,pkl={},psw={},mko={},ev=[],STEP=1000,mp={e
       var RV0=Math.max(KOD+600,1050);/* 先祖之鄉、神恩：打中那一下先倒地（KOD），這一招演完（約 1 秒）才開始金光，金光最亮時（+650）站起來 */
       (e.rev||[]).forEach(function(x){if(x[0]!=='p')return;var L=pkl[x[1]]=pkl[x[1]]||[];if(e.boath&&e.boath[1]===x[1]){L.push({t:o.t+KOD,d:true});L.push({t:o.t+(o.hit||e.hit||180)+BOATH.stand,d:false});return}/* 聖血誓約：先倒地，金光閃過才站起來 */if(e.rvr&&e.rvr.indexOf(x[1])>=0){L.push({t:o.t+KOD,d:true});L.push({t:o.t+RV0+650,d:false})}else L.push({t:o.t+700,d:false})});
       if(e.rvr&&e.rvr.length){o.rvr=e.rvr.slice();o.rvt=RV0}
-      (e.swal||[]).forEach(function(i){(psw[i]=psw[i]||[]).push({t:o.t+300,d:true})});(e.rel||[]).forEach(function(i){(psw[i]=psw[i]||[]).push({t:o.t+300,d:false})});/* 被吞噬／從肚子裡出來 */
+      (e.swal||[]).forEach(function(i){(psw[i]=psw[i]||[]).push({t:o.t+300,d:true})});(e.relS||[]).forEach(function(i){(psw[i]=psw[i]||[]).push({t:o.t+300,d:false})});/* 被吞噬／從肚子裡出來 */
       if(o.side==='m'&&o.sumR!=null&&o.tgts&&o.tgts.length){o.wk='souls';o.el=o.sumR;o.vc=SUMC(o.sumR);o.hit=420}/* 召喚類（冥河呼喚、深林叫喚、太陽召儀…）：打中的隊員身上竄起氣勁，顏色照屬性 */
       if(M&&e.summon)e.summon.forEach(function(i){if(!ms[i]&&M[i]){ms[i]=monEntry(M[i]);ms[i].at=o.t+500;mp.sum=true}});
     sfxOf(e,o);mp.t=t;ev.push(o);return o};
@@ -6809,7 +6819,7 @@ function renderTabs(){var h=$('tabs');h.textContent='';
 /* ---- data / start ---- */
 /* ================= 特效測試模式：battle/?vfx=1 ================= */
 var VT={w:'劍',el:'',atk:true,kind:'damage',mon:'sk',lastT:-99999,st:{},au:{},auAlly:false};
-var VTS=[['霜甲','霜甲'],['橡樹之命','橡樹之命'],['冬青之命','冬青之命'],['白樺之命','白樺之命'],['聖域','聖域'],['硫磺毒','硫磺毒'],['燒傷','燒傷'],['秘術護罩','秘術護罩'],['骨牢','骨牢'],['束縛','束縛'],['放逐','放逐'],['封禁','封禁'],['麻痺','麻痺'],['暈眩','暈眩'],['凍結','凍結'],['睡眠','睡眠'],['石化','石化'],['魅惑','魅惑'],['混亂','混亂'],['猛毒','中毒'],['霜凍','冷氣'],['灼燒','燒灼'],['出血','出血'],['強化','攻擊↑'],['弱魔','魔防↓'],['纏繞','閃避↓'],['元素詛咒|fire','火抗↓'],['易傷','易傷'],['乏力','物攻↓'],['目盲','目盲'],['弱點標記','易暴擊'],['識破','識破'],['英雄之歌','英雄之歌'],['枷鎖','枷鎖'],['待罪之身','待罪之身'],['冰精共鳴','冰精光球'],['火精共鳴','火精光球'],['風精共鳴','風精光球'],['雷精共鳴','雷精光球'],['雷動','雷動'],['深層凍結','深層凍結'],['風勢','風勢'],['颶光','颶光'],['獵物標記','獵物標記'],['風纏','風纏'],['縛風','縛風'],['風靈榮甲','風靈榮甲'],['神聖護盾','神聖護盾'],['神威','神威'],['聖光|3','聖光 3 層'],['劍魂','劍魂'],['明鏡止水','水分身'],['預熱','預熱'],['爆熱','爆熱'],['過熱','過熱'],['光明','光明'],['樹之恩','樹之恩'],['冷卻','冷卻'],['餘音','餘音'],['討伐','討伐'],['破防','破防'],['大三度','大三度'],['小三度','小三度'],['夏之調','夏之調'],['秋之調','秋之調'],['冬之調','冬之調'],['雙魚撫慰','雙魚撫慰'],['摩羯行軍','摩羯行軍'],['巨蟹幻泡|3','巨蟹幻泡 3 層'],['嘆息','嘆息'],['秘法裂痕','秘法裂痕'],['秘識|2','秘識 2 層'],['秘奧結界','秘奧結界'],['怨魂','怨魂'],['死兆|3','死兆 3 層'],['死氣','死氣'],['冥界使骸|4','冥界使骸'],['聖裁型態','聖裁型態'],['斷罪型態','斷罪型態'],['神罰型態','神罰型態'],['雷遁','雷遁'],['毒遁','毒遁'],['影遁','影遁'],['土蜘蛛毒','土蜘蛛毒'],['影縫','影縫'],['金縛','金縛'],['妖蛇毒','妖蛇毒'],['煙遁','煙遁'],['裁決','裁決'],['烙印','烙印'],['雙生靈光','雙生靈光']];
+var VTS=[['深淵之力','深淵之力'],['守望','守望'],['霜甲','霜甲'],['橡樹之命','橡樹之命'],['冬青之命','冬青之命'],['白樺之命','白樺之命'],['聖域','聖域'],['硫磺毒','硫磺毒'],['燒傷','燒傷'],['秘術護罩','秘術護罩'],['骨牢','骨牢'],['束縛','束縛'],['放逐','放逐'],['封禁','封禁'],['麻痺','麻痺'],['暈眩','暈眩'],['凍結','凍結'],['睡眠','睡眠'],['石化','石化'],['魅惑','魅惑'],['混亂','混亂'],['猛毒','中毒'],['霜凍','冷氣'],['灼燒','燒灼'],['出血','出血'],['強化','攻擊↑'],['弱魔','魔防↓'],['纏繞','閃避↓'],['元素詛咒|fire','火抗↓'],['易傷','易傷'],['乏力','物攻↓'],['目盲','目盲'],['弱點標記','易暴擊'],['識破','識破'],['英雄之歌','英雄之歌'],['枷鎖','枷鎖'],['待罪之身','待罪之身'],['冰精共鳴','冰精光球'],['火精共鳴','火精光球'],['風精共鳴','風精光球'],['雷精共鳴','雷精光球'],['雷動','雷動'],['深層凍結','深層凍結'],['風勢','風勢'],['颶光','颶光'],['獵物標記','獵物標記'],['風纏','風纏'],['縛風','縛風'],['風靈榮甲','風靈榮甲'],['神聖護盾','神聖護盾'],['神威','神威'],['聖光|3','聖光 3 層'],['劍魂','劍魂'],['明鏡止水','水分身'],['預熱','預熱'],['爆熱','爆熱'],['過熱','過熱'],['光明','光明'],['樹之恩','樹之恩'],['冷卻','冷卻'],['餘音','餘音'],['討伐','討伐'],['破防','破防'],['大三度','大三度'],['小三度','小三度'],['夏之調','夏之調'],['秋之調','秋之調'],['冬之調','冬之調'],['雙魚撫慰','雙魚撫慰'],['摩羯行軍','摩羯行軍'],['巨蟹幻泡|3','巨蟹幻泡 3 層'],['嘆息','嘆息'],['秘法裂痕','秘法裂痕'],['秘識|2','秘識 2 層'],['秘奧結界','秘奧結界'],['怨魂','怨魂'],['死兆|3','死兆 3 層'],['死氣','死氣'],['冥界使骸|4','冥界使骸'],['聖裁型態','聖裁型態'],['斷罪型態','斷罪型態'],['神罰型態','神罰型態'],['雷遁','雷遁'],['毒遁','毒遁'],['影遁','影遁'],['土蜘蛛毒','土蜘蛛毒'],['影縫','影縫'],['金縛','金縛'],['妖蛇毒','妖蛇毒'],['煙遁','煙遁'],['裁決','裁決'],['烙印','烙印'],['雙生靈光','雙生靈光']];
 var VTW=[['劍','sword'],['斧','axe'],['錘','hammer'],['匕','dagger'],['槍','spear'],['弓','bow'],['杖','staff'],['書','book'],['拋擲','throw']];
 var VTE=[['','00 無屬性'],['fire','01 火焰'],['frost','02 冰霜'],['lightning','03 雷電'],['wind','04 疾風'],['nature','05 自然'],['light','06 光明'],['dark','07 黑暗'],['undead','08 亡靈'],['arcane','09 秘法'],['blood','10 血']];
 /* 技能下拉：選一招就每 1.3 秒重播那招的真實特效（跟冒險頁同一套）；怪物技能會自動換成會那招的怪，範圍招會放 4 個測試角色 */
