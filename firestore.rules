@@ -562,12 +562,13 @@ service cloud.firestore {
           && request.resource.data.exp >= resource.data.get('exp', 0)
           && request.resource.data.exp - resource.data.get('exp', 0) <= jRefSum() + jYSum() + 30
         )
-        // 技能書:技能配置(戰鬥 4 格、反應 1 格、被動 4 格;技能 id 是字串,普通攻擊是 'atk',空格是 '';extra = 額外技能組的職業 id 清單,最多 2 組(舊資料是單一字串,也接受))
+        // 技能書:技能配置(戰鬥 4～6 格(舊版 4 格、新版 6 格)、反應 1 格、被動 4 格;cond = 戰鬥格的使用條件清單(最多 6 個,可省略);技能 id 是字串,普通攻擊是 'atk',空格是 '';extra = 額外技能組的職業 id 清單,最多 2 組(舊資料是單一字串,也接受))
         || (
           ak.hasOnly(['skills'])
           && request.resource.data.skills is map
-          && request.resource.data.skills.keys().hasOnly(['combat','reaction','passive','extra'])
-          && request.resource.data.skills.combat is list && request.resource.data.skills.combat.size() == 4
+          && request.resource.data.skills.keys().hasOnly(['combat','reaction','passive','extra','cond'])
+          && request.resource.data.skills.combat is list && request.resource.data.skills.combat.size() >= 4 && request.resource.data.skills.combat.size() <= 6
+          && (request.resource.data.skills.get('cond', []) is list && request.resource.data.skills.get('cond', []).size() <= 6)
           && request.resource.data.skills.passive is list && request.resource.data.skills.passive.size() == 4
           && request.resource.data.skills.reaction is string
           && (request.resource.data.skills.get('extra', '') is string
