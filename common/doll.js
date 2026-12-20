@@ -22,7 +22,8 @@ function loadJobs(base,q){return fetchTO(base+'data/job_info.csv'+q).then(functi
   t.replace(/^\uFEFF/,'').split(/\r?\n/).slice(1).forEach(function(line){var c=line.split(','),m=/^job(\d+)$/.exec(c[0]||'');if(m&&c[1]){JOBN[+m[1]-1]=c[1].trim();JOBSN[+m[1]-1]=c[0]}})}).catch(function(){})}
 
 function mk(w,h){var c=document.createElement('canvas');c.width=w;c.height=h;return c}
-function loadImg(src,tr){tr=tr==null?1:tr;return new Promise(function(res){var im=new Image(),dn=false,t=setTimeout(function(){if(dn)return;dn=true;im.onload=im.onerror=null;if(tr>0)loadImg(src+(src.indexOf('?')<0?'?':'&')+'r='+tr,tr-1).then(res);else res(null)},10000);im.onload=function(){if(dn)return;dn=true;clearTimeout(t);res(im)};im.onerror=function(){if(dn)return;dn=true;clearTimeout(t);res(null)};im.src=src})}/* 圖片 10 秒沒回應就重抓一次，再不行就當沒有（避免整頁卡在讀取中） */
+var LATE=0;function lateFix(){clearTimeout(LATE);LATE=setTimeout(function(){try{rebuildCaches()}catch(e){}},300)}/* 晚到的圖：重做染色、武器快取 */
+function loadImg(src,tr,late){tr=tr==null?1:tr;return new Promise(function(res){var im=new Image(),dn=false,t=setTimeout(function(){if(dn)return;dn=true;if(tr>0){im.onload=im.onerror=null;loadImg(src+(src.indexOf('?')<0?'?':'&')+'r='+tr,tr-1,late).then(res)}else{im.onerror=null;im.onload=function(){if(late){late(im);lateFix()}};res(null)}},15000);/* 15 秒沒回應就重抓；最後一次還沒到就先讓頁面繼續，圖之後到了再補上（不會一直卡在讀取中，也不會從此缺圖） */im.onload=function(){if(dn)return;dn=true;clearTimeout(t);res(im)};im.onerror=function(){if(dn)return;dn=true;clearTimeout(t);res(null)};im.src=src})}/* 圖片 10 秒沒回應就重抓一次，再不行就當沒有（避免整頁卡在讀取中） */
 function rgb2hsl(r,g,b){r/=255;g/=255;b/=255;var mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,h=0,s=0,dl=mx-mn;if(dl){s=l>.5?dl/(2-mx-mn):dl/(mx+mn);if(mx===r)h=((g-b)/dl+(g<b?6:0));else if(mx===g)h=(b-r)/dl+2;else h=(r-g)/dl+4;h*=60}return[h,s,l]}
 function hue2rgb(p,q,t){if(t<0)t+=1;if(t>1)t-=1;if(t<1/6)return p+(q-p)*6*t;if(t<1/2)return q;if(t<2/3)return p+(q-p)*(2/3-t)*6;return p}
 function hsl2rgb(h,s,l){h/=360;if(!s){var v=Math.round(l*255);return[v,v,v]}var q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;return[Math.round(hue2rgb(p,q,h+1/3)*255),Math.round(hue2rgb(p,q,h)*255),Math.round(hue2rgb(p,q,h-1/3)*255)]}
@@ -52,21 +53,21 @@ function loadLooks(base,q){return Promise.all([fetchText(base+'data/look_info.cs
     var cat=null;if(/^outfit_/.test(code))cat='outfit';else if(/^hair_(?!\d+$)/.test(code))cat='style';else if(/^eyes_(?!\d+$)/.test(code))cat='eyes';else if(/^body_(?![abc]$)/.test(code))cat='skin';
     if(!cat)return;var idx=EXBASE+EX[cat].length;EX[cat].push({code:code,name:c[1]||code,locked:c[2]==='1',idx:idx});IDX[cat][code]=idx;
     var arr=cat==='outfit'?A.outfits:cat==='style'?A.styles:cat==='eyes'?A.eyes:A.skins;
-    jobs.push(loadImg(base+'character/'+code+'.png'+q).then(function(im){arr[idx]=im}));
-    if(cat==='outfit')jobs.push(loadImg(base+'character/'+code+'_b.png'+q).then(function(im){A.backs[idx]=im||null}))});
+    jobs.push(loadImg(base+'character/'+code+'.png'+q,1,function(im){arr[idx]=im}).then(function(im){if(im)arr[idx]=im}));
+    if(cat==='outfit')jobs.push(loadImg(base+'character/'+code+'_b.png'+q,1,function(im){A.backs[idx]=im}).then(function(im){if(im||!A.backs[idx])A.backs[idx]=im||null}))});
   return Promise.all(jobs)})}
 function applyNames(){Object.keys(INFO).forEach(function(code){var m,n=INFO[code].name;if(!n)return;
   if((m=/^hair_(\d+)$/.exec(code))){var k=+m[1];STYLEN[k<=5?k-1:k]=n}else if((m=/^body_([abc])$/.exec(code))){SKINN['abc'.indexOf(m[1])]=n}})}
 /* outfit indexes in menu order: job01–05, then job06… as they are found */
 var OUTFIT_ORDER=[0,1,2,3,4];
 function load(base,v){var q='?v='+(v||'1'),jobs=[],PF=(function(){try{return /[?&]perf=1/.test(location.search)||localStorage.getItem('perf')==='1'}catch(e){return false}})()?(window.__perf=window.__perf||[]):null;if(PF)PF.push(['外觀開始載入',performance.now()]);
- ['body_a','body_b','body_c'].forEach(function(n,i){jobs.push(loadImg(base+'character/'+n+'.png'+q).then(function(im){A.skins[i]=im}))});
- for(var i=1;i<=8;i++)(function(i){jobs.push(loadImg(base+'character/eyes_'+i+'.png'+q).then(function(im){A.eyes[i-1]=im}))})(i);
- for(i=1;i<=5;i++)(function(i){jobs.push(loadImg(base+'character/hair_0'+i+'.png'+q).then(function(im){A.styles[i-1]=im}));jobs.push(loadImg(base+'character/job0'+i+'.png'+q).then(function(im){A.outfits[i-1]=im}))})(i);
+ ['body_a','body_b','body_c'].forEach(function(n,i){jobs.push(loadImg(base+'character/'+n+'.png'+q,1,function(im){A.skins[i]=im}).then(function(im){if(im)A.skins[i]=im}))});
+ for(var i=1;i<=8;i++)(function(i){jobs.push(loadImg(base+'character/eyes_'+i+'.png'+q,1,function(im){A.eyes[i-1]=im}).then(function(im){if(im)A.eyes[i-1]=im}))})(i);
+ for(i=1;i<=5;i++)(function(i){jobs.push(loadImg(base+'character/hair_0'+i+'.png'+q,1,function(im){A.styles[i-1]=im}).then(function(im){if(im)A.styles[i-1]=im}));jobs.push(loadImg(base+'character/job0'+i+'.png'+q,1,function(im){A.outfits[i-1]=im}).then(function(im){if(im)A.outfits[i-1]=im}))})(i);
  var jobsP=loadJobs(base,q);jobs.push(jobsP);jobs.push(loadLooks(base,q));
  /* outfits job06+ are detected automatically; job06+ may have a back layer jobNN_b.png (drawn under the weapon). job01-05 have none, so they are not requested (avoids 404 noise); to give one a back layer, change the i<5 check */
  /* 2026-12 加速：先照上次記住的職業數（localStorage）立刻開始抓衣服和背層，不必等 job_info.csv；衣服、背層同一波抓，不再分三波 */
- var OC={},ol=function(n){var k=pad2(n);return OC[n]||(OC[n]=Promise.all([loadImg(base+'character/job'+k+'.png'+q),loadImg(base+'character/job'+k+'_b.png'+q)]))},jn0=0;try{jn0=+localStorage.getItem('dollJobN')||0}catch(e){}for(var n0=6;n0<=jn0;n0++)ol(n0);
+ var OC={},ol=function(n){var k=pad2(n);return OC[n]||(OC[n]=Promise.all([loadImg(base+'character/job'+k+'.png'+q,1,function(im){A.outfits[n-1]=im;if(OUTFIT_ORDER.indexOf(n-1)<0)OUTFIT_ORDER.push(n-1)}),loadImg(base+'character/job'+k+'_b.png'+q,1,function(im){A.backs[n-1]=im})]))},jn0=0;try{jn0=+localStorage.getItem('dollJobN')||0}catch(e){}for(var n0=6;n0<=jn0;n0++)ol(n0);
  var outfitsDone=jobsP.then(function(){try{localStorage.setItem('dollJobN',String(JOBN.length))}catch(e){}var ns=[];for(var n=6;n<=JOBN.length;n++)ns.push(n);return Promise.all(ns.map(function(n){return ol(n).then(function(r){return r[0]?{n:n,im:r[0],b:r[1]||null}:null})})).then(function(l){return l.filter(Boolean)})}).then(function(list){
    OUTFIT_ORDER.length=0;[0,1,2,3,4].forEach(function(i){OUTFIT_ORDER.push(i);A.backs[i]=null});list.forEach(function(o){A.outfits[o.n-1]=o.im;A.backs[o.n-1]=o.b;OUTFIT_ORDER.push(o.n-1)})});
  jobs.push(outfitsDone);
@@ -115,7 +116,7 @@ function tinted(mask,key,col){var k=key+col;if(!TC[k]){var c=mk(N,N),x=c.getCont
    s = {skin,style,hair,eyes,outfit, weapon:{img,key,cut,ox,oy}|null, shield:{img,key}|null, halo:[colors], breath, outline} */
 var off=mk(N,N),octx=off.getContext('2d');
 function squash(img,d){octx.drawImage(img,0,CUTROW,40,40-CUTROW,PAD,PAD+CUTROW,40,40-CUTROW);if(CUTROW-d>0)octx.drawImage(img,0,0,40,CUTROW-d,PAD,PAD+d,40,CUTROW-d)}
-function frame(s,now){var sk=ix('skin',s.skin),sy2=ix('style',s.style),ey=ix('eyes',s.eyes),of=ix('outfit',s.outfit);if(!A.skins[sk])sk=0;if(!A.hairT[sy2])sy2=0;if(!A.eyes[ey])ey=0;if(!A.outfits[of])of=0;var d=s.breath===false?0:(function(){var u=now/PERIOD;u-=Math.floor(u);return Math.round(u<.5?2*u:2*(1-u))})(),closed=s.closed===true||(now%4000)<130,ol=s.outline!==false;
+function frame(s,now){var sk=ix('skin',s.skin),sy2=ix('style',s.style),ey=ix('eyes',s.eyes),of=ix('outfit',s.outfit);var bare=s.bare&&!A.outfits[of];/* 衣服圖晚到：到了就穿上（bare 只在真的沒有這件衣服時才裸身） */if(!A.skins[sk])sk=0;if(!A.hairT[sy2])sy2=0;if(!A.eyes[ey])ey=0;if(!A.outfits[of])of=0;var d=s.breath===false?0:(function(){var u=now/PERIOD;u-=Math.floor(u);return Math.round(u<.5?2*u:2*(1-u))})(),closed=s.closed===true||(now%4000)<130,ol=s.outline!==false;
  octx.clearRect(0,0,N,N);
  if(s.shadow!==false){octx.fillStyle='rgba(0,0,0,.38)';var sy=PAD;octx.fillRect(PAD+14,sy+34,7,1);octx.fillRect(PAD+12,sy+35,11,1);octx.fillRect(PAD+11,sy+36,13,1);octx.fillRect(PAD+10,sy+37,15,1);octx.fillRect(PAD+12,sy+38,11,1);} /* shadow:false = 離地時不畫腳下的影子（戰鬥裡跳起、浮空） */
  var w=s.weapon,pc=w&&w.img?pieces(w.img,w.key,w.cut,ol,true):null,sh=s.shield&&s.shield.img?pieces(s.shield.img,s.shield.key,0,ol,false):null;
@@ -126,9 +127,9 @@ function frame(s,now){var sk=ix('skin',s.skin),sy2=ix('style',s.style),ey=ix('ey
   octx.globalAlpha=1}
  /* NPC：背部 → 武器下半 → 身體 → 外觀 → 武器上半 → 眼睛 → 頭髮 → 盾（瑟琳只有身體＋眼睛兩層）；武器照斜切線前後分開 */
  if(s.npc){var nv=s.npc;if(nv.back)squash(nv.back,d);if(pc)octx.drawImage(pc.under,w.ox,w.oy+d);if(nv.body)squash(nv.body,d);if(nv.outfit)squash(nv.outfit,d);if(pc)octx.drawImage(pc.over,w.ox,w.oy+d);if(!closed&&nv.eyes)octx.drawImage(nv.eyes,PAD,PAD+d);if(nv.hair)octx.drawImage(nv.hair,PAD,PAD+d);if(sh)octx.drawImage(sh.under,0,d);return off}
- if(A.backs[of]&&!s.bare)squash(A.backs[of],d);
+ if(A.backs[of]&&!bare)squash(A.backs[of],d);
  if(pc)octx.drawImage(pc.under,w.ox,w.oy+d);
- squash(A.skins[sk],d);if(!s.bare)squash(A.outfits[of],d);
+ squash(A.skins[sk],d);if(!bare)squash(A.outfits[of],d);
  if(pc)octx.drawImage(pc.over,w.ox,w.oy+d);
  if(!closed)octx.drawImage(A.eyes[ey],PAD,PAD+d);
  octx.drawImage(A.hairT[sy2][s.hair],PAD,PAD+d);
