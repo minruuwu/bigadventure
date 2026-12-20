@@ -46,10 +46,10 @@ var WKEY={'劍':'weapon01','斧':'weapon02','匕':'weapon03','弓':'weapon04','�
 function player(id,me){var n=get(id);if(!n)return null;var lv=heroLv(me),c=cfg(me,id),al={};
   Object.keys(n.lv).forEach(function(k){al[k]=Math.round(n.lv[k]*(lv-1))});
   var lm=learnMap(n),sk=c.skills&&typeof c.skills==='object'?c.skills:{},wk=WKEY[n.weapon]||'',ws={};
-  var combat=(Array.isArray(sk.combat)&&sk.combat.length?sk.combat:n.def).slice(0,4);
+  var combat=(Array.isArray(sk.combat)&&sk.combat.length?sk.combat:n.def).slice(0,6),cond=Array.isArray(sk.combat)&&sk.combat.length&&Array.isArray(sk.cond)?sk.cond.slice(0,6):[];
   if(wk)ws[wk]={lv:Math.min(n.wmax,lv),ench:Array.isArray(c.ench)?c.ench.slice(0,3):[]};
   return{uid:'npc:'+id,npc:id,name:n.name,jobSn:id,job:0,lv:lv,alloc:al,jobLv:{},weapon:n.weapon,weapons:ws,rs:(me&&me.rs)||{},runeV:(me&&me.runeV)|0,pets:{},
-    skills:{combat:combat,reaction:sk.reaction||'',passive:Array.isArray(sk.passive)?sk.passive.slice(0,4):[]},
+    skills:{combat:combat,cond:cond,reaction:sk.reaction||'',passive:Array.isArray(sk.passive)?sk.passive.slice(0,4):[]},
     npcLearn:lm,wrow:wrow(n),npcFix:n.fixed}}
 function look(id,withW){var n=get(id),im=IMG[id]||{};if(!n||!im.body)return null;
   var s={npc:{body:im.body,eyes:im.eyes,back:im.back,outfit:im.outfit,hair:im.hair},breath:true};

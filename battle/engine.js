@@ -101,6 +101,7 @@
   function player(p, D, opt) {
     opt = opt || {};
     var jl = p.jobLv || {}, lv = Math.max(1, p.lv | 0 || 1), sv = p.skills || {}, ws = D.wbyname[p.weapon] || '';
+    if (!Array.isArray(sv.combat) && !p.npcLearn) { var js0 = jobSn(p), f0 = Object.keys(D.SK).map(function (id) { return D.SK[id] }).filter(function (k) { return k.kind === 'combat' && k.j === js0 && learned(p, k) }).sort(function (a, b) { return (a.lv || 0) - (b.lv || 0) })[0]; sv = Object.assign({}, sv, { combat: f0 ? [f0.id] : [] }) } /* 新玩家還沒存過技能配置：第 1 格先放現職最早學會的戰鬥技能 */
     var wd = (p.weapons && p.weapons[ws]) || {}, wlv = Math.max(1, wd.lv | 0 || 1), rlv = runeLevels(p), en = (Array.isArray(wd.ench) ? wd.ench : []).filter(function (id) { return !D.RVL || (rlv[id] | 0) >= 1 }).slice(0, wlv >= 75 ? 3 : wlv >= 60 ? 2 : wlv >= 30 ? 1 : 0);
     var pts = [0, 1, 2].map(function (q) { return Array.isArray(wd.pts) ? Math.max(0, wd.pts[q] | 0) : 0 });
     function rOn(id) { return en.indexOf(id) >= 0 }
@@ -150,8 +151,9 @@
         pred: pn(at.p_def_bonus) + wsum('p_reduce_rate') + ps('p_reduce_rate') + (rOn('rune06') ? RV(D, 'rune06', 0, 0.2, rlv) : 0) + sp('p_reduce_rate'),
         mred: pn(at.m_def_bonus) + wsum('m_reduce_rate') + ps('m_reduce_rate') + (rOn('rune07') ? RV(D, 'rune07', 0, 0.2, rlv) : 0) + sp('m_reduce_rate'),
         res: res, heal: sp('heal_rate'), speed: 10 + num(at.speed_bonus) + a / 20, hit: 0 },
-      /* 4 格只認「現職＋額外技能組（最多兩組）」的技能，其他當普通攻擊 */
-      cycle: (Array.isArray(sv.combat) ? sv.combat : []).slice(0, 4).map(function (id) { return id && D.SK[id] && D.SK[id].kind === 'combat' && learned(p, D.SK[id]) && (p.npcLearn || setJobs(p).indexOf(D.SK[id].j) >= 0) ? id : 'atk' }),
+      /* 6 格只認「現職＋額外技能組（最多兩組）」的技能，其他當空格（自動時跳過） */
+      cond: (Array.isArray(sv.cond) ? sv.cond : []).slice(0, 6).map(function (c) { return typeof c === 'string' ? c : '' }), /* 自動戰鬥：每格的使用條件 */
+      cycle: (Array.isArray(sv.combat) ? sv.combat : []).slice(0, 6).map(function (id) { return id && D.SK[id] && D.SK[id].kind === 'combat' && learned(p, D.SK[id]) && (p.npcLearn || setJobs(p).indexOf(D.SK[id].j) >= 0) ? id : 'atk' }),
       reaction: sv.reaction && D.SK[sv.reaction] && learned(p, D.SK[sv.reaction]) ? sv.reaction : '',
       pgm: jobSn(p) === 'job28' || (p.npcLearn && Object.keys(p.npcLearn).some(function (id) { return D.SK[id] && D.SK[id].j === 'job28' })) ? 5 : 0, pg: 0, /* 聖光軍團長（或會聖光軍團長技能的 NPC，例如蓋爾）：防盾值（上限 5，只能靠技能取得） */
       aura: aura, special: special, cpas: cpas, mst: mst, runes: en.slice(), rlv: rlv, weapon: p.weapon || '', p: p,
@@ -159,7 +161,7 @@
       ult: (Object.keys(D.SK).map(function (id) { return D.SK[id] }).filter(function (k) { return k.kind === 'ultimate' && learned(p, k) })[0] || {}).id || '', /* 奧義：學會就能用，不佔戰鬥格、不限目前職業（每人只會有一招） */
       learned: Object.keys(D.SK).map(function (id) { return D.SK[id] }).filter(function (k) { return k.kind === 'combat' && k.id !== 'atk' && k.j && k.j !== 'monster' && learned(p, k) })
     };
-    while (u.cycle.length < 4) u.cycle.push('atk');
+    while (u.cycle.length < 6) u.cycle.push('atk'); /* 戰鬥技能 6 格（舊資料 4 格） */
     /* 羊之新生：減傷 × v1 加成為增傷，轉換來的加成最多 v2 */
     /* 幻獸：屬性加成直接加進主人的基礎數值（NPC 沒有幻獸） */
     var bst = p.npcLearn ? null : beastOf(p);
@@ -706,6 +708,21 @@
     }
     /* 技能使用條件（skill_effect 的 use_if）：hp_below = 生命比例低於 value 才能用、hp_above = 高於 value 才能用、not_full = 場上活著的怪少於 value 隻才能用（呼喚同伴滿了改普攻） */
     function useOk(u, id) { return (D.EFF[id] || []).every(function (r) { if (r.effect_kind !== 'use_if') return true; var v = num(r.value), h = u.hp / Math.max(1, u.b.mhp); return r.effect === 'arc_min' ? (u.arc | 0) >= (v || 1) : r.effect === 'debuff_or_sp' ? debuffs(u).some(function (q) { return !q.swal && !q.banish }) || (u.sp | 0) < (v || 2) /* 明心鏡止水：身上有負面狀態或 SP 不夠才放 */ : r.effect === 'fate_min' ? P.concat(M).filter(function (t) { return !t.dead && t.st.some(function (q) { return q.rows.some(function (x) { return x.k === 'fate' }) }) }).length >= (v || 2) /* 天命祭儀：場上至少 v 個命格才放 */ : r.effect === 'min_enemies' ? foes(u).filter(function (x) { return !x.dead && !banished(x) }).length >= (v || 2) : r.effect === 'prism_need' ? (!u.prism || u.prism.hp < u.prism.mhp * (v || 0.5)) : r.effect === 'has_other' ? friends(u).some(function (x) { return x !== u && !x.dead }) : r.effect === 'lacks_status' ? !u.st.some(function (q) { return q.n === r.status_name }) /* 身上已經有這個狀態就不放（自燃） */ : r.effect === 'hp_below' ? h < v : r.effect === 'hp_above' ? h > v : r.effect === 'not_full' ? M.filter(function (m) { return !m.dead }).length < (v || 5) : r.effect === 'ally_below' ? (u.side === 'm' ? M : P).some(function (m) { return !m.dead && m.hp / Math.max(1, m.b.mhp) < v }) /* 有同伴（含自己）生命低於 v 才放（天使史萊姆的群體治療） */ : true }) }
+    /* 自動戰鬥使用條件（玩家、NPC 的戰鬥技能格）：code 空字串 = 依技能類型的預設（恢復：有人生命低於 70%、增益：自己身上沒有這個增益、其他：無條件） */
+    function condDef(k) { return !k ? 'none' : k.ty === 'heal' ? 'hp70' : k.ty === 'buff' ? 'nobuff' : 'none' }
+    function condOk(u, id, code) {
+      var k = D.SK[id]; code = code || condDef(k); if (code === 'none') return true;
+      var fo = foes(u), al = (u.side === 'p' ? P : M).filter(function (x) { return !x.summoned }), live = al.filter(function (x) { return !x.dead }), r = function (x) { return x.hp / Math.max(1, x.b.mhp) };
+      if (code === 'foe2') return fo.length >= 2; if (code === 'foe3') return fo.length >= 3;
+      if (code === 'boss') return fo.some(function (x) { return x.boss });
+      if (code === 'low50' || code === 'low30') { var lv = code === 'low50' ? 0.5 : 0.3; return fo.some(function (x) { return r(x) < lv }) }
+      if (code === 'sp4') return (u.sp | 0) >= 4;
+      if (code === 'hp70' || code === 'hp50' || code === 'hp30') { var hv = code === 'hp70' ? 0.7 : code === 'hp50' ? 0.5 : 0.3; return al.some(function (x) { return x.dead ? !!(k && k.t === 'ally_any') : r(x) < hv }) }
+      if (code === 'hp70x2') return live.filter(function (x) { return r(x) < 0.7 }).length >= 2;
+      if (code === 'dead') return al.some(function (x) { return x.dead });
+      if (code === 'debuff') return live.some(function (x) { return x.st.some(function (q) { return q.pol === 'debuff' && !q.paused }) });
+      if (code === 'nobuff') { var ns = (D.EFF[id] || []).filter(function (q) { return q.effect_kind === 'status' && q.status_name && (D.STS[q.status_name] || {}).pol !== 'debuff' }).map(function (q) { return q.status_name }); return !ns.length || !ns.every(function (n) { return u.st.some(function (q) { return q.n === n }) }) }
+      return true }
     function morph(u, mid) { morphUnit(u, mid, D); if (u.cycle && u.cycle.length) u.cy = Math.floor(RND() * u.cycle.length) /* 重生後從隨機一招開始 */ }
     /* 永冬誓言（被動 summon_hp）：生命第一次掉到 value 比例以下時，召喚 condition 那隻怪上場（每場一次） */
     /* 叫一隻怪上場（跟召喚者同樣的生命／攻擊倍率），回傳新的怪 */
@@ -1008,7 +1025,7 @@
       /* 我方自動（SP 制度）：每次都從技能循環第 1 格往下找，第一個「冷卻好、SP 夠、條件符合、有目標」的招就放；都不行才普攻（2026-12） */
       var prio = !forced && SPM && u.side === 'p' && !ctrl(u, 'seal'), chF = false;
       if (prio && !sk) for (var pi = 0; pi < u.cycle.length && !sk; pi++) {
-        var pid = u.cycle[pi]; if (pid === 'atk' || !D.SK[pid] || cdOf(u, pid) > 0 || (u.sp | 0) < D.SK[pid].sp) continue;
+        var pid = u.cycle[pi]; if (pid === 'atk' || !D.SK[pid] || cdOf(u, pid) > 0 || (u.sp | 0) < D.SK[pid].sp) continue; if (!condOk(u, pid, (u.cond || [])[pi])) continue; /* 自動戰鬥的使用條件：不符就往下找 */
         if (!useOk(u, pid)) { var alt8 = (D.EFF[pid] || []).filter(function (r) { return r.effect_kind === 'use_else' })[0]; if (alt8 && D.SK[alt8.effect] && useOk(u, alt8.effect) && cdOf(u, alt8.effect) <= 0 && (u.sp | 0) >= D.SK[alt8.effect].sp) pid = alt8.effect; else continue }
         var pk = D.SK[pid], pt = pickTargets(u, pk, charmed, confused);
         if (pt.length) { sk = pk; tg = pt } else if (charmed && pk.ty === 'damage') chF = true;
