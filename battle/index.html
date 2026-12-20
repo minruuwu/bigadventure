@@ -245,8 +245,8 @@ html,body,*{touch-action:manipulation}
  <div class="lvov" id="lvov" hidden></div>
  <nav class="tabs" id="tabs" role="tablist" aria-label="主分頁"></nav>
 </div>
-<script src="../common/doll.js?v=19"></script>
-<script src="../common/npc.js?v=5"></script>
+<script src="../common/doll.js?v=20"></script>
+<script src="../common/npc.js?v=6"></script>
 <script src="../common/story.js?v=9"></script>
 <script src="../common/music.js?v=13"></script>
 <script src="../common/sfx.js?v=14"></script>
@@ -6969,7 +6969,7 @@ function withFB(cb){if(window.FB)cb(window.FB);else window.addEventListener('fb-
 function demoPlayers(){var names=['阿明','小美','阿傑','雞湯'],ws=['劍','斧','匕','弓'];return names.map(function(n,i){return{uid:'d'+i,name:n,job:i%5,skin:i%3,style:[0,1,2,3][i],hair:i%8,eyes:i%8,outfit:null,weapon:ws[i]}})}
 function loadPx(src){return new Promise(function(res){var im=new Image(),dn=false,f=function(v){if(!dn){dn=true;res(v)}};im.onload=function(){f(im)};im.onerror=function(){f(null)};setTimeout(function(){f(null)},15000);/* 單張圖 15 秒還沒到就先跳過，不讓整頁卡住 */im.src=src})}
 function glArr(l){return (l||[]).map(function(g){return [g.x,g.y,g.radius,g.color,g.speed,g.alpha]})}
-function getJSON(u){return fetch(u+'?v='+V).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}
+function getJSON(u){return fetchT(u+'?v='+V,2).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}
 /* 背景讀到伺服器上最新的自己（技能、職業等級剛改過時快取可能是舊的）：還沒開打就換成新的 */
 window.addEventListener('fb-player-updated',function(ev){var p=ev.detail;if(!p||demo||!MEMB.length||(B&&!B.done))return;MEMB[0]=Object.assign({},MEMB[0],p,{uid:MEMB[0].uid})});
 function npcMembers(me){if(!window.NPC)return[];return (me.npcParty||[]).filter(function(id,i,a){return a.indexOf(id)===i&&NPC.on(me,id)&&NPC.get(id)&&NPC.get(id).battle}).slice(0,3).map(function(id){return NPC.player(id,me)})}

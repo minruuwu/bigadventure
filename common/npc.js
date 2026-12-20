@@ -18,7 +18,7 @@ function parseCSV(t){t=String(t||'').replace(/^﻿/,'');var rows=[],row=[],f='',
   var h=rows.shift()||[];return rows.filter(function(r){return r.some(function(x){return String(x).trim()!==''})}).map(function(r){var o={};h.forEach(function(k,j){o[k.trim()]=(r[j]==null?'':String(r[j])).trim()});return o})}
 function num(x){var v=parseFloat(String(x==null?'':x).replace('%',''));return isNaN(v)?0:v}
 function pn(x){var s=String(x==null?'':x);return /%/.test(s)?num(s)/100:num(s)}
-function loadImg(src){return new Promise(function(res){var im=new Image();im.onload=function(){res(im)};im.onerror=function(){res(null)};im.src=src})}
+function loadImg(src,tr){tr=tr==null?1:tr;return new Promise(function(res){var im=new Image(),dn=false,t=setTimeout(function(){if(dn)return;dn=true;im.onload=im.onerror=null;if(tr>0)loadImg(src+(src.indexOf('?')<0?'?':'&')+'r='+tr,tr-1).then(res);else res(null)},10000);im.onload=function(){if(dn)return;dn=true;clearTimeout(t);res(im)};im.onerror=function(){if(dn)return;dn=true;clearTimeout(t);res(null)};im.src=src})}/* 圖片 10 秒沒回應就重抓一次，再不行就當沒有（避免整頁卡在讀取中） */
 function build(r){
   var skills=String(r.skills||'').split(';').map(function(s){var q=s.trim().split('@');return q[0]?{id:q[0].trim(),lv:parseInt(q[1],10)||1,g:(q[2]||'').trim()}:null}).filter(Boolean);
   var fixed={};String(r.fixed_stats||'').split(';').forEach(function(s){var q=s.split(':');if(q[0]&&q[1]!=null)fixed[q[0].trim()]=pn(q[1].trim())});

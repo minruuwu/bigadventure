@@ -18,11 +18,11 @@ function probeRun(url,key,from){var k=0,out=[];try{k=+(localStorage.getItem(key)
 function probeHairs(base,q,from){return probeRun(function(n){return base+'character/hair_'+pad2(n)+'.png'+q},'hairMax',from)}
 /* job names / serials from data/job_info.csv (index 0 = job01) */
 var JOBN=['戰士','魔法師','遊蕩者','牧師','鍊金士'],JOBSN=['job01','job02','job03','job04','job05'];
-function loadJobs(base,q){return fetch(base+'data/job_info.csv'+q).then(function(r){return r.ok?r.text():''}).then(function(t){
+function loadJobs(base,q){return fetchTO(base+'data/job_info.csv'+q).then(function(r){return r.ok?r.text():''}).then(function(t){
   t.replace(/^\uFEFF/,'').split(/\r?\n/).slice(1).forEach(function(line){var c=line.split(','),m=/^job(\d+)$/.exec(c[0]||'');if(m&&c[1]){JOBN[+m[1]-1]=c[1].trim();JOBSN[+m[1]-1]=c[0]}})}).catch(function(){})}
 
 function mk(w,h){var c=document.createElement('canvas');c.width=w;c.height=h;return c}
-function loadImg(src){return new Promise(function(res){var im=new Image();im.onload=function(){res(im)};im.onerror=function(){res(null)};im.src=src})}
+function loadImg(src,tr){tr=tr==null?1:tr;return new Promise(function(res){var im=new Image(),dn=false,t=setTimeout(function(){if(dn)return;dn=true;im.onload=im.onerror=null;if(tr>0)loadImg(src+(src.indexOf('?')<0?'?':'&')+'r='+tr,tr-1).then(res);else res(null)},10000);im.onload=function(){if(dn)return;dn=true;clearTimeout(t);res(im)};im.onerror=function(){if(dn)return;dn=true;clearTimeout(t);res(null)};im.src=src})}/* 圖片 10 秒沒回應就重抓一次，再不行就當沒有（避免整頁卡在讀取中） */
 function rgb2hsl(r,g,b){r/=255;g/=255;b/=255;var mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,h=0,s=0,dl=mx-mn;if(dl){s=l>.5?dl/(2-mx-mn):dl/(mx+mn);if(mx===r)h=((g-b)/dl+(g<b?6:0));else if(mx===g)h=(b-r)/dl+2;else h=(r-g)/dl+4;h*=60}return[h,s,l]}
 function hue2rgb(p,q,t){if(t<0)t+=1;if(t>1)t-=1;if(t<1/6)return p+(q-p)*6*t;if(t<1/2)return q;if(t<2/3)return p+(q-p)*(2/3-t)*6;return p}
 function hsl2rgb(h,s,l){h/=360;if(!s){var v=Math.round(l*255);return[v,v,v]}var q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;return[Math.round(hue2rgb(p,q,h+1/3)*255),Math.round(hue2rgb(p,q,h)*255),Math.round(hue2rgb(p,q,h-1/3)*255)]}
@@ -43,7 +43,8 @@ var A={skins:[],eyes:[],styles:[],outfits:[],backs:[],hairT:[]};
 var EX={outfit:[],style:[],eyes:[],skin:[]},IDX={outfit:{},style:{},eyes:{},skin:{}},INFO={},GRANTS={},EXBASE=100;
 function ix(cat,v){var d=cat==='eyes'?5:0;if(v==null)return d;if(typeof v==='string'){if(/^\d+$/.test(v))return +v;var k=IDX[cat][v];return k==null?d:k}return v}
 function val(v,d){if(v==null)return d;if(typeof v==='string'&&!/^\d+$/.test(v))return v;return (+v)|0}
-function fetchText(url){return fetch(url).then(function(r){if(!r.ok)return '';return r.arrayBuffer()}).then(function(b){if(!b)return '';try{return new TextDecoder('utf-8',{fatal:true}).decode(b)}catch(e){try{return new TextDecoder('big5').decode(b)}catch(e2){return ''}}}).catch(function(){return ''})}
+function fetchTO(url){return new Promise(function(res,rej){var ac=window.AbortController?new AbortController():null,t=setTimeout(function(){if(ac)ac.abort();rej(new Error('timeout'))},12000);fetch(url,ac?{signal:ac.signal}:undefined).then(function(r){clearTimeout(t);res(r)},function(e){clearTimeout(t);rej(e)})})}
+function fetchText(url){return fetchTO(url).then(function(r){if(!r.ok)return '';return r.arrayBuffer()}).then(function(b){if(!b)return '';try{return new TextDecoder('utf-8',{fatal:true}).decode(b)}catch(e){try{return new TextDecoder('big5').decode(b)}catch(e2){return ''}}}).catch(function(){return ''})}
 function csvRows(t){var out=[];t.replace(/^\uFEFF/,'').split(/\r?\n/).slice(1).forEach(function(l){if(!l.trim())return;var c=[],cur='',q=false;for(var i=0;i<l.length;i++){var ch=l[i];if(ch==='"'){q=!q}else if(ch===','&&!q){c.push(cur);cur=''}else cur+=ch}c.push(cur);out.push(c.map(function(x){return x.trim()}))});return out}
 function loadLooks(base,q){return Promise.all([fetchText(base+'data/look_info.csv'+q),fetchText(base+'data/look_grants.csv'+q)]).then(function(r){
   var jobs=[];csvRows(r[1]).forEach(function(c){if(c[0]&&c[1]){var k=c[0].toLowerCase();(GRANTS[k]=GRANTS[k]||[]).push(c[1].toLowerCase())}});
