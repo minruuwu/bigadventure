@@ -181,7 +181,7 @@ html:has(.back:not([hidden])),html:has(.back:not([hidden])) body{overflow:hidden
 <script src="../common/doll.js?v=19"></script>
 <script src="../common/wall.js?v=1"></script>
 <script src="../common/nav.js?v=30"></script>
-<script src="../common/skilldesc.js?v=7"></script>
+<script src="../common/skilldesc.js?v=8"></script>
 <script src="../common/aura.js?v=14"></script>
 <script src="../common/runevals.js?v=3"></script>
 <script src="../common/monsters.js?v=84"></script>
@@ -406,7 +406,7 @@ function openMon(id){var m=D.mon[id];openSheet(function(s){
   if(m.reaction)s.appendChild(skRow(m.reaction,'反應'));if(m.passive)String(m.passive).split(';').map(function(x){return x.trim()}).filter(Boolean).forEach(function(pid){s.appendChild(skRow(pid,'被動'))});/* 被動可以有好幾個（skillA;skillB），要拆開各列一行 */
 })}
 function skRow(sid,kind){var d=el('div','sk'),r=D.sk[sid],nm=sid==='atk'?'普通攻擊':r?r.skill_name:sid,txt='';
-  try{if(sid==='atk')txt='對敵方單體造成 100% 物理傷害。';else if(r){var o=SkillDesc.fromRow(r),e=SkillDesc.fromEff(D.eff[sid]);txt=SkillDesc.text(o,e.st,e.hl,function(n){return D.stsBy[n]&&D.stsBy[n].status_desc});if(!txt||txt==='。')txt=r.skill_desc||''}}catch(err){txt=r&&r.skill_desc||''}
+  try{if(sid==='atk')txt='對敵方單體造成 100% 物理傷害；裝備杖、書時改為 60% 魔法傷害。';else if(r){var o=SkillDesc.fromRow(r),e=SkillDesc.fromEff(D.eff[sid]);txt=SkillDesc.text(o,e.st,e.hl,function(n){return D.stsBy[n]&&D.stsBy[n].status_desc});if(!txt||txt==='。')txt=r.skill_desc||''}}catch(err){txt=r&&r.skill_desc||''}
   d.appendChild(el('span','kd',kind));d.appendChild(el('b',null,nm));d.appendChild(el('span',null,txt));return d}
 
 

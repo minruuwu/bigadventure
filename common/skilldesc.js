@@ -27,7 +27,7 @@
   }
   /* stDesc(狀態名) → 狀態說明（沒有就用技能自己的說明） */
   function text(sk, st, hl, stDesc) {
-    if (sk.id === 'atk') return '對敵方單體造成 100% 物理傷害。';
+    if (sk.id === 'atk') return '對敵方單體造成 100% 物理傷害；裝備杖、書時改為 60% 魔法傷害。';
     if (sk.k !== 'combat') return sk.ds;
     /* 單體技能的目標可以自己點，不寫「隨機／生命力最低」；只有每一下各自挑目標的多段技保留說明 */
     var a = (SKT[sk.t] || '') + (sk.p === 'random_each' ? '（' + SKP[sk.p] + '）' : ''), o = '', r = parseFloat(sk.r) || 0;
