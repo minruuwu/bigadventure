@@ -398,7 +398,7 @@ html,body,*{touch-action:manipulation}
 <div class="pcard" id="pcard" hidden><div class="bg" id="pcBg"></div><div class="box"><button type="button" class="x" id="pcX" aria-label="關閉">✕</button><canvas id="pcDoll" width="192" height="192" style="width:192px;height:192px"></canvas><div class="nm" id="pcName"></div><div class="sub" id="pcSub"></div><div class="pet" id="pcPet" hidden></div><div class="ptabs" id="pcTabs" hidden></div><div class="pn" id="pcPanel" hidden></div><div class="say" id="pcSayBox" hidden><h3>想說的話</h3><div class="txt" id="pcSayTxt"></div><textarea id="pcSayIn" maxlength="50" rows="2" placeholder="留一句話給路過的冒險者（最多 50 字）" hidden></textarea><div class="row" id="pcSayRow" hidden><span class="cnt" id="pcSayCnt">0/50</span><button type="button" class="sv" id="pcSaySv">儲存</button></div><div class="when" id="pcSayWhen"></div><div class="msg" id="pcSayMsg"></div></div><div class="tp" id="pcTeam" hidden></div></div></div>
 <script src="../common/paper.js?v=6"></script>
 <script src="../common/doll.js?v=20"></script>
-<script src="../common/npc.js?v=6"></script>
+<script src="../common/npc.js?v=7"></script>
 <script src="../common/music.js?v=17"></script>
 <script src="../common/aura.js?v=14"></script>
 <script src="../common/wall.js?v=1"></script>
@@ -505,7 +505,7 @@ function parseCSV(t){t=t.replace(/^﻿/,'');var rows=[],row=[],f='',q=false;
   var head=rows.shift().map(function(h){return h.trim()});
   return rows.map(function(r){var o={};head.forEach(function(h,k){o[h]=(r[k]==null?'':r[k]).trim()});return o})}
 function getCSV(n){return fetch(BASE+'data/'+n+'?v='+V+'.'+Math.floor(Date.now()/300000)).then(function(r){if(!r.ok)throw new Error(n+' '+r.status);return r.arrayBuffer()}).then(function(b){return parseCSV(new TextDecoder('utf-8').decode(b))})}
-function loadImg(src){return new Promise(function(res){var im=new Image();im.onload=function(){res(im)};im.onerror=function(){res(null)};im.src=src})}
+function loadImg(src,tr){tr=tr==null?1:tr;return new Promise(function(res){var im=new Image(),dn=false,t=setTimeout(function(){if(dn)return;dn=true;im.onload=im.onerror=null;if(tr>0)loadImg(src+(src.indexOf('?')<0?'?':'&')+'r='+tr,tr-1).then(res);else res(null)},10000);im.onload=function(){if(dn)return;dn=true;clearTimeout(t);res(im)};im.onerror=function(){if(dn)return;dn=true;clearTimeout(t);res(null)};im.src=src})}/* 10 秒沒回應重抓一次，再不行就略過（避免卡在讀取中） */
 function buildData(R){
   R[0].forEach(function(r){var k=r.u_sn;if(!k)return;ORDER.push(k);var au=[],tm=[];
     var ph=parseFloat(r.p_atk_lv100)||0,mg=parseFloat(r.m_atk_lv100)||0;

@@ -246,8 +246,8 @@ html,body,*{touch-action:manipulation}
  <nav class="tabs" id="tabs" role="tablist" aria-label="主分頁"></nav>
 </div>
 <script src="../common/doll.js?v=20"></script>
-<script src="../common/npc.js?v=6"></script>
-<script src="../common/story.js?v=9"></script>
+<script src="../common/npc.js?v=7"></script>
+<script src="../common/story.js?v=10"></script>
 <script src="../common/music.js?v=17"></script>
 <script src="../common/sfx.js?v=14"></script>
 <script src="../common/aura.js?v=14"></script>
@@ -346,7 +346,7 @@ function parseCSV(t){t=t.replace(/^﻿/,'');var rows=[],row=[],f='',q=false;
 function fetchT(u,tries){tries=tries||3;return new Promise(function(res,rej){var ac=window.AbortController?new AbortController():null,dn=false,t=setTimeout(function(){if(dn)return;dn=true;if(ac)ac.abort();if(tries>1)fetchT(u+(u.indexOf('?')<0?'?':'&')+'r='+tries,tries-1).then(res,rej);else rej(new Error('逾時：'+u.split('/').pop()))},12000);
   fetch(u,ac?{signal:ac.signal}:undefined).then(function(r){if(dn)return;dn=true;clearTimeout(t);res(r)},function(e){if(dn)return;dn=true;clearTimeout(t);if(tries>1)setTimeout(function(){fetchT(u,tries-1).then(res,rej)},800);else rej(e)})})}
 function getCSV(n){return fetchT(BASE+'data/'+n+'?v='+V+'.'+Math.floor(Date.now()/300000)).then(function(r){if(!r.ok)throw new Error(n+' '+r.status);return r.arrayBuffer()}).then(function(b){return parseCSV(new TextDecoder('utf-8').decode(b))})}
-function loadImg(src){return new Promise(function(res){var im=new Image();im.onload=function(){res(im)};im.onerror=function(){res(null)};im.src=src})}
+function loadImg(src,tr){tr=tr==null?1:tr;return new Promise(function(res){var im=new Image(),dn=false,t=setTimeout(function(){if(dn)return;dn=true;im.onload=im.onerror=null;if(tr>0)loadImg(src+(src.indexOf('?')<0?'?':'&')+'r='+tr,tr-1).then(res);else res(null)},10000);im.onload=function(){if(dn)return;dn=true;clearTimeout(t);res(im)};im.onerror=function(){if(dn)return;dn=true;clearTimeout(t);res(null)};im.src=src})}/* 10 秒沒回應重抓一次，再不行就略過（避免卡在讀取中） */
 function buildData(R){
   R[0].forEach(function(r){var k=r.u_sn;if(!k)return;ORDER.push(k);var au=[],tm=[];
     var ph=parseFloat(r.p_atk_lv100)||0,mg=parseFloat(r.m_atk_lv100)||0;

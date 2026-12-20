@@ -27,7 +27,7 @@ function build(r){
     lv:{str:num(r.lv_str),int:num(r.lv_int),agi:num(r.lv_agi),vit:num(r.lv_vit),luk:num(r.lv_luk)},w:w,wmax:parseInt(r.w_max_lv,10)||100,fixed:fixed,skills:skills,
     def:String(r.default_combat||'').split(';').map(function(s){return s.trim()}).filter(Boolean),desc:r.npc_desc||''}}
 function load(base,v){if(ready)return ready;var q=v?'?v='+v:'';
-  ready=fetch(base+'data/npc_info.csv'+q).then(function(x){return x.ok?x.text():''}).catch(function(){return ''}).then(function(t){
+  ready=new Promise(function(res,rej){var ac=window.AbortController?new AbortController():null,t=setTimeout(function(){if(ac)ac.abort();rej(new Error('timeout'))},12000);fetch(base+'data/npc_info.csv'+q,ac?{signal:ac.signal}:undefined).then(function(r){clearTimeout(t);res(r)},function(e){clearTimeout(t);rej(e)})}).then(function(x){return x.ok?x.text():''}).catch(function(){return ''}).then(function(t){
     ROWS=parseCSV(t).filter(function(r){return r.npc_id}).map(build);BY={};ROWS.forEach(function(n){BY[n.id]=n});
     return Promise.all(ROWS.map(function(n){return Promise.all([n.body,n.eyes,n.wimg,n.back,n.outfit,n.hair,n.simg].map(function(f){return f?loadImg(base+'npc/'+f+q):null})).then(function(a){IMG[n.id]={body:a[0],eyes:a[1],weapon:a[2],back:a[3],outfit:a[4],hair:a[5],shield:a[6]}})}))}).then(function(){return ROWS});
   return ready}

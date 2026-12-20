@@ -41,7 +41,7 @@ var SW=418,SH=235,BANDH=140,B4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
 var FR=['#5a1e12','#8c3418','#c0561f','#e08030','#f2aa4c','#ffd27e','#fff0c4'];
 function mk(w,h){var c=document.createElement('canvas');c.width=w;c.height=h;return c}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
-function loadImg(src){return new Promise(function(res){var im=new Image();im.onload=function(){res(im)};im.onerror=function(){res(null)};im.src=src})}
+function loadImg(src,tr){tr=tr==null?1:tr;return new Promise(function(res){var im=new Image(),dn=false,t=setTimeout(function(){if(dn)return;dn=true;im.onload=im.onerror=null;if(tr>0)loadImg(src+(src.indexOf('?')<0?'?':'&')+'r='+tr,tr-1).then(res);else res(null)},10000);im.onload=function(){if(dn)return;dn=true;clearTimeout(t);res(im)};im.onerror=function(){if(dn)return;dn=true;clearTimeout(t);res(null)};im.src=src})}/* 10 秒沒回應重抓一次，再不行就略過（避免卡在讀取中） */
 function anim(ms,fn){return new Promise(function(res){var t0=performance.now();(function f(t){var u=Math.min(1,(t-t0)/Math.max(1,ms));fn(u);if(u<1)requestAnimationFrame(f);else res()})(t0)})}
 var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
 /* 長句自動分格：超過 40 字就在句末標點處切開 */
