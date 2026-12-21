@@ -26,7 +26,7 @@ function build(r){
   return{id:r.npc_id,name:r.npc_name,job:r.job_name||'',frame:r.frame||'',body:r.body,eyes:r.eyes,back:r.back||'',outfit:r.outfit||'',hair:r.hair||'',simg:r.shield_img||'',wname:r.weapon_name||'',wdesc:r.weapon_desc||'',weapon:r.weapon||'',wimg:r.weapon_img||'',battle:r.battle==='1',
     lv:{str:num(r.lv_str),int:num(r.lv_int),agi:num(r.lv_agi),vit:num(r.lv_vit),luk:num(r.lv_luk)},w:w,wmax:parseInt(r.w_max_lv,10)||100,fixed:fixed,skills:skills,
     mst:String(r.mastery||'').split(';').map(function(x){var q=x.trim().split('@');return q[0]?{id:q[0].trim(),lv:parseInt(q[1],10)||1}:null}).filter(Boolean),/* NPC 專屬精通：mastery 欄 = 精通代號@人物等級（內容在 job_mastery.csv） */
-    def:String(r.default_combat||'').split(';').map(function(s){return s.trim()}).filter(Boolean),desc:r.npc_desc||''}}
+    def:String(r.default_combat||'').split(';').map(function(s){return s.trim()}).filter(Boolean),desc:r.npc_desc||'',appear:String(r.appear||'').split(';').map(function(x){return x.trim()}).filter(Boolean)/* 第一次出場的劇情（事典「人物」看過才顯示） */}}
 function load(base,v){if(ready)return ready;var q=v?'?v='+v:'';
   ready=new Promise(function(res,rej){var ac=window.AbortController?new AbortController():null,t=setTimeout(function(){if(ac)ac.abort();rej(new Error('timeout'))},12000);fetch(base+'data/npc_info.csv'+q,ac?{signal:ac.signal}:undefined).then(function(r){clearTimeout(t);res(r)},function(e){clearTimeout(t);rej(e)})}).then(function(x){return x.ok?x.text():''}).catch(function(){return ''}).then(function(t){
     ROWS=parseCSV(t).filter(function(r){return r.npc_id}).map(build);BY={};ROWS.forEach(function(n){BY[n.id]=n});

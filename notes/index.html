@@ -127,6 +127,17 @@ html:has(.back:not([hidden])),html:has(.back:not([hidden])) body{overflow:hidden
 .pol{font-size:10px;font-weight:900;padding:0 4px;margin-left:6px;vertical-align:1px;color:#f0e2c4}
 .pol.buff{background:#4f7a3a}.pol.debuff{background:#9a3a2a}
 .rule{margin:0 0 10px;font-size:13px}
+/* 事典「人物」 */
+.pplg{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px;margin:8px 0 14px}
+.pplg button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border:2px solid var(--ink,#3a2616);background:rgba(255,250,240,.55);font:inherit;font-size:13px;font-weight:900;color:inherit;cursor:pointer}
+.pplg button[disabled]{opacity:.6;cursor:default}.pplg canvas{width:64px;height:64px;image-rendering:pixelated;background:rgba(58,38,22,.08)}
+.pplg small{font-size:10px;font-weight:700;color:var(--pink2)}
+.pplbk{border:0;background:none;font:inherit;font-size:13px;font-weight:900;color:var(--pink2);cursor:pointer;padding:0 0 6px}
+.pplst{position:relative;display:flex;justify-content:center;margin:4px 0 8px}.pplst canvas{width:192px;height:192px;image-rendering:pixelated;background:radial-gradient(circle at 50% 70%,rgba(58,38,22,.14),rgba(58,38,22,0) 65%)}
+.pplst .wtg{position:absolute;right:0;top:0;font:inherit;font-size:12px;font-weight:900;padding:3px 8px;border:2px solid var(--ink,#3a2616);background:rgba(255,250,240,.8);cursor:pointer}
+.pplst .wtg.on{background:var(--pink2);color:var(--paper)}
+.k3{font-size:12px;font-weight:900;margin:10px 0 2px;color:var(--ink,#3a2616)}
+.sk.lock{opacity:.5}.sk .lvb{float:right;font-size:10px;font-weight:900;color:var(--pink2)}.sk .cds{display:block;font-size:10px;color:#8a7660}
 .rule b{display:block;font-size:14px;margin-bottom:1px}
 .cfm{position:fixed;inset:0;z-index:70;background:rgba(8,5,3,.7);display:flex;align-items:center;justify-content:center;padding:20px}
 .cfm[hidden]{display:none}
@@ -179,6 +190,7 @@ html:has(.back:not([hidden])),html:has(.back:not([hidden])) body{overflow:hidden
 <div id="loading">載入中…</div>
 <script src="../common/paper.js?v=6"></script>
 <script src="../common/doll.js?v=21"></script>
+<script src="../common/npc.js?v=9"></script>
 <script src="../common/wall.js?v=1"></script>
 <script src="../common/nav.js?v=30"></script>
 <script src="../common/skilldesc.js?v=8"></script>
@@ -410,6 +422,41 @@ function skRow(sid,kind){var d=el('div','sk'),r=D.sk[sid],nm=sid==='atk'?'普通
   d.appendChild(el('span','kd',kind));d.appendChild(el('b',null,nm));d.appendChild(el('span',null,txt));return d}
 
 
+/* ================= 人物 ================= */
+/* 看過第一次出場的劇情（或已經入隊）才顯示；沒登入（示範）全部顯示 */
+function pplSeen(n){if(!ME||demo)return true;if((ME.npcs||{})[n.id])return true;var st=ME.story||{};return (n.appear||[]).some(function(id){return !!st[id]})}
+function pplBack(){var b=el('button','pplbk','← 人物');b.type='button';b.addEventListener('click',function(){openDoc('ppl')});return b}
+function pplLook(id,w){return window.NPC?NPC.look(id,w):null}
+/* 大頭：跟劇情頭像同一個裁切（48 格的 (8,4) 起 32×32） */
+function pplHead(id,sil){var c=document.createElement('canvas');c.width=c.height=64;var lk=pplLook(id,false);if(!lk)return c;var off=document.createElement('canvas');off.width=off.height=Doll.N;Doll.draw(off,lk,0);
+  var x=c.getContext('2d');x.imageSmoothingEnabled=false;var pd=(Doll.N-40)/2;x.drawImage(off,pd+7,pd+1,24,24,0,0,64,64);if(sil){x.globalCompositeOperation='source-in';x.fillStyle='#3a2a1e';x.fillRect(0,0,64,64)}return c}
+var PPLR=null;function pplReady(){return PPLR||(PPLR=window.NPC?NPC.load(BASE,V).catch(function(){return []}):Promise.resolve([]))}
+function pplGrid(s){s.appendChild(el('h2',null,'人物'));s.appendChild(el('p','sub','劇情裡遇到的人物。點進去看介紹；可以入隊的同伴另外列出武器、成長和全部技能。'));
+  var g=el('div','pplg');s.appendChild(g);var rb=el('button','pplbk','同伴規則（入隊、等級、技能、符文）→');rb.type='button';rb.addEventListener('click',function(){openDoc('npc')});s.appendChild(rb);
+  pplReady().then(function(){(window.NPC?NPC.list():[]).forEach(function(n){var ok=pplSeen(n),b=el('button');b.type='button';b.appendChild(pplHead(n.id,!ok));b.appendChild(el('span',null,ok?n.name:'？？？'));if(ok&&n.job)b.appendChild(el('small',null,n.job));
+    if(ok)b.addEventListener('click',function(){openSheet(function(s2){pplOne(s2,n.id)})});else b.disabled=true;g.appendChild(b)})})}
+var PPLST={p_atk:'物理攻擊力',m_atk:'魔法攻擊力',crit_rate:'暴擊率',crit_damage_rate:'暴擊傷害',p_reduce_rate:'物理減傷',m_reduce_rate:'魔法減傷',p_damage_rate:'物理增傷',m_damage_rate:'魔法增傷',hp:'生命',fire_res_rate:'火焰抗性',frost_res_rate:'冰霜抗性',lightning_res_rate:'雷電抗性',wind_res_rate:'疾風抗性',nature_res_rate:'自然抗性',light_res_rate:'光明抗性',dark_res_rate:'黑暗抗性'};
+function pplPct(v){return (v>0?'+':'')+(Math.round(v*1000)/10)+'%'}
+function pplOne(s,id){var n=NPC.get(id);if(!n)return;setTimeout(function(){s.scrollTop=0},0);/* 從格子點進來：捲回最上面 */s.appendChild(el('h2',null,n.name));s.appendChild(pplBack());if(n.job)s.appendChild(el('p','sub',n.job));
+  var st=el('div','pplst'),c=document.createElement('canvas');c.width=c.height=Doll.N;st.appendChild(c);s.appendChild(st);var wOn=!!n.wimg,lk=pplLook(id,wOn);
+  if(n.wimg){var tg=el('button','wtg on','武器');tg.type='button';tg.addEventListener('click',function(){wOn=!wOn;tg.classList.toggle('on',wOn);lk=pplLook(id,wOn)});st.appendChild(tg)}
+  (function loop(){if(!c.isConnected)return;if(lk)Doll.draw(c,lk,performance.now());setTimeout(loop,90)})();/* 呼吸、眨眼跟營地一樣 */
+  if(n.desc)s.appendChild(el('p',null,n.desc));
+  if(!n.battle)return;
+  var lv=ME?Math.max(1,ME.lv|0):999;
+  s.appendChild(el('div','k2','武器'));var wb=el('div','rule');wb.appendChild(el('b',null,(n.wname||n.weapon)+(n.wname&&n.weapon?'（'+n.weapon+'）':'')));if(n.wdesc)wb.appendChild(document.createTextNode(n.wdesc));s.appendChild(wb);
+  s.appendChild(rule('Lv'+n.wmax+' 時',n.w.map(function(x){var pc=/%/.test(x.per),v=parseFloat(x.per)*n.wmax;return (PPLST[x.stat]||x.stat)+' '+(pc?'+'+(Math.round(v*10)/10)+'%':'+'+Math.round(v))}).join('、')+'（武器等級＝人物等級）'));
+  s.appendChild(el('div','k2','成長'));var LN={str:'力量',int:'智力',agi:'敏捷',vit:'體力',luk:'幸運'};
+  s.appendChild(rule('每升 1 級',Object.keys(LN).map(function(k){return LN[k]+' +'+(n.lv[k]||0)}).join('、')));
+  var fx=Object.keys(n.fixed||{});if(fx.length)s.appendChild(rule('天生',fx.map(function(k){return (PPLST[k]||k)+' '+pplPct(n.fixed[k])}).join('、')));
+  s.appendChild(el('div','k2','技能'));s.appendChild(el('p','sub','依人物等級自動學會；灰色是還沒學到的。'));
+  var KD={combat:'戰鬥',ultimate:'奧義',reaction:'反應',passive:'被動'},gs=[];n.skills.forEach(function(x){if(gs.indexOf(x.g)<0)gs.push(x.g)});
+  gs.forEach(function(gn){s.appendChild(el('div','k3',gn));n.skills.filter(function(x){return x.g===gn}).sort(function(a,b){return a.lv-b.lv}).forEach(function(x){var r=D.sk[x.id];if(!r)return;var row=skRow(x.id,KD[r.kind]||'技能');if(lv<x.lv)row.classList.add('lock');
+    var lb=el('span','lvb',lv<x.lv?'人物 Lv'+x.lv+' 學會':'Lv'+x.lv);row.insertBefore(lb,row.firstChild);
+    if(r.kind==='combat'){var cd=parseInt(r.cost,10)||0,sp=parseInt(r.sp,10)||0;row.appendChild(el('span','cds',(cd?'冷卻 '+cd+' 回合':'無冷卻')+'・SP '+sp))}s.appendChild(row)})});
+  var ms=(D.npcM||[]).filter(function(m){return m.id===id});if(ms.length){s.appendChild(el('div','k2','專屬精通'));ms.forEach(function(m){var d=rule('人物 Lv'+m.lv+'　'+m.n,m.d);if(lv<m.lv)d.style.opacity='.5';s.appendChild(d)})}
+}
+
 /* ================= 幻獸圖鑑 ================= */
 var BRACES=['龍蜥種','牙犬種','羽禽種','靈鼠種','角蹄種','輝獸種','暗鱗種'],BRACE='',BRACEOPEN=false,BOPEN={};try{BRACE=localStorage.getItem('notes.bdex.race')||''}catch(e){}
 var BTYPE={'攻擊型':'攻擊','生存型':'生存','輔助型':'輔助'};
@@ -451,7 +498,7 @@ function openBeast(id){var b=(D.beasts||[]).filter(function(x){return x.beast_id
   s.appendChild(el('p','hint',b.stage==='幼年體'?'幼年體依固定順序在 Lv1、6、12、18 學會；同時只能配戴 2 招，每回合 25% 機率從配戴的招式中隨機施放一招。':'成熟體在進化時與 Lv6、12、18 隨機學會；同時只能配戴 2 招，每回合 25% 機率從配戴的招式中隨機施放一招。'))})}
 
 /* ---- 事典 ---- */
-var TOC=[['el','屬性與元素','基礎屬性、戰鬥屬性、七種元素與抗性'],['st','狀態','增益、減益的效果'],['rule','戰鬥規則','命中、暴擊、傷害與順序'],['rune','符文','武器附魔的 26 種符文'],['mst','職業精通','職業 50 級的永久天賦'],['bst','幻獸培養','取得蛋、孵化、素材、餵養與進化'],['npc','劇情同伴','同伴的等級、技能、武器與入隊規則']];
+var TOC=[['el','屬性與元素','基礎屬性、戰鬥屬性、七種元素與抗性'],['st','狀態','增益、減益的效果'],['rule','戰鬥規則','命中、暴擊、傷害與順序'],['rune','符文','武器附魔的 26 種符文'],['mst','職業精通','職業 50 級的永久天賦'],['bst','幻獸培養','取得蛋、孵化、素材、餵養與進化'],['ppl','人物','劇情裡遇到的人物；同伴的武器、成長與全部技能']];
 function renderToc(){var t=$('toc');t.textContent='';TOC.forEach(function(x){var b=el('button');b.type='button';b.appendChild(el('span',null,x[1]));b.appendChild(el('small',null,x[2]));b.addEventListener('click',function(){openDoc(x[0])});t.appendChild(b)})}
 function ent(img,title,txt,extra){var d=el('div','ent'+(img?'':' noi'));if(img)d.appendChild(icon(img));var b=el('b',null,title);if(extra)b.appendChild(extra);d.appendChild(b);d.appendChild(el('p',null,txt));return d}
 function rule(t,txt){var d=el('div','rule');d.appendChild(el('b',null,t));d.appendChild(document.createTextNode(txt));return d}
@@ -515,14 +562,14 @@ function openDoc(k){openSheet(function(s){
     s.appendChild(rule('戰報','回血、SP 增加只在角色身上跳數字；驅魔解除狀態、劍心獲得劍氣才會寫進戰報。'));
     var my=(ME&&ME.jobLv)||{};
     D.mst.forEach(function(m){var on=(my[m.sn]|0)>=50;s.appendChild(rule((on?'★ ':'')+m.n+'（'+m.job+'）',m.d))})}
-  else if(k==='npc'){s.appendChild(el('h2',null,'劇情同伴'));s.appendChild(el('p','sub','跟著劇情加入的同伴（例如瑟琳、蓋爾），可以跟玩家隊友一起上陣。'));
+  else if(k==='ppl')pplGrid(s);
+  else if(k==='npc'){s.appendChild(el('h2',null,'同伴規則'));s.appendChild(pplBack());s.appendChild(el('p','sub','跟著劇情加入的同伴（例如瑟琳、蓋爾），可以跟玩家隊友一起上陣。'));
     s.appendChild(rule('加入','看完對應的劇情就會加入；隊伍還有空位就直接入隊，滿了就先在營地等，之後可以從營地的「隊伍」把他放進來。全隊最多 4 人（含自己），同伴和玩家隊友合計最多 3 位。'));
     s.appendChild(rule('等級','同伴的等級永遠跟你的人物等級一樣，不用另外練，也沒有職業等級。屬性每級自動分配。'));
     s.appendChild(rule('技能','技能隨等級自動學會。只有同伴在你隊伍裡的時候，才能從營地的「隊伍」調整他的戰鬥、反應、被動技能；被動欄和玩家一樣在人物 1／30／60／90 級開格。'));
     s.appendChild(rule('武器','每位同伴有自己的專屬武器，不能更換、不能鍛造或淬火。武器等級等於人物等級（最高 100），數值跟著提升。'));
     s.appendChild(rule('符文','武器 Lv30／60／75 各開一格符文，使用你自己的符文等級，Lv1 以上才能裝。'));
     s.appendChild(rule('專屬精通','每位同伴在人物 60 級、120 級各得到一個自己的精通，自動生效，不佔被動欄。'));
-    (D.npcM||[]).forEach(function(m){if(ME&&!(ME.npcs||{})[m.id])return;/* 還沒入隊的同伴先不劇透 */s.appendChild(rule(m.n+'（'+m.npc+'・人物 Lv'+m.lv+'）',m.d))});
   }
   else if(k==='bst'){s.appendChild(el('h2',null,'幻獸培養'));s.appendChild(el('p','sub','幻獸跟在主人身邊戰鬥：提升主人的屬性，主人每次行動結束後也有機會放出幻獸的技能。看完第一章之四「幻境的傳說」後開放。'));
     s.appendChild(el('div','k2','取得幻獸蛋'));
