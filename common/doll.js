@@ -119,14 +119,14 @@ function squash(img,d){octx.drawImage(img,0,CUTROW,40,40-CUTROW,PAD,PAD+CUTROW,4
 function frame(s,now){var sk=ix('skin',s.skin),sy2=ix('style',s.style),ey=ix('eyes',s.eyes),of=ix('outfit',s.outfit);var bare=s.bare&&!A.outfits[of];/* 衣服圖晚到：到了就穿上（bare 只在真的沒有這件衣服時才裸身） */if(!A.skins[sk])sk=0;if(!A.hairT[sy2])sy2=0;if(!A.eyes[ey])ey=0;if(!A.outfits[of])of=0;var d=s.breath===false?0:(function(){var u=now/PERIOD;u-=Math.floor(u);return Math.round(u<.5?2*u:2*(1-u))})(),closed=s.closed===true||(now%4000)<130,ol=s.outline!==false;
  octx.clearRect(0,0,N,N);
  if(s.shadow!==false){octx.fillStyle='rgba(0,0,0,.38)';var sy=PAD;octx.fillRect(PAD+14,sy+34,7,1);octx.fillRect(PAD+12,sy+35,11,1);octx.fillRect(PAD+11,sy+36,13,1);octx.fillRect(PAD+10,sy+37,15,1);octx.fillRect(PAD+12,sy+38,11,1);} /* shadow:false = 離地時不畫腳下的影子（戰鬥裡跳起、浮空） */
- var w=s.weapon,pc=w&&w.img?pieces(w.img,w.key,w.cut,ol,true):null,sh=s.shield&&s.shield.img?pieces(s.shield.img,s.shield.key,0,ol,false):null;
+ var w=s.weapon,pc=w&&w.img?pieces(w.img,w.key,w.cut,ol,true):null,w2=s.weapon2,pc2=w2&&w2.img?pieces(w2.img,w2.key,w2.cut,false,true):null/* weapon2：不描黑框的武器細節（弓弦、箭） */,sh=s.shield&&s.shield.img?pieces(s.shield.img,s.shield.key,0,ol,false):null;
  if(s.halo&&s.halo.length&&(pc||sh)){var hk=(w?w.key+'|'+w.cut+'|'+w.ox+'|'+w.oy:'')+'|'+(sh?s.shield.key:''),hm=haloMasks(hk,pc&&pc.g,w?w.ox:0,w?w.oy:0,sh&&sh.g);
   for(var L=3;L>=1;L--){var col=s.halo[L-1];if(!col)continue;var ph=Math.sin(now/1000*2*Math.PI/2.6+L*1.1);octx.globalAlpha=Math.max(.2,Math.min(.8,Math.round((.42+.22*ph)*5)/5));
    octx.drawImage(tinted(hm.s[L],hk+'|s'+L,col),0,d); /* shield halo: free */
    octx.save();octx.beginPath();octx.rect(0,0,N,PAD+34);octx.clip();octx.drawImage(tinted(hm.w[L],hk+'|w'+L,col),0,d);octx.restore()} /* weapon halo stops at the feet line */
   octx.globalAlpha=1}
  /* NPC：背部 → 武器下半 → 身體 → 外觀 → 武器上半 → 眼睛 → 頭髮 → 盾（瑟琳只有身體＋眼睛兩層）；武器照斜切線前後分開 */
- if(s.npc){var nv=s.npc;if(nv.back)squash(nv.back,d);if(pc)octx.drawImage(pc.under,w.ox,w.oy+d);if(nv.body)squash(nv.body,d);if(nv.outfit)squash(nv.outfit,d);if(pc)octx.drawImage(pc.over,w.ox,w.oy+d);if(!closed&&nv.eyes)octx.drawImage(nv.eyes,PAD,PAD+d);if(nv.hair)octx.drawImage(nv.hair,PAD,PAD+d);if(sh)octx.drawImage(sh.under,0,d);return off}
+ if(s.npc){var nv=s.npc;if(nv.back)squash(nv.back,d);if(pc)octx.drawImage(pc.under,w.ox,w.oy+d);if(pc2)octx.drawImage(pc2.under,w2.ox,w2.oy+d);if(nv.body)squash(nv.body,d);if(nv.outfit)squash(nv.outfit,d);if(pc)octx.drawImage(pc.over,w.ox,w.oy+d);if(pc2)octx.drawImage(pc2.over,w2.ox,w2.oy+d);if(!closed&&nv.eyes)octx.drawImage(nv.eyes,PAD,PAD+d);if(nv.hair)octx.drawImage(nv.hair,PAD,PAD+d);if(sh)octx.drawImage(sh.under,0,d);return off}
  if(A.backs[of]&&!bare)squash(A.backs[of],d);
  if(pc)octx.drawImage(pc.under,w.ox,w.oy+d);
  squash(A.skins[sk],d);if(!bare)squash(A.outfits[of],d);

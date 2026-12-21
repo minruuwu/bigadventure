@@ -23,14 +23,14 @@ function build(r){
   var skills=String(r.skills||'').split(';').map(function(s){var q=s.trim().split('@');return q[0]?{id:q[0].trim(),lv:parseInt(q[1],10)||1,g:(q[2]||'').trim()}:null}).filter(Boolean);
   var fixed={};String(r.fixed_stats||'').split(';').forEach(function(s){var q=s.split(':');if(q[0]&&q[1]!=null)fixed[q[0].trim()]=pn(q[1].trim())});
   var w=[];for(var i=1;i<=6;i++){if(r['w_stat_'+i])w.push({stat:r['w_stat_'+i],per:r['w_per_level_'+i]})}
-  return{id:r.npc_id,name:r.npc_name,job:r.job_name||'',frame:r.frame||'',body:r.body,eyes:r.eyes,back:r.back||'',outfit:r.outfit||'',hair:r.hair||'',simg:r.shield_img||'',wname:r.weapon_name||'',wdesc:r.weapon_desc||'',weapon:r.weapon||'',wimg:r.weapon_img||'',battle:r.battle==='1',
+  return{id:r.npc_id,name:r.npc_name,job:r.job_name||'',frame:r.frame||'',body:r.body,eyes:r.eyes,back:r.back||'',outfit:r.outfit||'',hair:r.hair||'',simg:r.shield_img||'',wname:r.weapon_name||'',wdesc:r.weapon_desc||'',weapon:r.weapon||'',wimg2:r.weapon_img2||'',wox:parseFloat(r.w_ox)||0,woy:parseFloat(r.w_oy)||0,wcut:r.w_cut===''||r.w_cut==null?1:parseFloat(r.w_cut),wimg:r.weapon_img||'',battle:r.battle==='1',
     lv:{str:num(r.lv_str),int:num(r.lv_int),agi:num(r.lv_agi),vit:num(r.lv_vit),luk:num(r.lv_luk)},w:w,wmax:parseInt(r.w_max_lv,10)||100,fixed:fixed,skills:skills,
     mst:String(r.mastery||'').split(';').map(function(x){var q=x.trim().split('@');return q[0]?{id:q[0].trim(),lv:parseInt(q[1],10)||1}:null}).filter(Boolean),/* NPC 專屬精通：mastery 欄 = 精通代號@人物等級（內容在 job_mastery.csv） */
     def:String(r.default_combat||'').split(';').map(function(s){return s.trim()}).filter(Boolean),desc:r.npc_desc||'',appear:String(r.appear||'').split(';').map(function(x){return x.trim()}).filter(Boolean)/* 第一次出場的劇情（事典「人物」看過才顯示） */}}
 function load(base,v){if(ready)return ready;var q=v?'?v='+v:'';
   ready=new Promise(function(res,rej){var ac=window.AbortController?new AbortController():null,t=setTimeout(function(){if(ac)ac.abort();rej(new Error('timeout'))},12000);fetch(base+'data/npc_info.csv'+q,ac?{signal:ac.signal}:undefined).then(function(r){clearTimeout(t);res(r)},function(e){clearTimeout(t);rej(e)})}).then(function(x){return x.ok?x.text():''}).catch(function(){return ''}).then(function(t){
     ROWS=parseCSV(t).filter(function(r){return r.npc_id}).map(build);BY={};ROWS.forEach(function(n){BY[n.id]=n});
-    return Promise.all(ROWS.map(function(n){return Promise.all([n.body,n.eyes,n.wimg,n.back,n.outfit,n.hair,n.simg].map(function(f){return f?loadImg(base+'npc/'+f+q):null})).then(function(a){IMG[n.id]={body:a[0],eyes:a[1],weapon:a[2],back:a[3],outfit:a[4],hair:a[5],shield:a[6]}})}))}).then(function(){return ROWS});
+    return Promise.all(ROWS.map(function(n){return Promise.all([n.body,n.eyes,n.wimg,n.back,n.outfit,n.hair,n.simg,n.wimg2].map(function(f){return f?loadImg(base+'npc/'+f+q):null})).then(function(a){IMG[n.id]={body:a[0],eyes:a[1],weapon:a[2],back:a[3],outfit:a[4],hair:a[5],shield:a[6],weapon2:a[7]}})}))}).then(function(){return ROWS});
   return ready}
 function get(id){return BY[id]||null}
 function list(){return ROWS.slice()}
@@ -54,7 +54,8 @@ function player(id,me){var n=get(id);if(!n)return null;var lv=heroLv(me),c=cfg(m
     npcLearn:lm,wrow:wrow(n),npcFix:n.fixed,npcMst:n.mst.filter(function(m){return lv>=m.lv})}}
 function look(id,withW){var n=get(id),im=IMG[id]||{};if(!n||!im.body)return null;
   var s={npc:{body:im.body,eyes:im.eyes,back:im.back,outfit:im.outfit,hair:im.hair},breath:true};
-  if(withW!==false&&im.weapon)s.weapon={img:im.weapon,key:'npc:'+id,cut:1,ox:0,oy:0};
+  if(withW!==false&&im.weapon)s.weapon={img:im.weapon,key:'npc:'+id,cut:n.wcut,ox:n.wox,oy:n.woy};/* w_ox／w_oy：武器位移；w_cut：前後切線（預設 1） */
+  if(withW!==false&&im.weapon2)s.weapon2={img:im.weapon2,key:'npc2:'+id,cut:n.wcut,ox:n.wox,oy:n.woy};
   if(withW!==false&&im.shield)s.shield={img:im.shield,key:'npcs:'+id};/* 盾只是外觀，跟玩家的槍盾一樣疊在最上層 */
   return s}
 function img(id){return IMG[id]||{}}

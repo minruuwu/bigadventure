@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>同伴武器位置模擬器</title>
+<style>
+body{margin:0;background:#2a1e16;color:#f3e6cc;font:15px/1.5 system-ui,-apple-system,"PingFang TC","Noto Sans TC",sans-serif;padding:12px}
+h1{font-size:18px;margin:0 0 8px}.sub{font-size:12px;color:#c8b48c;margin:0 0 10px}
+.stage{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:10px}
+.big{position:relative;width:288px;height:288px;background:#c8b48c;border:3px solid #5a3e28}
+.big canvas{position:absolute;left:0;top:0;width:288px;height:288px;image-rendering:pixelated}
+.small{background:#4a6a3a;border:3px solid #5a3e28;padding:6px}.small canvas{width:96px;height:96px;image-rendering:pixelated;display:block}
+.row{display:flex;align-items:center;gap:8px;margin:6px 0}.row label{width:84px;font-weight:700}.row input[type=range]{flex:1}.row b{width:40px;text-align:right}
+select,button{font:inherit;padding:4px 8px}
+.out{margin-top:10px;background:#1a120c;border:2px solid #5a3e28;padding:8px;font-family:ui-monospace,Menlo,monospace;white-space:pre-wrap}
+.chk{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0}
+</style></head><body>
+<h1>同伴武器位置模擬器</h1>
+<p class="sub">拉桿調好後，把最下面那行貼給 Claude。紅線是「前後切線」：武器在紅線上方（淡藍色）的部分畫在身體前面，下方的部分畫在身體後面。cut 越大，紅線越往上移，畫在身體後面的部分就越多。</p>
+<div class="row"><label>同伴</label><select id="who"></select></div>
+<div class="stage"><div class="big"><canvas id="c" width="48" height="48"></canvas><canvas id="ov" width="48" height="48"></canvas></div><div class="small"><canvas id="s" width="48" height="48"></canvas><div class="sub" style="margin:4px 0 0">實際大小感</div></div></div>
+<div class="row"><label>左右 ox</label><input type="range" id="ox" min="-8" max="8" step="1"><b id="oxv"></b></div>
+<div class="row"><label>上下 oy</label><input type="range" id="oy" min="-8" max="8" step="1"><b id="oyv"></b></div>
+<div class="row"><label>切線 cut</label><input type="range" id="cut" min="-14" max="14" step="0.5"><b id="cutv"></b></div>
+<div class="chk"><label><input type="checkbox" id="line" checked> 顯示切線</label><label><input type="checkbox" id="anim" checked> 呼吸、眨眼</label><label><input type="checkbox" id="w2" checked> 弓弦／箭（不描框）</label></div>
+<button id="reset" type="button">回到目前設定</button>
+<div class="out" id="out"></div>
+<script src="../common/doll.js?v=22"></script>
+<script src="../common/npc.js?v=10"></script>
+<script>
+var $=function(i){return document.getElementById(i)},PAD=4,WAX=[5/Math.hypot(5,11),-11/Math.hypot(5,11)],WG=[25,26],cur=null;
+function val(){return{ox:+$('ox').value,oy:+$('oy').value,cut:+$('cut').value}}
+function setFrom(n){$('ox').value=n.wox;$('oy').value=n.woy;$('cut').value=n.wcut;upd()}
+function upd(){var v=val();$('oxv').textContent=v.ox;$('oyv').textContent=v.oy;$('cutv').textContent=v.cut;$('out').textContent=cur?cur.id+'（'+cur.name+'）：w_ox='+v.ox+'，w_oy='+v.oy+'，w_cut='+v.cut:'';ovDraw()}
+function ovDraw(){var x=$('ov').getContext('2d');x.clearRect(0,0,48,48);if(!$('line').checked)return;var v=val(),d=x.createImageData(48,48);
+  for(var Y=0;Y<48;Y++)for(var X=0;X<48;X++){var ax=X-PAD-v.ox,ay=Y-PAD-v.oy,p=(ax+.5-WG[0])*WAX[0]+(ay+.5-WG[1])*WAX[1]-v.cut,i=(Y*48+X)*4;
+    if(Math.abs(p)<.55){d.data[i]=255;d.data[i+1]=40;d.data[i+2]=40;d.data[i+3]=220}else if(p>0){d.data[i]=60;d.data[i+1]=120;d.data[i+2]=255;d.data[i+3]=22}}
+  x.putImageData(d,0,0)}
+function look(){var lk=NPC.look(cur.id,true);if(!lk)return null;var v=val();['weapon','weapon2'].forEach(function(k){if(lk[k]){lk[k]=Object.assign({},lk[k],{ox:v.ox,oy:v.oy,cut:v.cut})}});if(!$('w2').checked)delete lk.weapon2;return lk}
+NPC.load('../assets/','sim'+Date.now()).then(function(L){L.filter(function(n){return n.battle&&n.wimg}).forEach(function(n){var o=document.createElement('option');o.value=n.id;o.textContent=n.name+'（'+n.weapon+'）';$('who').appendChild(o)});
+  var pick=function(){cur=NPC.get($('who').value);setFrom(cur)};$('who').addEventListener('change',pick);var q=new URLSearchParams(location.search).get('npc');if(q&&NPC.get(q))$('who').value=q;pick();
+  ['ox','oy','cut'].forEach(function(k){$(k).addEventListener('input',upd)});$('line').addEventListener('change',ovDraw);$('reset').addEventListener('click',function(){setFrom(cur)});
+  (function loop(){if(cur){var lk=look(),t=$('anim').checked?performance.now():2000;if(lk){Doll.draw($('c'),lk,t);Doll.draw($('s'),lk,t)}}setTimeout(loop,90)})()})
+</script>
+</body></html>
