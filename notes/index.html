@@ -522,7 +522,7 @@ function openDoc(k){openSheet(function(s){
     s.appendChild(rule('武器','每位同伴有自己的專屬武器，不能更換、不能鍛造或淬火。武器等級等於人物等級（最高 100），數值跟著提升。'));
     s.appendChild(rule('符文','武器 Lv30／60／75 各開一格符文，使用你自己的符文等級，Lv1 以上才能裝。'));
     s.appendChild(rule('專屬精通','每位同伴在人物 60 級、120 級各得到一個自己的精通，自動生效，不佔被動欄。'));
-    (D.npcM||[]).forEach(function(m){s.appendChild(rule(m.n+'（'+m.npc+'・人物 Lv'+m.lv+'）',m.d))});
+    (D.npcM||[]).forEach(function(m){if(ME&&!(ME.npcs||{})[m.id])return;/* 還沒入隊的同伴先不劇透 */s.appendChild(rule(m.n+'（'+m.npc+'・人物 Lv'+m.lv+'）',m.d))});
   }
   else if(k==='bst'){s.appendChild(el('h2',null,'幻獸培養'));s.appendChild(el('p','sub','幻獸跟在主人身邊戰鬥：提升主人的屬性，主人每次行動結束後也有機會放出幻獸的技能。看完第一章之四「幻境的傳說」後開放。'));
     s.appendChild(el('div','k2','取得幻獸蛋'));
@@ -582,7 +582,7 @@ function renderTabs(){var h=$('tabs');h.textContent='';
 var DEMO={uid:'demo',name:'示範冒險者',lv:24,job:0,jobSn:'job01',weapon:'劍',skin:0,style:0,hair:0,eyes:6,outfit:0,adv:{area01:20,area02:9}};
 function start(me){ME=me;if(window.NavIcons)NavIcons.setPlayer(me);renderTabs();renderAcct();renderDex();renderBdex();renderToc();route();var l=$('loading');if(l)l.remove();requestAnimationFrame(tick)}
 Promise.all(['monster_info.csv','stage_info.csv','skill_info.csv','skill_effect.csv','status_info.csv','rune_info.csv'].map(getCSV).concat([getCSV('rune_level.csv').catch(function(){return []}),getCSV('rift_info.csv').catch(function(){return []}),getCSV('job_mastery.csv').catch(function(){return []}),getCSV('job_info.csv').catch(function(){return []}),getCSV('beast_info.csv').catch(function(){return []}),getCSV('npc_info.csv').catch(function(){return []})]).concat([Monsters.load(BASE)])).then(function(r){
-  build({monster_info:r[0],stage_info:r[1],skill_info:r[2],skill_effect:r[3],status_info:r[4],rune_info:r[5],rune_level:r[6],rift_info:r[7],job_mastery:r[8],job_info:r[9]});D.beasts=r[10]||[];D.npcM=[];(r[11]||[]).forEach(function(q){String(q.mastery||'').split(';').forEach(function(x){var a=x.trim().split('@'),m=a[0]&&(r[8]||[]).filter(function(z){return z.job_sn===a[0]})[0];if(m)D.npcM.push({npc:q.npc_name,lv:parseInt(a[1],10)||1,n:m.talent_name,d:m.talent_desc||''})})});/* 同伴的專屬精通 */
+  build({monster_info:r[0],stage_info:r[1],skill_info:r[2],skill_effect:r[3],status_info:r[4],rune_info:r[5],rune_level:r[6],rift_info:r[7],job_mastery:r[8],job_info:r[9]});D.beasts=r[10]||[];D.npcM=[];(r[11]||[]).forEach(function(q){String(q.mastery||'').split(';').forEach(function(x){var a=x.trim().split('@'),m=a[0]&&(r[8]||[]).filter(function(z){return z.job_sn===a[0]})[0];if(m)D.npcM.push({id:q.npc_id,npc:q.npc_name,lv:parseInt(a[1],10)||1,n:m.talent_name,d:m.talent_desc||''})})});/* 同伴的專屬精通 */
   if(demo){$('demoNote').hidden=false;start(DEMO);return}
   return new Promise(function(res){withFB(function(FB){FB.requirePlayer('../').then(function(who){USER=who.user;start(Object.assign({uid:who.user.uid},who.player));res()})})})
 }).catch(function(e){var m=$('loading');if(m){m.textContent='資料載入失敗：'+(e&&(e.code||e.message));m.classList.add('err')}});

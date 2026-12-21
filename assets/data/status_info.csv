@@ -628,3 +628,26 @@ status_name,polarity,effect,value,base,element,dmg_type,status_desc
 白樺之命,buff,fate_self,0.2,,,,
 深淵之力,buff,abyss_next,0.3,,,,下一次魔法技能的傷害 +30%（普通攻擊不會用掉）
 守望,buff,watch,0.3,,,,蓋爾替隊友承受 30% 的傷害（轉過來的部分再吃蓋爾的減傷）
+蛛縛,debuff,nature_res_rate,-0.15,,,,自然、黑暗抗性 −15%、閃避率 −20%、命中率 −20%（王不受命中下降影響）；不可驅散
+蛛縛,debuff,dark_res_rate,-0.15,,,,
+蛛縛,debuff,eva_rate,-0.2,,,,
+蛛縛,debuff,hit_rate,-0.2,not_boss,,,
+蛛縛,debuff,no_dispel,,,,,
+蛛纏,debuff,eva_rate,-0.2,,,,閃避率 −20%、命中率 −10%
+蛛纏,debuff,hit_rate,-0.1,,,,
+幽光,buff,p_damage_rate,0.1,,,,全屬性抗性 +10%、物理增傷 +10%、每回合恢復 5% 最大生命
+幽光,buff,fire_res_rate,0.1,,,,
+幽光,buff,frost_res_rate,0.1,,,,
+幽光,buff,lightning_res_rate,0.1,,,,
+幽光,buff,wind_res_rate,0.1,,,,
+幽光,buff,nature_res_rate,0.1,,,,
+幽光,buff,light_res_rate,0.1,,,,
+幽光,buff,dark_res_rate,0.1,,,,
+幽光,buff,hot,0.05,mhp,,,
+影靈榮甲,buff,p_reduce_rate,0.15,,,,物理、魔法減傷 +15%、閃避率 +10%
+影靈榮甲,buff,m_reduce_rate,0.15,,,,
+影靈榮甲,buff,eva_rate,0.1,,,,
+蛛蝕,debuff,dark_res_rate,-0.05,,,,每層：黑暗、自然抗性 −5%、受到的傷害 +2%（最多 5 層；再疊時重新計時）
+蛛蝕,debuff,nature_res_rate,-0.05,,,,
+蛛蝕,debuff,dmg_taken_rate,0.02,,,,
+蛛蝕,debuff,stk,5,,,,
