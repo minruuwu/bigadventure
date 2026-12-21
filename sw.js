@@ -24,7 +24,7 @@ function stamp(r, b) { var h = new Headers(r.headers); h.set('sw-t', String(Date
 self.addEventListener('fetch', function (ev) {
   var req = ev.request, u = new URL(req.url);
   if (KILL || req.method !== 'GET' || u.origin !== self.location.origin || req.headers.has('range') || /\/assets\/audio\//.test(u.pathname)) return;
-  var key = keyOf(req), watch = req.mode === 'navigate' || /\.(html|js|csv)$/.test(u.pathname) || /\/$/.test(u.pathname);
+  var key = keyOf(req), watch = req.mode === 'navigate' || /\.(html|js|csv|json)$/.test(u.pathname) /* json：劇本，改了要 3 分鐘內就更新，不能等 1 天 */ || /\/$/.test(u.pathname);
   ev.respondWith(caches.open(CACHE).then(function (c) {
     return c.match(key).then(function (o1) {
       /* 沒有完全同網址的（例如網址多了 ?v=），用進遊戲時預先抓好的同一個檔案；剛抓不到 10 分鐘就直接複製一份，不重抓 */
