@@ -136,6 +136,7 @@ html:has(.back:not([hidden])),html:has(.back:not([hidden])) body{overflow:hidden
 .pplst{position:relative;display:flex;justify-content:center;margin:4px 0 8px}.pplst canvas{width:192px;height:192px;image-rendering:pixelated;background:radial-gradient(circle at 50% 70%,rgba(58,38,22,.14),rgba(58,38,22,0) 65%)}
 .pplst .wtg{position:absolute;right:0;top:0;font:inherit;font-size:12px;font-weight:900;padding:3px 8px;border:2px solid var(--ink,#3a2616);background:rgba(255,250,240,.8);cursor:pointer}
 .pplst .wtg.on{background:var(--pink2);color:var(--paper)}
+.pjob{display:flex;align-items:center;justify-content:center;gap:4px}p.pjob{justify-content:flex-start;gap:6px}.pjic{width:16px;height:16px;image-rendering:pixelated;flex:0 0 auto}p.pjob .pjic{width:26px;height:26px}
 .k3{font-size:12px;font-weight:900;margin:10px 0 2px;color:var(--ink,#3a2616)}
 .sk.lock{opacity:.5}.sk .lvb{float:right;font-size:10px;font-weight:900;color:var(--pink2)}.sk .cds{display:block;font-size:10px;color:#8a7660}
 .rule b{display:block;font-size:14px;margin-bottom:1px}
@@ -425,6 +426,8 @@ function skRow(sid,kind){var d=el('div','sk'),r=D.sk[sid],nm=sid==='atk'?'普通
 /* ================= 人物 ================= */
 /* 看過第一次出場的劇情（或已經入隊）才顯示；沒登入（示範）全部顯示 */
 function pplSeen(n){if(!ME||demo)return true;if((ME.npcs||{})[n.id])return true;var st=ME.story||{},any=Object.keys(st).length||Object.keys(ME.npcs||{}).length;return (n.appear||[]).some(function(id){return !!st[id]||(id==='prologue'&&any)})}/* 序章：早期玩家沒有序章紀錄，只要看過任何劇情或有同伴就算看過 */
+/* 同伴的職業圖示（13×13 像素，放大顯示） */
+function pplIcon(id){var im=document.createElement('img');im.className='pjic';im.alt='';im.src=NPC.icon(BASE,id,V);im.onerror=function(){im.remove()};return im}
 function pplBack(){var b=el('button','pplbk','← 人物');b.type='button';b.addEventListener('click',function(){openDoc('ppl')});return b}
 function pplLook(id,w){return window.NPC?NPC.look(id,w):null}
 /* 大頭：跟劇情頭像同一個裁切（48 格的 (8,4) 起 32×32） */
@@ -433,11 +436,11 @@ function pplHead(id,sil){var c=document.createElement('canvas');c.width=c.height
 var PPLR=null;function pplReady(){return PPLR||(PPLR=window.NPC?NPC.load(BASE,V).catch(function(){return []}):Promise.resolve([]))}
 function pplGrid(s){s.appendChild(el('h2',null,'人物'));s.appendChild(el('p','sub','劇情裡遇到的人物。點進去看介紹；可以入隊的同伴另外列出武器、成長和全部技能。'));
   var g=el('div','pplg'),g2=el('div','pplg');s.appendChild(el('div','k2','同伴'));s.appendChild(g);s.appendChild(el('div','k2','劇情人物'));s.appendChild(g2);var rb=el('button','pplbk','同伴規則（入隊、等級、技能、符文）→');rb.type='button';rb.addEventListener('click',function(){openDoc('npc')});s.appendChild(rb);
-  pplReady().then(function(){(window.NPC?NPC.list():[]).forEach(function(n){var ok=pplSeen(n),b=el('button');b.type='button';b.appendChild(pplHead(n.id,!ok));b.appendChild(el('span',null,ok?n.name:'？？？'));if(ok&&n.job)b.appendChild(el('small',null,n.job));
+  pplReady().then(function(){(window.NPC?NPC.list():[]).forEach(function(n){var ok=pplSeen(n),b=el('button');b.type='button';b.appendChild(pplHead(n.id,!ok));b.appendChild(el('span',null,ok?n.name:'？？？'));if(ok&&n.job){var jb=el('small','pjob');if(n.battle)jb.appendChild(pplIcon(n.id));jb.appendChild(document.createTextNode(n.job));b.appendChild(jb)}
     if(ok)b.addEventListener('click',function(){openSheet(function(s2){pplOne(s2,n.id)})});else b.disabled=true;(n.battle?g:g2).appendChild(b)})})}
 var PPLST={p_atk:'物理攻擊力',m_atk:'魔法攻擊力',crit_rate:'暴擊率',crit_damage_rate:'暴擊傷害',p_reduce_rate:'物理減傷',m_reduce_rate:'魔法減傷',p_damage_rate:'物理增傷',m_damage_rate:'魔法增傷',hp:'生命',fire_res_rate:'火焰抗性',frost_res_rate:'冰霜抗性',lightning_res_rate:'雷電抗性',wind_res_rate:'疾風抗性',nature_res_rate:'自然抗性',light_res_rate:'光明抗性',dark_res_rate:'黑暗抗性'};
 function pplPct(v){return (v>0?'+':'')+(Math.round(v*1000)/10)+'%'}
-function pplOne(s,id){var n=NPC.get(id);if(!n)return;setTimeout(function(){s.scrollTop=0},0);/* 從格子點進來：捲回最上面 */s.appendChild(el('h2',null,n.name));s.appendChild(pplBack());if(n.job)s.appendChild(el('p','sub',n.job));
+function pplOne(s,id){var n=NPC.get(id);if(!n)return;setTimeout(function(){s.scrollTop=0},0);/* 從格子點進來：捲回最上面 */s.appendChild(el('h2',null,n.name));s.appendChild(pplBack());if(n.job){var jp=el('p','sub pjob');if(n.battle)jp.appendChild(pplIcon(n.id));jp.appendChild(document.createTextNode(n.job));s.appendChild(jp)}
   var st=el('div','pplst'),c=document.createElement('canvas');c.width=c.height=Doll.N;st.appendChild(c);s.appendChild(st);var wOn=!!n.wimg,lk=pplLook(id,wOn);
   if(n.wimg){var tg=el('button','wtg on','武器');tg.type='button';tg.addEventListener('click',function(){wOn=!wOn;tg.classList.toggle('on',wOn);lk=pplLook(id,wOn)});st.appendChild(tg)}
   (function loop(){if(!c.isConnected)return;if(lk)Doll.draw(c,lk,performance.now());setTimeout(loop,90)})();/* 呼吸、眨眼跟營地一樣 */
