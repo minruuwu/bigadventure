@@ -137,6 +137,8 @@ html:has(.back:not([hidden])),html:has(.back:not([hidden])) body{overflow:hidden
 .pplst .wtg{position:absolute;right:0;top:0;font:inherit;font-size:12px;font-weight:900;padding:3px 8px;border:2px solid var(--ink,#3a2616);background:rgba(255,250,240,.8);cursor:pointer}
 .pplst .wtg.on{background:var(--pink2);color:var(--paper)}
 .pjob{display:flex;align-items:center;justify-content:center;gap:4px}p.pjob{justify-content:flex-start;gap:6px}.pjic{width:16px;height:16px;image-rendering:pixelated;flex:0 0 auto}p.pjob .pjic{width:26px;height:26px}
+.ptab{display:flex;gap:6px;margin:6px 0 8px;border-bottom:2px solid var(--ink,#3a2616)}.ptab button{flex:1;font:inherit;font-size:13px;font-weight:900;padding:6px 0;border:2px solid var(--ink,#3a2616);border-bottom:0;background:rgba(255,250,240,.4);color:inherit;cursor:pointer}.ptab button.on{background:var(--pink2);color:var(--paper)}
+.pstory{margin:0 0 10px;line-height:1.75;font-size:13px}.pstory.lk{color:#8a7660;letter-spacing:.3em;text-align:center}
 .k3{font-size:12px;font-weight:900;margin:10px 0 2px;color:var(--ink,#3a2616)}
 .sk.lock{opacity:.5}.sk .lvb{float:right;font-size:10px;font-weight:900;color:var(--pink2)}.sk .cds{display:block;font-size:10px;color:#8a7660}
 .rule b{display:block;font-size:14px;margin-bottom:1px}
@@ -425,6 +427,7 @@ function skRow(sid,kind){var d=el('div','sk'),r=D.sk[sid],nm=sid==='atk'?'普通
 
 /* ================= 人物 ================= */
 /* 看過第一次出場的劇情（或已經入隊）才顯示；沒登入（示範）全部顯示 */
+function pplSt(id){if(!ME||demo||!id)return true;var st=ME.story||{};return !!st[id]||(id==='prologue'&&(Object.keys(st).length||Object.keys(ME.npcs||{}).length))}
 function pplSeen(n){if(!ME||demo)return true;if((ME.npcs||{})[n.id])return true;var st=ME.story||{},any=Object.keys(st).length||Object.keys(ME.npcs||{}).length;return (n.appear||[]).some(function(id){return !!st[id]||(id==='prologue'&&any)})}/* 序章：早期玩家沒有序章紀錄，只要看過任何劇情或有同伴就算看過 */
 /* 同伴的職業圖示（13×13 像素，放大顯示） */
 function pplIcon(id){var im=document.createElement('img');im.className='pjic';im.alt='';im.src=NPC.icon(BASE,id,V);im.onerror=function(){im.remove()};return im}
@@ -440,13 +443,17 @@ function pplGrid(s){s.appendChild(el('h2',null,'人物'));s.appendChild(el('p','
     if(ok)b.addEventListener('click',function(){openSheet(function(s2){pplOne(s2,n.id)})});else b.disabled=true;(n.battle?g:g2).appendChild(b)})})}
 var PPLST={p_atk:'物理攻擊力',m_atk:'魔法攻擊力',crit_rate:'暴擊率',crit_damage_rate:'暴擊傷害',p_reduce_rate:'物理減傷',m_reduce_rate:'魔法減傷',p_damage_rate:'物理增傷',m_damage_rate:'魔法增傷',hp:'生命',fire_res_rate:'火焰抗性',frost_res_rate:'冰霜抗性',lightning_res_rate:'雷電抗性',wind_res_rate:'疾風抗性',nature_res_rate:'自然抗性',light_res_rate:'光明抗性',dark_res_rate:'黑暗抗性'};
 function pplPct(v){return (v>0?'+':'')+(Math.round(v*1000)/10)+'%'}
-function pplOne(s,id){var n=NPC.get(id);if(!n)return;setTimeout(function(){s.scrollTop=0},0);/* 從格子點進來：捲回最上面 */s.appendChild(el('h2',null,n.name));s.appendChild(pplBack());if(n.job){var jp=el('p','sub pjob');if(n.battle)jp.appendChild(pplIcon(n.id));jp.appendChild(document.createTextNode(n.job));s.appendChild(jp)}
+function pplOne(s,id){var n=NPC.get(id);if(!n)return;var sh0=s;setTimeout(function(){sh0.scrollTop=0},0);/* 從格子點進來：捲回最上面 */s.appendChild(el('h2',null,n.name));s.appendChild(pplBack());if(n.job){var jp=el('p','sub pjob');if(n.battle)jp.appendChild(pplIcon(n.id));jp.appendChild(document.createTextNode(n.job));s.appendChild(jp)}
   var st=el('div','pplst'),c=document.createElement('canvas');c.width=c.height=Doll.N;st.appendChild(c);s.appendChild(st);var wOn=!!n.wimg,lk=pplLook(id,wOn);
   if(n.wimg){var tg=el('button','wtg on','武器');tg.type='button';tg.addEventListener('click',function(){wOn=!wOn;tg.classList.toggle('on',wOn);lk=pplLook(id,wOn)});st.appendChild(tg)}
   (function loop(){if(!c.isConnected)return;if(lk)Doll.draw(c,lk,performance.now());setTimeout(loop,90)})();/* 呼吸、眨眼跟營地一樣 */
-  if(n.desc)s.appendChild(el('p',null,n.desc));
+  /* 分頁：故事（全部人物）／職業（只有同伴） */
+  var SS=D.npcS[id]||(n.desc?[{u:'',t:n.desc}]:[]),okN=SS.filter(function(x){return pplSt(x.u)}).length,tb=el('div','ptab'),pS=el('div'),pJ=el('div');
+  var bS=el('button',null,'故事 '+okN+'／'+SS.length),bJ=el('button',null,'職業');bS.type=bJ.type='button';tb.appendChild(bS);if(n.battle)tb.appendChild(bJ);s.appendChild(tb);s.appendChild(pS);s.appendChild(pJ);
+  var tab=function(k){bS.classList.toggle('on',k==='s');bJ.classList.toggle('on',k==='j');pS.hidden=k!=='s';pJ.hidden=k!=='j'};bS.addEventListener('click',function(){tab('s')});bJ.addEventListener('click',function(){tab('j')});tab('s');
+  SS.forEach(function(x){var ok=pplSt(x.u),d=el('p',ok?'pstory':'pstory lk',ok?x.t:'？？？');pS.appendChild(d)});if(!SS.length)pS.appendChild(el('p','sub','（還沒有故事）'));
   if(!n.battle)return;
-  var lv=ME?Math.max(1,ME.lv|0):999;
+  s=pJ;var lv=ME?Math.max(1,ME.lv|0):999;
   s.appendChild(el('div','k2','武器'));var wb=el('div','rule');wb.appendChild(el('b',null,(n.wname||n.weapon)+(n.wname&&n.weapon?'（'+n.weapon+'）':'')));if(n.wdesc)wb.appendChild(document.createTextNode(n.wdesc));s.appendChild(wb);
   s.appendChild(rule('Lv'+n.wmax+' 時',n.w.map(function(x){var pc=/%/.test(x.per),v=parseFloat(x.per)*n.wmax;return (PPLST[x.stat]||x.stat)+' '+(pc?'+'+(Math.round(v*10)/10)+'%':'+'+Math.round(v))}).join('、')+'（武器等級＝人物等級）'));
   s.appendChild(el('div','k2','成長'));var LN={str:'力量',int:'智力',agi:'敏捷',vit:'體力',luk:'幸運'};
@@ -631,8 +638,8 @@ function renderTabs(){var h=$('tabs');h.textContent='';
 /* ================= 開始 ================= */
 var DEMO={uid:'demo',name:'示範冒險者',lv:24,job:0,jobSn:'job01',weapon:'劍',skin:0,style:0,hair:0,eyes:6,outfit:0,adv:{area01:20,area02:9}};
 function start(me){ME=me;if(window.NavIcons)NavIcons.setPlayer(me);renderTabs();renderAcct();renderDex();renderBdex();renderToc();route();var l=$('loading');if(l)l.remove();requestAnimationFrame(tick)}
-Promise.all(['monster_info.csv','stage_info.csv','skill_info.csv','skill_effect.csv','status_info.csv','rune_info.csv'].map(getCSV).concat([getCSV('rune_level.csv').catch(function(){return []}),getCSV('rift_info.csv').catch(function(){return []}),getCSV('job_mastery.csv').catch(function(){return []}),getCSV('job_info.csv').catch(function(){return []}),getCSV('beast_info.csv').catch(function(){return []}),getCSV('npc_info.csv').catch(function(){return []})]).concat([Monsters.load(BASE)])).then(function(r){
-  build({monster_info:r[0],stage_info:r[1],skill_info:r[2],skill_effect:r[3],status_info:r[4],rune_info:r[5],rune_level:r[6],rift_info:r[7],job_mastery:r[8],job_info:r[9]});D.beasts=r[10]||[];D.npcM=[];(r[11]||[]).forEach(function(q){String(q.mastery||'').split(';').forEach(function(x){var a=x.trim().split('@'),m=a[0]&&(r[8]||[]).filter(function(z){return z.job_sn===a[0]})[0];if(m)D.npcM.push({id:q.npc_id,npc:q.npc_name,lv:parseInt(a[1],10)||1,n:m.talent_name,d:m.talent_desc||''})})});/* 同伴的專屬精通 */
+Promise.all(['monster_info.csv','stage_info.csv','skill_info.csv','skill_effect.csv','status_info.csv','rune_info.csv'].map(getCSV).concat([getCSV('rune_level.csv').catch(function(){return []}),getCSV('rift_info.csv').catch(function(){return []}),getCSV('job_mastery.csv').catch(function(){return []}),getCSV('job_info.csv').catch(function(){return []}),getCSV('beast_info.csv').catch(function(){return []}),getCSV('npc_info.csv').catch(function(){return []}),getCSV('npc_story.csv').catch(function(){return []})]).concat([Monsters.load(BASE)])).then(function(r){
+  build({monster_info:r[0],stage_info:r[1],skill_info:r[2],skill_effect:r[3],status_info:r[4],rune_info:r[5],rune_level:r[6],rift_info:r[7],job_mastery:r[8],job_info:r[9]});D.beasts=r[10]||[];D.npcS={};(r[12]||[]).forEach(function(q){if(q.npc_id&&q.text)(D.npcS[q.npc_id]=D.npcS[q.npc_id]||[]).push({o:parseFloat(q.order)||0,u:String(q.unlock||'').trim(),t:q.text})});Object.keys(D.npcS).forEach(function(k){D.npcS[k].sort(function(a,b){return a.o-b.o})});/* 人物故事：一段一段，看過 unlock 那章才解鎖 */D.npcM=[];(r[11]||[]).forEach(function(q){String(q.mastery||'').split(';').forEach(function(x){var a=x.trim().split('@'),m=a[0]&&(r[8]||[]).filter(function(z){return z.job_sn===a[0]})[0];if(m)D.npcM.push({id:q.npc_id,npc:q.npc_name,lv:parseInt(a[1],10)||1,n:m.talent_name,d:m.talent_desc||''})})});/* 同伴的專屬精通 */
   if(demo){$('demoNote').hidden=false;start(DEMO);return}
   return new Promise(function(res){withFB(function(FB){FB.requirePlayer('../').then(function(who){USER=who.user;start(Object.assign({uid:who.user.uid},who.player));res()})})})
 }).catch(function(e){var m=$('loading');if(m){m.textContent='資料載入失敗：'+(e&&(e.code||e.message));m.classList.add('err')}});
