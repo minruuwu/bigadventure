@@ -144,7 +144,7 @@
     var res = {}; ELS.forEach(function (e) { res[e] = pn(at[e + '_res_rate_bonus']) + sp(e + '_res_rate') });
     var u = {
       mpi: i > 0 ? M0 / i : 1, intB: i, /* 真理靈光：智力 +5% 用 */ /* 每點智力換多少魔攻（光明：智力 +30） */
-      side: 'p', name: p.name || '冒險者', uid: p.uid, boss: false,
+      side: 'p', name: p.name || '冒險者', uid: p.uid, boss: false, pmMag: !!p.pmMag, /* 萊依娜：只有魔攻，原本「物攻＋魔攻」的計算改成魔攻 ×2 */
       b: { mhp: Math.max(1, mhp), patk: P0 + bP, matk: M0 + bM, pdmg: wsum('p_damage_rate') + sp('p_damage_rate'), mdmg: wsum('m_damage_rate') + sp('m_damage_rate'),
         eva: a / (a + 800) + pn(at.eva_rate_bonus) + wsum('eva_rate') + ps('eva_rate') + sp('eva_rate'),
         crit: a / (a + 500) + pn(at.crit_rate_bonus) + wsum('crit_rate') + r5 + sp('crit_rate'),
@@ -414,7 +414,7 @@
       var rows = def.rows.filter(function (r) { return !(r.base === 'not_boss' && tgt.boss) /* 縛風：王不吃命中下降 */ }).map(function (r) {
         var o = { k: r.k, v: r.v, el: r.el, dt: r.dt }; if (r.k === 'st_ward' || r.k === 'fate') o.base = r.base;
         if (r.k === 'dot' || r.k === 'hot' || r.k === 'banish') o.amt = r.base === 'mhp' ? r.v * tgt.b.mhp /* 幻獸木靈守護：照持有者最大生命 */ : r.v * (r.base === 'p_atk' ? stat(src, 'patk') : stat(src, 'matk'));
-        if (r.k === 'shield') o.amt = r.base === 'hi_atk' ? r.v * Math.max(stat(src, 'patk'), stat(src, 'matk')) /* 幻獸：主人物攻、魔攻較高者 */ : r.base === 'm_atk' ? r.v * stat(src, 'matk') : r.base === 'p_atk' ? r.v * stat(src, 'patk') : r.base === 'mhp' ? r.v * tgt.b.mhp /* 振奮護盾：持有者最大生命 */ : r.base === 'pm_atk' ? r.v * (stat(src, 'patk') + stat(src, 'matk')) /* 摩羯行軍：物攻＋魔攻 */ : r.v;
+        if (r.k === 'shield') o.amt = r.base === 'hi_atk' ? r.v * Math.max(stat(src, 'patk'), stat(src, 'matk')) /* 幻獸：主人物攻、魔攻較高者 */ : r.base === 'm_atk' ? r.v * stat(src, 'matk') : r.base === 'p_atk' ? r.v * stat(src, 'patk') : r.base === 'mhp' ? r.v * tgt.b.mhp /* 振奮護盾：持有者最大生命 */ : r.base === 'pm_atk' ? r.v * pmAtk(src) /* 摩羯行軍：物攻＋魔攻 */ : r.v;
         return o;
       });
       var s = { n: name, src: src, turns: t, rows: rows, pol: def.pol, fresh: tgt === nowAct }; if (rows.some(function (r) { return r.k === 'acid' })) s.stk = 1; if (stkR) { s.stk = 1; s.stkM = true } if (omR) { s.omen = omR.v; s.stk = Math.min(omCap, omAdd) }
@@ -1176,8 +1176,9 @@
        已經有一個音程時，行動結束後兩個音程組成和弦觸發（兩個都還在身上時結算，讓調性共鳴兩邊都算），然後一起清掉。
        大→小 大三和弦：全隊回復（物攻×0.3＋魔攻×0.3，吃治療加成、可暴擊）＋夏之調 3 回合；小→大 小三和弦：敵方全體秋之調 3 回合；
        小→小 減三和弦：敵方全體冬之調 3 回合；大→大 增三和弦：敵方全體 物理 0.8＋魔法 0.8 */
+    function pmAtk(u) { return u && u.pmMag ? 2 * stat(u, 'matk') : stat(u, 'patk') + stat(u, 'matk') }
     var CHORDK = { Mm: 'maj', mM: 'min', mm: 'dim', MM: 'aug' }, CHORDN = { maj: '大三和弦', min: '小三和弦', dim: '減三和弦', aug: '增三和弦' };
-    if (!D.SK.chord_aug) { D.SK.chord_aug = { id: 'chord_aug', n: '增三和弦', t: 'enemy_all', p: '', ty: 'damage', kind: 'summon', parts: [{ d: 'p', e: '', r: 0.8 }, { d: 'm', e: '', r: 0.8 }], hits: 1, sp: 0, cdN: 0 }; D.EFF.chord_aug = [{ effect_kind: 'bonus', effect: 'split_parts', value: '' }]; D.SK.chord_aug_v = Object.assign({}, D.SK.chord_aug, { id: 'chord_aug_v', parts: [{ d: 'p', e: '', r: 1.1 }, { d: 'm', e: '', r: 1.1 }] }); D.EFF.chord_aug_v = D.EFF.chord_aug } /* 處女協奏曲：增三和弦 1.1＋1.1 */
+    if (!D.SK.chord_aug) { D.SK.chord_aug = { id: 'chord_aug', n: '增三和弦', t: 'enemy_all', p: '', ty: 'damage', kind: 'summon', parts: [{ d: 'p', e: '', r: 0.8 }, { d: 'm', e: '', r: 0.8 }], hits: 1, sp: 0, cdN: 0 }; D.EFF.chord_aug = [{ effect_kind: 'bonus', effect: 'split_parts', value: '' }]; D.SK.chord_aug_v = Object.assign({}, D.SK.chord_aug, { id: 'chord_aug_v', parts: [{ d: 'p', e: '', r: 1.1 }, { d: 'm', e: '', r: 1.1 }] }); D.EFF.chord_aug_v = D.EFF.chord_aug; D.SK.chord_aug_m = Object.assign({}, D.SK.chord_aug, { id: 'chord_aug_m', parts: [{ d: 'm', e: '', r: 1.6 }] }); D.SK.chord_aug_mv = Object.assign({}, D.SK.chord_aug, { id: 'chord_aug_mv', parts: [{ d: 'm', e: '', r: 2.2 }] }); D.EFF.chord_aug_m = D.EFF.chord_aug_mv = [] } /* 處女協奏曲：增三和弦 1.1＋1.1；只有魔攻的（萊依娜）改成魔法 1.6／2.2 */ /* 處女協奏曲：增三和弦 1.1＋1.1 */
     function ivPost(u, sk, e) { if (!u || u.side !== 'p' || u.dead) return; var r = (D.EFF[sk.id] || []).filter(function (x) { return x.effect_kind === 'bonus' && x.effect === 'interval' })[0]; if (!r) return;
       var iv = r.value === 'M' ? 'M' : r.value === 'm' ? 'm' : (RND() < 0.5 ? 'M' : 'm'); u._ivQ = iv; if (e) { e.ivAdd = [u.i, iv]; e.txt += '，產生「' + (iv === 'M' ? '大三度' : '小三度') + '」' } }
     /* 白金牧歌：每個目標機率附加清單裡隨機一種狀態（bonus rand_status：value＝狀態1|狀態2，base＝機率，element 欄＝回合） */
@@ -1242,11 +1243,14 @@
     function chordCheck(u) { var iv = u && u._ivQ; if (!iv) return; u._ivQ = null; if (u.dead) return; var nm = iv === 'M' ? '大三度' : '小三度', cur = u.st.filter(function (s) { return s.n === '大三度' || s.n === '小三度' })[0];
       if (!cur) { applyStatus(u, u, nm, 99, 1, null); return }
       var k = CHORDK[(cur.n === '大三度' ? 'M' : 'm') + iv]; if (cur.n !== nm) u.st.push({ n: nm, src: u, turns: 99, rows: [{ k: 'no_dispel', v: 1 }], pol: 'buff' }); /* 第二個音程先放上去：結算時兩邊的調性共鳴都算（同一種只算一次） */
+      chordRes(u, k, '');
+      var cx = u.mst && u.mst.chord_extra; if (cx && !u.dead && RND() < cx.ch) { var ks = ['maj', 'min', 'dim', 'aug']; chordRes(u, ks[Math.floor(RND() * 4)], cx.n || '星軌織命') } /* 星軌織命（萊依娜 120 精通）：再追加一個隨機和弦 */ }
+    function chordRes(u, k, xt) {
       var vg = (u.special && u.special.some(function (x) { return x.k === 'virgo_conc' })) || !!(u.mst && u.mst.virgo_conc), chT = vg ? 4 : 3; /* 處女協奏曲（精通）：夏、秋、冬之調 4 回合 */
       var tgM = foes(u).filter(function (x) { return !banished(x) && !swallowed(x) });
-      var e = line({ side: 'p', a: u.i, chd: k, sk: k === 'aug' ? 'chord_aug' : '', ty: k === 'aug' ? 'damage' : k === 'maj' ? 'heal' : 'debuff', tg: k === 'maj' ? [] : tgM.map(function (x) { return x.i }), txt: u.name + ' 的音程組成【' + CHORDN[k] + '】' }); var na = nowAct; nowAct = null;
-      if (k === 'aug') { if (tgM.length) doSkill(u, vg ? D.SK.chord_aug_v : D.SK.chord_aug, tgM, e) }
-      else if (k === 'maj') { var hl = []; friends(u).forEach(function (f) { if (f.side !== 'p') return; var c = RND() < stat(u, 'crit'), v = (stat(u, 'patk') * 0.3 + stat(u, 'matk') * 0.3) * (1 + u.b.heal) * (c ? 1 + stat(u, 'cdmg') : 1); NC = { c: c }; var g = skHeal(u, f, v, e); NC = null; addStat(e, u, 'heal', g, '大三和弦'); if (g) hl.push(f.name + (c ? ' 暴擊！' : ' ') + g); applyStatus(u, f, '夏之調', chT, 1, e) }); if (hl.length) (e._x = e._x || []).push('恢復 ' + hl.join('、')); e.hl = friends(u).filter(function (f) { return f.side === 'p' }).map(function (f) { return f.i }) }
+      var e = line({ side: 'p', a: u.i, chd: k, sk: k === 'aug' ? 'chord_aug' : '', ty: k === 'aug' ? 'damage' : k === 'maj' ? 'heal' : 'debuff', tg: k === 'maj' ? [] : tgM.map(function (x) { return x.i }), txt: xt ? '「' + xt + '」' + u.name + ' 追加奏出【' + CHORDN[k] + '】' : u.name + ' 的音程組成【' + CHORDN[k] + '】', chx: xt ? 1 : 0 }); var na = nowAct; nowAct = null;
+      if (k === 'aug') { if (tgM.length) doSkill(u, u.pmMag ? (vg ? D.SK.chord_aug_mv : D.SK.chord_aug_m) : vg ? D.SK.chord_aug_v : D.SK.chord_aug, tgM, e) }
+      else if (k === 'maj') { var hl = []; friends(u).forEach(function (f) { if (f.side !== 'p') return; var c = RND() < stat(u, 'crit'), v = pmAtk(u) * 0.3 * (1 + u.b.heal) * (c ? 1 + stat(u, 'cdmg') : 1); NC = { c: c }; var g = skHeal(u, f, v, e); NC = null; addStat(e, u, 'heal', g, '大三和弦'); if (g) hl.push(f.name + (c ? ' 暴擊！' : ' ') + g); applyStatus(u, f, '夏之調', chT, 1, e) }); if (hl.length) (e._x = e._x || []).push('恢復 ' + hl.join('、')); e.hl = friends(u).filter(function (f) { return f.side === 'p' }).map(function (f) { return f.i }) }
       else tgM.forEach(function (m) { applyStatus(u, m, k === 'min' ? '秋之調' : '冬之調', chT, 1, e) });
       u.st = u.st.filter(function (s) { return s.n !== '大三度' && s.n !== '小三度' });
       delete e._rq; delete e._th; delete e._rn; delete e._bc; delete e._pz; flushSt(e); flushRel(e); if (e._x) { e.txt += '，' + e._x.join('，'); delete e._x } e.hp = hpSnap(); nowAct = na; flushBoom() }
@@ -1620,6 +1624,7 @@
         cancerPost(u, sk, order.filter(function (t) { return perT[t.i + t.side].ok && t.side !== u.side }), e);
         if (hS) { delete u._holy; if (order.some(function (t) { return perT[t.i + t.side].ok })) { removeStatus(u, hS); (e._x = e._x || []).push('用掉聖光 ' + (hS.stk || 1) + ' 層') } } /* 聖光蓄能：打中就全部用掉 */
         /* 律令：極光：傷害之後替我方全體回血（魔攻 × value，吃治療加成、會爆擊） */
+        effs.forEach(function (r) { if (r.effect_kind !== 'cleanse' || r.target !== 'ally_all' || u.dead) return; var cl = 0; friends(u).forEach(function (f) { var d = debuffs(f).filter(function (q) { return !q.swal && !q.banish && !q.rows.some(function (x) { return x.k === 'no_dispel' }) }); d.forEach(function (q) { f.st.splice(f.st.indexOf(q), 1) }); cl += d.length }); if (cl) (e._x = e._x || []).push('我方全體負面狀態解除') }); /* 傷害技能也能驅散我方全體（王家安魂曲） */
         effs.forEach(function (r) { if (r.effect_kind !== 'heal' || r.target !== 'ally_all' || u.dead) return; var hl2 = []; friends(u).forEach(function (f) { var c = RND() < stat(u, 'crit'), v = stat(u, 'matk') * num(r.value) * (1 + u.b.heal) * (c ? 1 + stat(u, 'cdmg') : 1); NC = { c: c }; var g = skHeal(u, f, v, e); addStat(e, u, 'heal', g, sk.n); if (g) hl2.push(f.name + (c ? ' 暴擊！' : ' ') + g) }); if (hl2.length) (e._x = e._x || []).push('恢復 ' + hl2.join('、')); e.hl = friends(u).filter(function (f) { return f.side === 'p' }).map(function (f) { return f.i }) });
         if (u.side === 'm' && sk.t === 'enemy_all' && !charmed) P.forEach(function (o) { if (!o.dead && o.prism) prismTake(u, sk, o, e, sk.hits || 1, !!bonus.split_parts) }); /* 全體攻擊也打到真理稜鏡 */
         e.tg = order.filter(function (t) { return t.side === 'm' }).map(function (t) { return t.i });

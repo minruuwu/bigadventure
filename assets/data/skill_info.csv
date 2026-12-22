@@ -764,3 +764,13 @@ skill650,幽光汲取,npc04,13,combat,self,,heal,,,,,,,,,浮空匯聚幽影與�
 skill651,幽月狩獵,npc04,35,ultimate,enemy_single,boss_high,damage,,,p,dark,0.25,p,nature,0.25,奧義：幽影與紫色光束連射同一個目標 9 次，每一擊都是黑暗＋自然雙屬性（優先打王，沒有王就打生命最多的）,kinghunt,9,,1,single,,,,幽影,,,,,,,,
 skill652,蛛纏箭,npc04,16,reaction,,,reaction,,,,,,,,,被物理攻擊時 20% 機率，對攻擊者反擊 100% 自然屬性物理傷害；命中時附加「蛛纏」3 回合（閃避率 −20%、命中率 −10%）,,,,,,,,,幽影,,,,,,,,
 skill653,影靈榮甲,npc04,25,passive,,,passive,,,,,,,,,被敵人攻擊受到傷害時 25% 機率，獲得「影靈榮甲」3 回合：物理、魔法減傷 +15%、閃避率 +10%,,,,,,,,,幽影,,,,,,,,
+skill654,獸之和弦,npc05,1,combat,enemy_all,,damage,,,p,,1.4,,,,,notes,,,0,diamond,3,3,1,星詠,,,,,,,,
+skill655,冥河之安眠曲,npc05,5,combat,enemy_all,,damage,,,p,,1.2,,,,70% 機率睡眠 3 回合（對 Boss 10%；受到攻擊就醒）,notes,,,0,diamond,4,3,1,星詠,,,,,,,,
+skill656,命運交響曲,npc05,30,combat,enemy_single,random,damage,,,p,,3.6,,,,,notes,,,6,single,,2,2,星詠,,,,,,,,
+skill657,沙暴狂想曲,npc05,40,combat,enemy_single,random,damage,,,m,wind,2.2,,,,撥響琴弦，捲起夾帶星砂的沙暴；敵方單體疾風屬性魔法傷害，我方全體各恢復魔法攻擊力 40% 的生命,pillar,,,5,diamond,1,2,2,星詠,,,,,,,,1
+skill658,綠洲之泉,npc05,3,combat,ally_single,lowest_hp,heal,,,m,,1.5,,,,,,,,4,single,,3,,星詠,,,,,,,,
+skill659,雙子序曲,npc05,65,combat,enemy_single,random,damage,,,p,,2.3,,,,翻開一張雙子塔羅牌（笑臉或哭臉），化作音波射向敵人；敵方單體魔法傷害，隨機產生「大三度」或「小三度」音程（各 50%）,fateprelude,,,4,single,,2,1,星詠,,,,,,,,
+skill660,天蠍詠嘆調,npc05,70,combat,enemy_all,,damage,,,p,,1.4,,,,奏出紫紅色的音符如流星射向敵人；敵方全體魔法傷害，並陷入「嘆息」3 回合；自己產生「小三度」音程,scorpioaria,,,0,diamond,2,4,2,星詠,,,,,,,,
+skill661,白金牧歌,npc05,85,combat,enemy_all,,damage,,,p,,0.8,,,,唱出白羊座與金牛座的牧歌，白金音符盤旋纏繞敵人；敵方全體魔法傷害，每個敵人 40% 機率隨機陷入「白羊靜謐」（睡眠）或「金牛狂亂」（混亂）2 回合；自己產生「小三度」音程,pastorale,,,0,diamond,2,4,2,星詠,,,,,,,,
+skill662,王家安魂曲,npc05,100,ultimate,enemy_all,,damage,,,p,frost,0.2,,,,奧義：撥動星軌織命琴，唱起黃金王朝世代相傳的安魂曲；我方全體驅散負面狀態、恢復魔法攻擊力 120% 的生命、SP +2；星圖化作九顆行星依序砸向敵方全體，每顆魔法 0.2（水星／海王星冰、金星／木星雷、地球自然、火星火、土星無屬性、天王星風、冥王星暗），最後太陽射下 0.85 光屬性魔法傷害。每個數字各自判定暴擊,starmyth,,,0,diamond,4,,,星詠,,,,,,,,
+skill663,綠洲之恩,npc05,50,passive,,,passive,,,,,,,,,每次輪到自己行動時（被暈眩、睡眠也會）得到 1 片「樹之恩」，持續到下次行動：擋下一次新的負面狀態（已經在身上的不會消除）,,,,,,,,,星詠,,,,,,,,

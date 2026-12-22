@@ -184,7 +184,7 @@
     var n = lv >= 75 ? 3 : lv >= 60 ? 2 : lv >= 30 ? 1 : 0, rlv = function (id) { return window.RuneVals ? RuneVals.levelOf((p.rs || {})[id]) : 0 };
     var en = (p.runeV | 0) >= 2 && Array.isArray(wd.ench) ? wd.ench.filter(function (id) { return rlv(id) >= 1 }).slice(0, n) : [];
     var R = {}; ((STAT && STAT.rune) || []).forEach(function (r) { if (r && r.u_sn) R[r.u_sn] = r });
-    var h = '<div class="rw"><img alt="" src="' + wicon(p) + '"><span class="tx"><b>' + esc(wn) + '</b><small>' + esc(p.weapon || '') + '</small></span><span class="g" style="font-size:13px;font-weight:900;color:#2e1d0e">Lv.' + lv + '</span></div>'; if (nW && nW.wdesc) h += '<div class="rw"><span class="tx"><small style="white-space:normal;line-height:1.5">' + esc(nW.wdesc) + '</small></span></div>';
+    var h = '<div class="rw"><img alt="" src="' + wicon(p) + '"><span class="tx"><b>' + esc(wn) + '</b><small>' + esc(p.wlabel || p.weapon || '') + '</small></span><span class="g" style="font-size:13px;font-weight:900;color:#2e1d0e">Lv.' + lv + '</span></div>'; if (nW && nW.wdesc) h += '<div class="rw"><span class="tx"><small style="white-space:normal;line-height:1.5">' + esc(nW.wdesc) + '</small></span></div>';
     [30, 60, 75].forEach(function (need, i) {
       if (i >= n) { h += '<div class="rw off"><span class="tx"><b>（武器 Lv' + need + ' 解鎖）</b><small>符文 ' + (i + 1) + '</small></span></div>'; return }
       var id = en[i], r = id && R[id];
@@ -332,7 +332,7 @@
       var d = el('div', 'dtl'), W = wicon(p), idx = isMe ? '' : '<button type="button" class="pbtn" data-a="rm">移出</button>';
       d.innerHTML = '<div class="d1"><span class="nn">' + esc(p.name) + '</span><span class="lv">Lv.' + charLv(p) + '</span>' + (isMe ? '<span class="tg">隊長</span>' : idx) + '</div>' +
         '<div class="tb2"><span><img class="ji" alt="" src="' + jicon(p) + '">' + esc(jobName(p)) + (jobLv(p) >= 50 ? '<span title="職業精通" class="mstar">★</span>' : '') + '<em>Lv.' + jobLv(p) + '</em></span>' +
-        '<span>' + (W ? '<img class="si" alt="" src="' + W + '">' : '') + esc(p.weapon || '—') + '<em>Lv.' + wlv(p) + '</em></span></div>' +
+        '<span>' + (W ? '<img class="si" alt="" src="' + W + '">' : '') + esc(p.wlabel || p.weapon || '—') + '<em>Lv.' + wlv(p) + '</em></span></div>' +
         '<div class="ptabs"></div><div class="pn"></div>';
       p._allies = Math.min(3, (me().party || []).length); /* 在我的隊伍裡：隊友數 = 隊伍人數 − 1 */
       mountTabs(d.querySelector(".ptabs"), d.querySelector('.pn'), p, ['stat', 'skill', 'wpn', 'job', 'bst']);
@@ -347,7 +347,7 @@
       var d = el('div', 'dtl'), W = wicon(p);
       d.innerHTML = '<div class="d1"><span class="nn">' + esc(p.name) + '</span><span class="lv">Lv.' + charLv(p) + '</span><span class="tg">同伴</span><button type="button" class="pbtn" data-a="rm">移出</button></div>' +
         '<div class="tb2"><span><img class="ji" alt="" src="' + jicon(p) + '">' + esc(jobName(p)) + '</span>' +
-        '<span>' + (W ? '<img class="si" alt="" src="' + W + '">' : '') + esc(p.weapon || '—') + '<em>Lv.' + wlv(p) + '</em></span></div>' +
+        '<span>' + (W ? '<img class="si" alt="" src="' + W + '">' : '') + esc(p.wlabel || p.weapon || '—') + '<em>Lv.' + wlv(p) + '</em></span></div>' +
         '<div class="nbtns"><button type="button" class="pbtn" data-a="nsk">調整技能</button><button type="button" class="pbtn" data-a="nrn">調整符文</button></div>' +
         '<div class="ptabs"></div><div class="pn"></div>';
       p._allies = teamN(me()) - 1;

@@ -193,7 +193,7 @@ html:has(.back:not([hidden])),html:has(.back:not([hidden])) body{overflow:hidden
 <div id="loading">載入中…</div>
 <script src="../common/paper.js?v=6"></script>
 <script src="../common/doll.js?v=22"></script>
-<script src="../common/npc.js?v=10"></script>
+<script src="../common/npc.js?v=11"></script>
 <script src="../common/wall.js?v=1"></script>
 <script src="../common/nav.js?v=30"></script>
 <script src="../common/skilldesc.js?v=8"></script>
@@ -454,7 +454,7 @@ function pplOne(s,id){var n=NPC.get(id);if(!n)return;var sh0=s;setTimeout(functi
   SS.forEach(function(x){var ok=pplSt(x.u),d=el('p',ok?'pstory':'pstory lk',ok?x.t:'？？？');pS.appendChild(d)});if(!SS.length)pS.appendChild(el('p','sub','（還沒有故事）'));
   if(!n.battle)return;
   s=pJ;var lv=ME?Math.max(1,ME.lv|0):999;
-  s.appendChild(el('div','k2','武器'));var wb=el('div','rule');wb.appendChild(el('b',null,(n.wname||n.weapon)+(n.wname&&n.weapon?'（'+n.weapon+'）':'')));if(n.wdesc)wb.appendChild(document.createTextNode(n.wdesc));s.appendChild(wb);
+  s.appendChild(el('div','k2','武器'));var wb=el('div','rule');wb.appendChild(el('b',null,(n.wname||n.wlabel||n.weapon)+(n.wname&&n.weapon?'（'+(n.wlabel||n.weapon)+'）':'')));if(n.wdesc)wb.appendChild(document.createTextNode(n.wdesc));s.appendChild(wb);
   s.appendChild(rule('Lv'+n.wmax+' 時',n.w.map(function(x){var pc=/%/.test(x.per),v=parseFloat(x.per)*n.wmax;return (PPLST[x.stat]||x.stat)+' '+(pc?'+'+(Math.round(v*10)/10)+'%':'+'+Math.round(v))}).join('、')+'（武器等級＝人物等級）'));
   s.appendChild(el('div','k2','成長'));var LN={str:'力量',int:'智力',agi:'敏捷',vit:'體力',luk:'幸運'};
   s.appendChild(rule('每升 1 級',Object.keys(LN).map(function(k){return LN[k]+' +'+(n.lv[k]||0)}).join('、')));
