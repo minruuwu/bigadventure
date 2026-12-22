@@ -23,7 +23,7 @@ function stamp(r, b) { var h = new Headers(r.headers); h.set('sw-t', String(Date
 
 self.addEventListener('fetch', function (ev) {
   var req = ev.request, u = new URL(req.url);
-  if (KILL || req.method !== 'GET' || u.origin !== self.location.origin || req.headers.has('range') || /\/assets\/audio\//.test(u.pathname)) return;
+  if (KILL || req.method !== 'GET' || u.origin !== self.location.origin || req.headers.has('range') || /\/assets\/audio\//.test(u.pathname) || /\/tools\//.test(u.pathname) /* 工具頁、草稿圖不快取，改了馬上看得到 */) return;
   var key = keyOf(req), watch = req.mode === 'navigate' || /\.(html|js|csv|json)$/.test(u.pathname) /* json：劇本，改了要 3 分鐘內就更新，不能等 1 天 */ || /\/$/.test(u.pathname);
   ev.respondWith(caches.open(CACHE).then(function (c) {
     return c.match(key).then(function (o1) {
