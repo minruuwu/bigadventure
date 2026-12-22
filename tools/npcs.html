@@ -34,13 +34,13 @@ var CH=[
  {d:'duringar',name:'杜林加爾',job:'符文勇士'}];
 NPC.load('../assets/','npcs'+Date.now()).then(function(){
  return Promise.all(CH.map(function(c){
-  if(c.d)return Promise.all([img('draft/'+c.d+'_body.png'),img('draft/'+c.d+'_eyes.png'),img('draft/'+c.d+'_weapon.png'),img('draft/'+c.d+'_icon.png')]).then(function(a){if(a[3])c.ic=a[3].src;c.lk={npc:{body:a[0],eyes:a[1]}};if(a[2])c.wp={img:a[2],key:'d_'+c.d,cut:1,ox:0,oy:0}});
+  if(c.d)return Promise.all([img('draft/'+c.d+'_body.png'),img('draft/'+c.d+'_eyes.png'),img('draft/'+c.d+'_weapon.png'),img('draft/'+c.d+'_icon.png'),img('draft/'+c.d+'_weapon2.png')]).then(function(a){if(a[3])c.ic=a[3].src;if(a[4])c.wp2={img:a[4],key:'d2_'+c.d,cut:1,ox:0,oy:0};c.lk={npc:{body:a[0],eyes:a[1]}};if(a[2])c.wp={img:a[2],key:'d_'+c.d,cut:1,ox:0,oy:0}});
   var n=NPC.get(c.id);if(n){c.job=n.job||c.job;c.ic=NPC.icon('../assets/',c.id,Date.now())}
   if(c.id==='npc04')return img('draft/vesra_body.png').then(function(b){c.nb=b});
  }))}).then(function(){
  CH.forEach(function(c,i){var d=document.createElement('div');d.className='card';d.innerHTML='<canvas width="48" height="48"></canvas><div class="nm">'+(c.ic?'<img src="'+c.ic+'">':'')+c.name+'</div><div class="jb">'+c.job+'</div>'+(c.d?'<div class="tag">草稿</div>':'');$('g').appendChild(d);c.cv=d.querySelector('canvas')});
  function look(c){var w=$('w').checked;
-  if(c.d){var lk={npc:c.lk.npc};if(w&&c.wp)lk.weapon=c.wp;return lk}
+  if(c.d){var lk={npc:c.lk.npc};if(w&&c.wp)lk.weapon=c.wp;if(w&&c.wp2)lk.weapon2=c.wp2;return lk}
   var lk=NPC.look(c.id,w);if(!lk)return null;lk=Object.assign({},lk);
   if(c.id==='npc04'&&$('vb').value==='new'&&c.nb)lk.npc=Object.assign({},lk.npc,{body:c.nb});return lk}
  function bg(){CH.forEach(function(c){c.cv.style.background=$('bg').value})}$('bg').addEventListener('change',bg);bg();
