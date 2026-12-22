@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>同伴外觀模擬器</title>
+<style>
+body{margin:0;background:#2a1e16;color:#f3e6cc;font:15px/1.5 system-ui,-apple-system,"PingFang TC","Noto Sans TC",sans-serif;padding:12px}
+h1{font-size:18px;margin:0 0 6px}.sub{font-size:12px;color:#c8b48c;margin:0 0 10px}
+.bar{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 12px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.card{background:#3a2a1e;border:3px solid #5a3e28;padding:6px;text-align:center}
+.card canvas{width:144px;height:144px;image-rendering:pixelated;display:block;margin:0 auto;border-radius:4px}
+.nm{font-weight:700;margin-top:4px}.jb{font-size:12px;color:#c8b48c}.tag{font-size:11px;color:#e0a060}
+select{font:inherit;padding:2px 6px}
+</style></head><body>
+<h1>同伴外觀模擬器</h1>
+<p class="sub">「草稿」是還沒放進遊戲的圖，放在 tools/draft/。武器圖補上後（tools/draft/名字_weapon.png）會自動出現。</p>
+<div class="bar">
+<label><input type="checkbox" id="w" checked> 拿武器</label>
+<label><input type="checkbox" id="anim" checked> 呼吸、眨眼</label>
+<label>薇絲菈身體 <select id="vb"><option value="new">新（姊姊的身體）</option><option value="old">舊</option></select></label>
+<label>背景 <select id="bg"><option>#4a6a3a</option><option>#c8b48c</option><option>#1a120c</option><option>#6a7a8a</option></select></label>
+</div>
+<div class="grid" id="g"></div>
+<script src="../common/doll.js?v=22"></script>
+<script src="../common/npc.js?v=10"></script>
+<script>
+var $=function(i){return document.getElementById(i)},V='?v='+Date.now();
+function img(s){return new Promise(function(r){var i=new Image();i.onload=function(){r(i)};i.onerror=function(){r(null)};i.src=s+V})}
+var CH=[
+ {id:'npc01',name:'瑟琳',job:'法術士'},
+ {id:'npc03',name:'蓋爾',job:'聖騎士'},
+ {id:'npc04',name:'薇絲菈',job:'暗影獵手'},
+ {d:'laina',name:'萊依娜',job:'星詠者（琴）'},
+ {d:'caius',name:'凱厄斯',job:'死靈法師（書）'},
+ {d:'duringar',name:'杜林加爾',job:'符文戰士'}];
+NPC.load('../assets/','npcs'+Date.now()).then(function(){
+ return Promise.all(CH.map(function(c){
+  if(c.d)return Promise.all([img('draft/'+c.d+'_body.png'),img('draft/'+c.d+'_eyes.png'),img('draft/'+c.d+'_weapon.png')]).then(function(a){c.lk={npc:{body:a[0],eyes:a[1]}};if(a[2])c.wp={img:a[2],key:'d_'+c.d,cut:1,ox:0,oy:0}});
+  var n=NPC.get(c.id);if(n){c.job=n.job||c.job}
+  if(c.id==='npc04')return img('draft/vesra_body.png').then(function(b){c.nb=b});
+ }))}).then(function(){
+ CH.forEach(function(c,i){var d=document.createElement('div');d.className='card';d.innerHTML='<canvas width="48" height="48"></canvas><div class="nm">'+c.name+'</div><div class="jb">'+c.job+'</div>'+(c.d?'<div class="tag">草稿</div>':'');$('g').appendChild(d);c.cv=d.querySelector('canvas')});
+ function look(c){var w=$('w').checked;
+  if(c.d){var lk={npc:c.lk.npc};if(w&&c.wp)lk.weapon=c.wp;return lk}
+  var lk=NPC.look(c.id,w);if(!lk)return null;lk=Object.assign({},lk);
+  if(c.id==='npc04'&&$('vb').value==='new'&&c.nb)lk.npc=Object.assign({},lk.npc,{body:c.nb});return lk}
+ function bg(){CH.forEach(function(c){c.cv.style.background=$('bg').value})}$('bg').addEventListener('change',bg);bg();
+ (function loop(){var now=performance.now();CH.forEach(function(c,i){var lk=look(c);if(lk)Doll.draw(c.cv,lk,$('anim').checked?now+i*730:2000)});setTimeout(loop,90)})()})
+</script>
+</body></html>
