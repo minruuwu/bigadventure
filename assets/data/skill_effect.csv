@@ -917,3 +917,6 @@ skill665,四象天啟,status,疾風詛咒,enemy_all,3,1,,,,,,,,before
 skill665,四象天啟,status,雷電詛咒,enemy_all,3,1,,,,,,,,before
 skill665,四象天啟,bonus,,,,,split_parts,,,,,,,
 skill664,生命之鍊,bonus,,,,,bounce,6,,,,,,
+skill666,亡靈使骸,bonus,,,,,nether_summon,4,,,,,,
+skill666,亡靈使骸,bonus,,,,,nether_weak,0.6,,,,,,
+skill667,冥府之門,instakill,,enemy_all,,0.5,,,,,,,,hp_below:0.3
