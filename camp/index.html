@@ -645,7 +645,7 @@ var SLOTS=[[66,185],[121,188],[92,133],[40,151],[143,139],[60,131],[159,163],[25
 function tms(v){return v&&v.toMillis?v.toMillis():(typeof v==='number'?v:0)}
 var SAY_MS=24*3600*1000;
 function sayLive(p){return !!(p.say&&Date.now()-tms(p.sayAt)<SAY_MS)}
-function placeAll(list){ACT=[];list.forEach(function(p,i){var sl=SLOTS[i%SLOTS.length],x=sl[0],y=sl[1];
+function placeAll(list){ACT=[];list.forEach(function(p,i){var sl=SLOTS[(p._slot!=null?p._slot:i)%SLOTS.length],x=sl[0],y=sl[1];
   var a={p:p,x:x,y:y,tx:x,ty:y,face:x<FIRE.x?1:x>FIRE.x?-1:(Math.random()<.5?-1:1),still:true,wait:1,tmp:document.createElement('canvas'),phase:rnd(0,4000)};
   a.tmp.width=a.tmp.height=48;a.look=look(p);a.au=window.Aura?Aura.ids(p):[];/* 靈氣特效 */
   var t=document.createElement('div');t.className='tag'+(p.uid===ME_UID?' me':'');var im=new Image();im.src=jobIcon(p);im.alt=JOBN[p.job|0]||'';t.appendChild(im);
@@ -916,8 +916,8 @@ function showNotice(){function put(n){var old=document.getElementById('ntc');if(
     document.getElementById('plaza').appendChild(d);var sp=d.firstChild;requestAnimationFrame(function(){var w=sp.offsetWidth;sp.style.animationDuration=Math.max(8,w/45)+'s'})}
   if(demo){put({on:true,text:'這是示範公告：今晚 9 點一起打第 20 關的綠龍！'});return}
   withFB(function(FB){if(FB.noticeGet)FB.noticeGet().then(put,function(){})})}
-function campNpcs(me){if(!window.NPC)return[];return (me.npcParty||[]).filter(function(id,i,a){return a.indexOf(id)===i&&NPC.on(me,id)&&NPC.get(id)}).slice(0,3).map(function(id){return Object.assign(NPC.player(id,me),{runeV:me.runeV})})}
-function start(me,others){ME_UID=me.uid;ME_P=me;initNames();NavIcons.setPlayer(me);Music.init(BASE);Music.page('town');var nps=campNpcs(me),list=[me].concat(nps).concat(others.slice(0,9-nps.length));
+function campNpcs(me){if(!window.NPC)return[];var at={};Object.keys(me.npcs||{}).forEach(function(id){var k=+((me.npcs[id]||{}).camp)||0;if(k>=2&&k<=10&&!at[k]&&NPC.on(me,id)&&NPC.get(id))at[k]=id});return Object.keys(at).map(function(k){return Object.assign(NPC.player(at[k],me),{runeV:me.runeV,_slot:+k-1})})}/* 營地站位（記事 → 設定）：npcs.<同伴>.camp = 2～10 號位；沒設定的同伴不會出現在營地，跟有沒有入隊無關 */
+function start(me,others){ME_UID=me.uid;ME_P=me;initNames();NavIcons.setPlayer(me);Music.init(BASE);Music.page('town');var nps=campNpcs(me),list=[me],oq=others.slice(),bySl={};nps.forEach(function(n){bySl[n._slot]=n});for(var si=1;si<10;si++){if(bySl[si])list.push(bySl[si]);else if(oq.length)list.push(Object.assign(oq.shift(),{_slot:si}))}
   document.getElementById('pcount').textContent='營地裡有 '+(list.length-nps.length)+' 位冒險者';
   Party.init({demo:demo,base:BASE,v:V,me:function(){return ME_P},look:look,withFB:withFB,getCSV:getCSV,rawWeapons:function(){return RAWW},wbyname:WBYNAME,petinfo:PETINFO,toast:toast,
     findLocal:function(u){var r=null;ACT.forEach(function(a){if(!a.pet&&a.p.uid===u)r=a.p});return r},demoList:function(){return window.__DL||[]}});

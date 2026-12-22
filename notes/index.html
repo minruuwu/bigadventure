@@ -50,7 +50,7 @@ img.px{image-rendering:pixelated}
 .menu button b{font-size:20px;letter-spacing:.2em}.menu button small{font-size:12px;color:var(--pink2)}
 .menu button:active{transform:translateY(2px)}
 .jbh{margin:18px 0 4px;font-size:16px;color:var(--pink)}.jb{display:flex;flex-direction:column;gap:8px;margin:8px 0 4px}.jbt{font:inherit;display:flex;align-items:center;gap:10px;text-align:left;color:var(--pink);background:rgba(255,240,205,.32);border:2px solid var(--pink2);padding:10px 12px;cursor:pointer}.jbt i{font-style:normal;width:22px;flex:none;text-align:center;font-size:13px}.jbt span{display:flex;flex-direction:column;gap:2px;min-width:0}.jbt small{font-size:12px;opacity:.75}.jbt.on{background:rgba(255,220,150,.55);border-color:var(--pink)}.jbt.jbb{justify-content:center}.jbt.jbb span{align-items:center}
-.setg{display:flex;flex-direction:column;gap:12px;margin:14px 0 4px}.setr{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--pink);background:rgba(255,240,205,.32);border:2px solid var(--pink2);padding:12px 14px;cursor:pointer}.setr span{display:flex;flex-direction:column;gap:2px;min-width:0}.setr b{font-size:16px;letter-spacing:.12em}.setr small{font-size:12px;color:var(--pink2)}.setr input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:#8a4a1c}.setr input[type=range]{width:46%;flex:none;accent-color:#8a4a1c}
+.csh{font-size:18px;margin:18px 0 4px}.setr select{font:inherit;font-weight:700;padding:4px 6px;min-width:9em}.setg{display:flex;flex-direction:column;gap:12px;margin:14px 0 4px}.setr{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--pink);background:rgba(255,240,205,.32);border:2px solid var(--pink2);padding:12px 14px;cursor:pointer}.setr span{display:flex;flex-direction:column;gap:2px;min-width:0}.setr b{font-size:16px;letter-spacing:.12em}.setr small{font-size:12px;color:var(--pink2)}.setr input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:#8a4a1c}.setr input[type=range]{width:46%;flex:none;accent-color:#8a4a1c}
 .bk{font:inherit;font-size:13px;font-weight:900;color:var(--pink);background:#d3b480;border:0;padding:4px 10px;cursor:pointer;position:sticky;top:10px;z-index:5;margin:-14px 0 0 -10px;box-shadow:0 0 0 2px var(--pink2),2px 2px 0 2px rgba(0,0,0,.25)}/* 返回鍵捲動時固定在畫面上方 */
 .back .sheet .sth{position:sticky;top:-40px;z-index:2;border-bottom:1px dashed rgba(107,74,42,.35);border-bottom:1px dashed rgba(107,74,42,.35);margin:-40px -26px 4px;padding:30px 70px 6px 26px;min-height:64px;box-sizing:border-box;background-color:#d3b480;background-image:var(--paperT);background-size:256px 256px}
 section[hidden]{display:none}
@@ -177,7 +177,9 @@ html:has(.back:not([hidden])),html:has(.back:not([hidden])) body{overflow:hidden
             <label class="setr" for="musVol"><span><b>音樂音量</b><small id="musVolT"></small></span><input type="range" id="musVol" min="0" max="100" step="5"></label>
             <label class="setr" for="sfxOn"><span><b>音效</b><small>戰鬥中的攻擊、魔法、恢復等音效；預設關閉</small></span><input type="checkbox" id="sfxOn"></label>
             <label class="setr" for="sfxVol"><span><b>音效音量</b><small id="sfxVolT"></small></span><input type="range" id="sfxVol" min="0" max="100" step="5"></label>
-          </div></section>
+          </div>
+          <h2 class="csh">營地站位</h2><p class="hint">營地第 1 位是你自己；2～10 號位可以放已經獲得的同伴，「自動」就照最後上線順序排其他冒險者。只有你自己的營地看得到同伴，有沒有入隊都一樣。</p>
+          <div class="setg" id="campSl"></div><p class="hint" id="campMsg"></p></section>
         <section id="v-mus" hidden><button type="button" class="bk" data-go="">‹ 返回</button><h1>音樂</h1><p class="hint">點曲子就會播放（背景音樂沒開的話會自動打開）；再點一次或按「回到原本的音樂」就恢復。</p>
           <div class="jb" id="jb"></div></section>
         <section id="v-doc" hidden><button type="button" class="bk" data-go="">‹ 返回</button><h1>事典</h1><div class="toc" id="toc"></div></section>
@@ -581,6 +583,7 @@ function openDoc(k){openSheet(function(s){
     s.appendChild(rule('武器','每位同伴有自己的專屬武器，不能更換、不能鍛造或淬火。武器等級等於人物等級（最高 100），數值跟著提升。'));
     s.appendChild(rule('符文','武器 Lv30／60／75 各開一格符文，使用你自己的符文等級，Lv1 以上才能裝。'));
     s.appendChild(rule('專屬精通','每位同伴在人物 60 級、120 級各得到一個自己的精通，自動生效，不佔被動欄。'));
+    s.appendChild(rule('營地站位','已經獲得的同伴可以在「記事 → 設定 → 營地站位」放到營地 2～10 號位；只有你自己的營地看得到，跟有沒有入隊無關，沒設定的同伴不會出現在營地。'));
   }
   else if(k==='bst'){s.appendChild(el('h2',null,'幻獸培養'));s.appendChild(el('p','sub','幻獸跟在主人身邊戰鬥：提升主人的屬性，主人每次行動結束後也有機會放出幻獸的技能。看完第一章之四「幻境的傳說」後開放。'));
     s.appendChild(el('div','k2','取得幻獸蛋'));
@@ -638,7 +641,18 @@ function renderTabs(){var h=$('tabs');h.textContent='';
 
 /* ================= 開始 ================= */
 var DEMO={uid:'demo',name:'示範冒險者',lv:24,job:0,jobSn:'job01',weapon:'劍',skin:0,style:0,hair:0,eyes:6,outfit:0,adv:{area01:20,area02:9}};
-function start(me){ME=me;if(window.NavIcons)NavIcons.setPlayer(me);renderTabs();renderAcct();renderDex();renderBdex();renderToc();route();var l=$('loading');if(l)l.remove();requestAnimationFrame(tick)}
+/* 營地站位：存在 npcs.<同伴>.camp（2～10，0 = 不站在營地）；只能選已經獲得的同伴，同一位只能放一格 */
+function renderCampSl(){var box=$('campSl');if(!box)return;box.textContent='';pplReady().then(function(){var own=(NPC.list?NPC.list():[]).filter(function(n){return n.battle&&(demo||NPC.on(ME,n.id))});
+  var at={};own.forEach(function(n){var k=+(((ME.npcs||{})[n.id]||{}).camp)||0;if(k>=2&&k<=10&&!at[k])at[k]=n.id});
+  if(!own.length){box.appendChild(el('p','hint','還沒有獲得任何同伴。'));return}
+  for(var k=2;k<=10;k++)(function(k){var r=el('label','setr');var sp=el('span');sp.appendChild(el('b',null,k+' 號位'));r.appendChild(sp);var se=document.createElement('select');var o0=document.createElement('option');o0.value='';o0.textContent='自動（冒險者）';se.appendChild(o0);
+    own.forEach(function(n){var o=document.createElement('option');o.value=n.id;o.textContent=n.name;if(at[k]===n.id)o.selected=true;se.appendChild(o)});
+    se.addEventListener('change',function(){var id=se.value;Object.keys(at).forEach(function(q){if(at[q]===id)delete at[q]});if(id)at[k]=id;else delete at[k];save()});r.appendChild(se);box.appendChild(r)})(k);
+  function save(){var f={},msg=$('campMsg');own.forEach(function(n){var k=0;Object.keys(at).forEach(function(q){if(at[q]===n.id)k=+q});if((+(((ME.npcs||{})[n.id]||{}).camp)||0)!==k)f['npcs.'+n.id+'.camp']=k});renderCampSl0();
+    if(!Object.keys(f).length)return;if(demo){msg.textContent='示範模式不會儲存。';return}msg.textContent='儲存中…';
+    withFB(function(FB){FB.updatePlayer(f).then(function(){ME.npcs=ME.npcs||{};Object.keys(f).forEach(function(key){var id=key.split('.')[1];ME.npcs[id]=Object.assign({},ME.npcs[id]||{},{camp:f[key]})});msg.textContent='已儲存，回到營地就會看到。'},function(e){msg.textContent='儲存失敗：'+(e&&(e.code||e.message)||e);renderCampSl()})})}
+  function renderCampSl0(){var sels=box.querySelectorAll('select');sels.forEach(function(se,i){var k=i+2;se.value=at[k]||''})}})}
+function start(me){ME=me;if(window.NavIcons)NavIcons.setPlayer(me);renderTabs();renderAcct();renderCampSl();renderDex();renderBdex();renderToc();route();var l=$('loading');if(l)l.remove();requestAnimationFrame(tick)}
 Promise.all(['monster_info.csv','stage_info.csv','skill_info.csv','skill_effect.csv','status_info.csv','rune_info.csv'].map(getCSV).concat([getCSV('rune_level.csv').catch(function(){return []}),getCSV('rift_info.csv').catch(function(){return []}),getCSV('job_mastery.csv').catch(function(){return []}),getCSV('job_info.csv').catch(function(){return []}),getCSV('beast_info.csv').catch(function(){return []}),getCSV('npc_info.csv').catch(function(){return []}),getCSV('npc_story.csv').catch(function(){return []})]).concat([Monsters.load(BASE)])).then(function(r){
   build({monster_info:r[0],stage_info:r[1],skill_info:r[2],skill_effect:r[3],status_info:r[4],rune_info:r[5],rune_level:r[6],rift_info:r[7],job_mastery:r[8],job_info:r[9]});D.beasts=r[10]||[];D.npcS={};(r[12]||[]).forEach(function(q){if(q.npc_id&&q.text)(D.npcS[q.npc_id]=D.npcS[q.npc_id]||[]).push({o:parseFloat(q.order)||0,u:String(q.unlock||'').trim(),t:q.text})});Object.keys(D.npcS).forEach(function(k){D.npcS[k].sort(function(a,b){return a.o-b.o})});/* 人物故事：一段一段，看過 unlock 那章才解鎖 */D.npcM=[];(r[11]||[]).forEach(function(q){String(q.mastery||'').split(';').forEach(function(x){var a=x.trim().split('@'),m=a[0]&&(r[8]||[]).filter(function(z){return z.job_sn===a[0]})[0];if(m)D.npcM.push({id:q.npc_id,npc:q.npc_name,lv:parseInt(a[1],10)||1,n:m.talent_name,d:m.talent_desc||''})})});/* 同伴的專屬精通 */
   if(demo){$('demoNote').hidden=false;start(DEMO);return}
