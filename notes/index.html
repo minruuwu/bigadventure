@@ -437,6 +437,7 @@ function pplLook(id,w){return window.NPC?NPC.look(id,w):null}
 function pplHead(id,sil){var c=document.createElement('canvas');c.width=c.height=64;var lk=pplLook(id,false);if(!lk)return c;var off=document.createElement('canvas');off.width=off.height=Doll.N;Doll.draw(off,lk,2000);/* 2000：眼睛睜開的時間點 */
   var x=c.getContext('2d');x.imageSmoothingEnabled=false;var pd=(Doll.N-40)/2;x.drawImage(off,pd+7,pd+1,24,24,0,0,64,64);if(sil){x.globalCompositeOperation='source-in';x.fillStyle='#3a2a1e';x.fillRect(0,0,64,64)}return c}
 var PPLR=null;function pplReady(){return PPLR||(PPLR=window.NPC?NPC.load(BASE,V).catch(function(){return []}):Promise.resolve([]))}
+setTimeout(function(){try{pplReady()}catch(e){}},600);/* 進記事頁就先在背景載入人物資料和圖，點開「人物」時就不用等 */
 function pplGrid(s){s.appendChild(el('h2',null,'人物'));s.appendChild(el('p','sub','劇情裡遇到的人物。點進去看介紹；可以入隊的同伴另外列出武器、成長和全部技能。'));
   var g=el('div','pplg'),g2=el('div','pplg');s.appendChild(el('div','k2','同伴'));s.appendChild(g);s.appendChild(el('div','k2','劇情人物'));s.appendChild(g2);var rb=el('button','pplbk','同伴規則（入隊、等級、技能、符文）→');rb.type='button';rb.addEventListener('click',function(){openDoc('npc')});s.appendChild(rb);
   pplReady().then(function(){(window.NPC?NPC.list():[]).forEach(function(n){var ok=pplSeen(n),b=el('button');b.type='button';b.appendChild(pplHead(n.id,!ok));b.appendChild(el('span',null,ok?n.name:'？？？'));if(ok&&n.job){var jb=el('small','pjob');if(n.battle)jb.appendChild(pplIcon(n.id));jb.appendChild(document.createTextNode(n.job));b.appendChild(jb)}
