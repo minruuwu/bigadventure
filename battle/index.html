@@ -6161,7 +6161,7 @@ var STORIES=[{id:'prologue',t:'序章‧漂流者'},{id:'ch1_4',t:'第一章之�
 function vOpen(x){return !x.need||demo||storyDone(x.need)}
 /* 各章劇情：放在該章關卡選單 1～5 關的上方（劇本 assets/data/story/<id>.json） */
 function stOpen(i,x){return cleared(i)>=x.at-1}/* 劇情要打到前一關才出現 */
-var ASTORY={0:[{id:'ch1_1',t:'第一章之一‧變異之始',at:1},{id:'ch1_2',t:'第一章之二‧森林的暴徒',at:10},{id:'ch1_3',t:'第一章之三‧神秘的蛋',at:11},{id:'ch1_5',t:'第一章之五‧流浪騎士',at:16},{id:'ch1_6',t:'第一章之六‧森林之主',at:20},{id:'ch1_7',t:'第一章之七‧深淵的低語',at:21}]};/* at：放在第幾關那一排的上方 */
+var ASTORY={0:[{id:'ch1_1',t:'第一章之一‧變異之始',at:1},{id:'ch1_2',t:'第一章之二‧森林的暴徒',at:10},{id:'ch1_3',t:'第一章之三‧神秘的蛋',at:11},{id:'ch1_5',t:'第一章之五‧流浪騎士',at:16},{id:'ch1_6',t:'第一章之六‧森林之主',at:20},{id:'ch1_7',t:'第一章之七‧深淵的低語',at:21}],1:[{id:'ch2_1',t:'第二章之一‧礦洞幽靈',at:1},{id:'ch2_2',t:'第二章之二‧黑暗中的箭',at:6},{id:'ch2_3',t:'第二章之三‧地底的獵物',at:10},{id:'ch2_4',t:'第二章之四‧叛逃的公主',at:11},{id:'ch2_5',t:'第二章之五‧蛛網神殿',at:16},{id:'ch2_6',t:'第二章之六‧網母降臨',at:20},{id:'ch2_7',t:'第二章之七‧鑰石',at:21}]};/* at：放在第幾關那一排的上方 */
 function storyList(L){var h='<div class="stl">';L.forEach(function(x){h+='<button type="button" class="sti" data-a="story" data-s="'+esc(x.id)+'"><span>'+esc(x.t)+'</span>'+(storyDone(x.id)?'<small>重看</small>':'<em>NEW</em>')+'</button>'});return h+'</div>'}/* 之後新章節加在這裡（劇本放 assets/data/story/<id>.json） */
 function storyDone(id){var me=MEMB[0]||{};return !!(me.story&&me.story[id])}
 function advAny(){var m=(MEMB[0]&&MEMB[0].adv)||{};return Object.keys(m).some(function(k){return (m[k]|0)>0})}
