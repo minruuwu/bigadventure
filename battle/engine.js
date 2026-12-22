@@ -423,6 +423,7 @@
       if (src && rows.some(function (r) { return r.k === 'hunt_flag' })) U.forEach(function (o9) { if (o9 !== tgt) o9.st = o9.st.filter(function (q) { return !(q.n === name && q.src === src) }) }); /* 討伐：一位軍團長同時只有一面戰旗，插到新目標舊的就拔掉 */
       rows.forEach(function (r) { if (r.k === 'st_ward') tgt.st = tgt.st.filter(function (x) { return x.n !== r.base }) }); /* 冷卻：清除過熱 */
       if (capR && capR.base && tgt.st.filter(function (x) { return x.n === name }).length >= (capR.v | 0)) capFire(tgt, capR.base, e); /* 預熱疊滿 3 層：爆熱＋過熱 */
+      if (tgt.mst && tgt.mst.rage_forge && !tgt._rfG && (name === '怒意' || name === '爆熱')) { tgt._rfG = 1; try { if (name === '怒意') { if (applyStatus(tgt, tgt, '預熱', 3, 1, e) && e) e.txt += '，「' + tgt.mst.rage_forge.n + '」' + tgt.name + ' 得到預熱' } else if (applyStatus(tgt, tgt, '怒意', 3, 1, e) && e) e.txt += '，「' + tgt.mst.rage_forge.n + '」' + tgt.name + ' 陷入怒意' } finally { tgt._rfG = 0 } } /* 熔爐狂怒（杜林加爾 60 精通）：得到怒意時 +1 預熱；爆熱時得到怒意 3 回合 */
       if (rows.some(function (r) { return r.k === 'obsidian' })) s.obs = 7; /* 黑曜七星：再次施放補滿七顆 */
       if (rows.some(function (r) { return r.k === 'mhp_rate' })) mhpSync(tgt);
       if (rows.some(function (r) { return r.k === 'banish' })) { s.banish = true; tgt.st.forEach(function (x) { if (x !== s) x.paused = true }) }
@@ -644,6 +645,7 @@
         (e.chase = e.chase || []).push([t.side, t.i, cEl]);
         if (x.miss) { numAdd(t, 0, 'miss', { h: 90 }); (e._x = e._x || []).push('「' + ch.n + '」追加的' + (cEl === 'wind' ? '風箭' : '影箭') + '被閃開') }
         else if (x.amt) { NC = { el: cEl, dt: 'p', c: x.crit, h: 90 }; var rl = hurt(t, x.amt, u); if (x.crit) crit = true; (e._x = e._x || []).push('「' + ch.n + '」追加' + (cEl === 'wind' ? '風箭' : '影箭') + ' → ' + t.name + (x.crit ? ' 暴擊！' : ' ') + rl); addStat(e, u, 'dmg', rl, ch.n); addStat(e, t, 'taken', rl, u.name + ' ' + ch.n); checkDeath(t, e) } }
+      var bh = u.mst && u.mst.blaze_hammer; if (bh && u.st.some(function (s9) { return s9.n === '爆熱' && !s9.paused })) { var c2 = hit.filter(function (t) { return !t.dead && t.hp > 0 && t.side !== u.side }); if (c2.length) { var t2 = pickOne(c2), x2 = dmgOnce(u, t2, [{ d: 'p', e: 'fire', r: bh.v || 0.3 }], { cr: 0, cd: 0 }, { noReact: true, mult: 1 }); if (!x2.miss && x2.amt) { NC = { el: 'fire', dt: 'p', c: x2.crit, h: 90 }; var r2 = hurt(t2, x2.amt, u); (e._x = e._x || []).push('「' + bh.n + '」追加錘擊 → ' + t2.name + (x2.crit ? ' 暴擊！' : ' ') + r2); addStat(e, u, 'dmg', r2, bh.n); addStat(e, t2, 'taken', r2, u.name + ' ' + bh.n); checkDeath(t2, e) } } } /* 矮靈之錘（杜林加爾 120 精通）：爆熱期間每次出手追加一次 30% 火屬性物理錘擊 */
       if (u.special.some(function (s) { return s.k === 'prey_mark' })) hit.forEach(function (t) { if (!t.dead && t.hp > 0 && t.side !== u.side) applyStatus(u, t, '獵物標記', 2, 1, null) });
       if (crit && u.special.some(function (s) { return s.k === 'crit_wind' }) && applyStatus(u, u, '風勢', 4, 1, null)) { (e._x = e._x || []).push('「順風獵殺」風勢 ' + windN(u) + ' 層'); e.cwind = 1 }
     }
