@@ -20,31 +20,39 @@ select{font:inherit;padding:2px 6px}
 <label>瑟琳 <select id="sb"><option value="new">新圖</option><option value="old">舊圖</option></select></label>
 <label>背景 <select id="bg"><option>#4a6a3a</option><option>#c8b48c</option><option>#1a120c</option><option>#6a7a8a</option></select></label>
 </div>
+<div class="sub" style="margin:0 0 4px">站在一起（實際大小 ×3）</div><canvas id="row" style="display:block;width:100%;max-width:1008px;image-rendering:pixelated;border:3px solid #5a3e28;margin:0 0 12px"></canvas>
 <div class="grid" id="g"></div>
 <script src="../common/doll.js?v=22"></script>
 <script src="../common/npc.js?v=12"></script>
 <script>
 var $=function(i){return document.getElementById(i)},V='?v='+Date.now();
 function img(s){return new Promise(function(r){var i=new Image();i.onload=function(){r(i)};i.onerror=function(){r(null)};i.src=s+V})}
-var CH=[
+/* 我的角色：讀這支手機登入過的角色存檔（遊戲各頁會存一份在 localStorage）；沒有就用預設外觀 */
+var ME=(function(){try{var c=JSON.parse(localStorage.getItem('bigadv:me')||'null');return c&&c.player||null}catch(e){return null}})();
+function wpnLook(p){return fetch('../assets/data/weapon_info.csv'+V).then(function(r){return r.text()}).then(function(t){var row=NPC.parseCSV(t).filter(function(r){return r.weapon_name===p.weapon})[0];if(!row)return null;var k=row.u_sn,d=(p.weapons&&p.weapons[k])||{},lv=Math.max(1,d.lv|0||1),st=Math.min(3,Math.max(0,(d.stage|0)-1,lv>=75?3:lv>=60?2:lv>=30?1:0));
+  return Promise.all([img('../assets/weapons/'+k+'_'+(st+1)+'.png'),row.offhand?img('../assets/weapons/'+row.offhand+'.png'):null]).then(function(a){return{w:a[0]?{img:a[0],key:'pw_'+k+st,cut:parseFloat(row.cut)||1,ox:parseFloat(row.offset_x)||0,oy:parseFloat(row.offset_y)||0}:null,sh:a[1]?{img:a[1],key:'ps_'+k}:null}})}).catch(function(){return null})}
+var CH=[{me:1,name:ME?ME.name:'我的角色',job:ME?'':'（沒登入，預設外觀）'},
  {id:'npc01',name:'瑟琳',job:'法術士'},
  {id:'npc03',name:'蓋爾',job:'聖騎士'},
  {id:'npc04',name:'薇絲菈',job:'暗影獵手'},
  {d:'laina',name:'萊依娜',job:'星詠者（琴）'},
  {d:'caius',name:'凱厄斯',job:'死靈法師（書）'},
  {d:'duringar',name:'杜林加爾',job:'符文勇士'}];
-NPC.load('../assets/','npcs'+Date.now()).then(function(){
+Promise.all([NPC.load('../assets/','npcs'+Date.now()),Doll.load('../assets/',String(Date.now()))]).then(function(){
  return Promise.all(CH.map(function(c){
+  if(c.me){var p=ME||{skin:0,style:0,hair:0,eyes:5,job:0,weapon:'劍'};if(ME)c.job=((Doll.JOBN||[])[ME.job|0]||'')+(ME.weapon?'（'+ME.weapon+'）':'');c.lk={skin:Doll.val(p.skin,0),style:Doll.val(p.style,0),hair:p.hair|0,eyes:Doll.val(p.eyes,5),outfit:p.outfit==null?(p.job|0):Doll.val(p.outfit,0),bare:p.outfit==null&&!Doll.assets.outfits[p.job|0],halo:[]};return wpnLook(p).then(function(w){if(w){c.wp=w.w;c.sh=w.sh}})}
   if(c.d)return Promise.all([img('draft/'+c.d+'_body.png'),img('draft/'+c.d+'_eyes.png'),img('draft/'+c.d+'_weapon.png'),img('draft/'+c.d+'_icon.png'),img('draft/'+c.d+'_weapon2.png')]).then(function(a){if(a[3])c.ic=a[3].src;if(a[4])c.wp2={img:a[4],key:'d2_'+c.d,cut:1,ox:0,oy:0};c.lk={npc:{body:a[0],eyes:a[1]}};if(a[2])c.wp={img:a[2],key:'d_'+c.d,cut:1,ox:0,oy:0}});
   var n=NPC.get(c.id);if(n){c.job=n.job||c.job;c.ic=NPC.icon('../assets/',c.id,Date.now())}
   if(c.id==='npc04')return img('draft/vesra_body.png').then(function(b){c.nb=b});if(c.id==='npc01')return Promise.all([img('draft/serin_body.png'),img('draft/serin_eyes.png')]).then(function(a){c.nb=a[0];c.ne=a[1]});
  }))}).then(function(){
  CH.forEach(function(c,i){var d=document.createElement('div');d.className='card';d.innerHTML='<canvas width="48" height="48"></canvas><div class="nm">'+(c.ic?'<img src="'+c.ic+'">':'')+c.name+'</div><div class="jb">'+c.job+'</div>'+(c.d?'<div class="tag">草稿</div>':'');$('g').appendChild(d);c.cv=d.querySelector('canvas')});
  function look(c){var w=$('w').checked;
+  if(c.me){var lk=Object.assign({},c.lk,{weapon:w?c.wp:null,shield:w?c.sh:null});return lk}
   if(c.d){var lk={npc:c.lk.npc};if(w&&c.wp)lk.weapon=c.wp;if(w&&c.wp2)lk.weapon2=c.wp2;return lk}
   var lk=NPC.look(c.id,w);if(!lk)return null;lk=Object.assign({},lk);
   if(c.id==='npc04'&&$('vb').value==='new'&&c.nb)lk.npc=Object.assign({},lk.npc,{body:c.nb});if(c.id==='npc01'&&$('sb').value==='new'&&c.nb)lk.npc=Object.assign({},lk.npc,{body:c.nb,eyes:c.ne});return lk}
  function bg(){CH.forEach(function(c){c.cv.style.background=$('bg').value})}$('bg').addEventListener('change',bg);bg();
- (function loop(){var now=performance.now();CH.forEach(function(c,i){var lk=look(c);if(lk)Doll.draw(c.cv,lk,$('anim').checked?now+i*730:2000)});setTimeout(loop,90)})()})
+ var RW=$('row');RW.width=34*CH.length+14;RW.height=48;
+ (function loop(){var now=performance.now(),rx=RW.getContext('2d');rx.imageSmoothingEnabled=false;rx.fillStyle=$('bg').value;rx.fillRect(0,0,RW.width,RW.height);CH.forEach(function(c,i){var lk=look(c);if(lk){Doll.draw(c.cv,lk,$('anim').checked?now+i*730:2000);rx.drawImage(c.cv,i*34,0)}});setTimeout(loop,90)})()})
 </script>
 </body></html>
