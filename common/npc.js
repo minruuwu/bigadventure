@@ -34,7 +34,8 @@ function load(base,v){if(ready)return ready;var q=v?'?v='+v:'';
   return ready}
 function get(id){return BY[id]||null}
 function list(){return ROWS.slice()}
-function cfg(me,id){var c=((me&&me.npcs)||{})[id];return c&&typeof c==='object'?c:{}}
+var NALIAS={npc01:{skill530:'skill664',skill517:'skill665'}};/* 同伴專屬改名的技能：舊存檔裡的技能代號換成新的（瑟琳：律令：恩澤→生命之鍊、精靈真儀→四象天啟） */
+function cfg(me,id){var c=((me&&me.npcs)||{})[id];if(!c||typeof c!=='object')return{};var al=NALIAS[id];if(al&&c.skills&&typeof c.skills==='object'){var sk=Object.assign({},c.skills),m=function(x){return al[x]||x};['combat','passive'].forEach(function(k){if(Array.isArray(sk[k]))sk[k]=sk[k].map(m)});if(typeof sk.reaction==='string')sk.reaction=m(sk.reaction);c=Object.assign({},c,{skills:sk})}return c}
 function on(me,id){return !!cfg(me,id).on}
 function heroLv(me){return Math.max(1,(me&&me.lv)|0||1)}
 /* 技能依人物等級學會：{skill_id: 需要等級} */

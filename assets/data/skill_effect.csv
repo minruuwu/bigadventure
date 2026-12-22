@@ -911,3 +911,9 @@ skill662,王家安魂曲,bonus,,,,,seg_els,frost|lightning|nature|fire|lightning
 skill662,王家安魂曲,cleanse,,ally_all,,,,,,,,,,
 skill662,王家安魂曲,heal,,ally_all,,,,1.2,m_atk,,,,,
 skill662,王家安魂曲,sp_gain,,ally_all,,,,2,,,,,,
+skill665,四象天啟,status,冰霜詛咒,enemy_all,3,1,,,,,,,,before
+skill665,四象天啟,status,火焰詛咒,enemy_all,3,1,,,,,,,,before
+skill665,四象天啟,status,疾風詛咒,enemy_all,3,1,,,,,,,,before
+skill665,四象天啟,status,雷電詛咒,enemy_all,3,1,,,,,,,,before
+skill665,四象天啟,bonus,,,,,split_parts,,,,,,,
+skill664,生命之鍊,bonus,,,,,bounce,6,,,,,,
