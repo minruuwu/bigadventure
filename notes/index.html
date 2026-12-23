@@ -160,6 +160,7 @@ html:has(.back:not([hidden])),html:has(.back:not([hidden])) body{overflow:hidden
         <section id="v-menu"><h1>記事</h1>
           <div class="menu">
             <button type="button" data-go="acct"><b>帳號</b><small>登入資訊、登出</small></button>
+            <button type="button" id="goPpl"><b>人物圖鑑</b><small>同伴與劇情人物</small></button>
             <button type="button" data-go="dex"><b>魔物圖鑑</b><small id="foundM"></small></button>
             <button type="button" data-go="bdex"><b>幻獸圖鑑</b><small id="foundB"></small></button>
             <button type="button" data-go="doc"><b>事典</b><small>屬性與元素、狀態、戰鬥規則、符文、幻獸</small></button>
@@ -433,14 +434,14 @@ function pplSt(id){if(!ME||demo||!id)return true;var st=ME.story||{};return !!st
 function pplSeen(n){if(!ME||demo)return true;if((ME.npcs||{})[n.id])return true;var st=ME.story||{},any=Object.keys(st).length||Object.keys(ME.npcs||{}).length;return (n.appear||[]).some(function(id){return !!st[id]||(id==='prologue'&&any)})}/* 序章：早期玩家沒有序章紀錄，只要看過任何劇情或有同伴就算看過 */
 /* 同伴的職業圖示（13×13 像素，放大顯示） */
 function pplIcon(id){var im=document.createElement('img');im.className='pjic';im.alt='';im.src=NPC.icon(BASE,id,V);im.onerror=function(){im.remove()};return im}
-function pplBack(){var b=el('button','pplbk','← 人物');b.type='button';b.addEventListener('click',function(){openDoc('ppl')});return b}
+function pplBack(){var b=el('button','pplbk','← 人物圖鑑');b.type='button';b.addEventListener('click',function(){openDoc('ppl')});return b}
 function pplLook(id,w){return window.NPC?NPC.look(id,w):null}
 /* 大頭：跟劇情頭像同一個裁切（48 格的 (8,4) 起 32×32） */
 function pplHead(id,sil){var c=document.createElement('canvas');c.width=c.height=64;var lk=pplLook(id,false);if(!lk)return c;var off=document.createElement('canvas');off.width=off.height=Doll.N;Doll.draw(off,lk,2000);/* 2000：眼睛睜開的時間點 */
   var x=c.getContext('2d');x.imageSmoothingEnabled=false;var pd=(Doll.N-40)/2;x.drawImage(off,pd+7,pd+1,24,24,0,0,64,64);if(sil){x.globalCompositeOperation='source-in';x.fillStyle='#3a2a1e';x.fillRect(0,0,64,64)}return c}
 var PPLR=null;function pplReady(){return PPLR||(PPLR=window.NPC?NPC.load(BASE,V).catch(function(){return []}):Promise.resolve([]))}
 setTimeout(function(){try{pplReady()}catch(e){}},600);/* 進記事頁就先在背景載入人物資料和圖，點開「人物」時就不用等 */
-function pplGrid(s){s.appendChild(el('h2',null,'人物'));s.appendChild(el('p','sub','劇情裡遇到的人物。點進去看介紹；可以入隊的同伴另外列出武器、成長和全部技能。'));
+function pplGrid(s){s.appendChild(el('h2',null,'人物圖鑑'));s.appendChild(el('p','sub','劇情裡遇到的人物。點進去看介紹；可以入隊的同伴另外列出武器、成長和全部技能。'));
   var g=el('div','pplg'),g2=el('div','pplg');s.appendChild(el('div','k2','同伴'));s.appendChild(g);s.appendChild(el('div','k2','劇情人物'));s.appendChild(g2);var rb=el('button','pplbk','同伴規則（入隊、等級、技能、符文）→');rb.type='button';rb.addEventListener('click',function(){openDoc('npc')});s.appendChild(rb);
   pplReady().then(function(){(window.NPC?NPC.list():[]).forEach(function(n){var ok=pplSeen(n),b=el('button');b.type='button';b.appendChild(pplHead(n.id,!ok));b.appendChild(el('span',null,ok?n.name:'？？？'));if(ok&&n.job){var jb=el('small','pjob');if(n.battle)jb.appendChild(pplIcon(n.id));jb.appendChild(document.createTextNode(n.job));b.appendChild(jb)}
     if(ok)b.addEventListener('click',function(){openSheet(function(s2){pplOne(s2,n.id)})});else b.disabled=true;(n.battle?g:g2).appendChild(b)})})}
@@ -511,8 +512,8 @@ function openBeast(id){var b=(D.beasts||[]).filter(function(x){return x.beast_id
   s.appendChild(el('p','hint',b.stage==='幼年體'?'幼年體依固定順序在 Lv1、6、12、18 學會；同時只能配戴 2 招，每回合 25% 機率從配戴的招式中隨機施放一招。':'成熟體在進化時與 Lv6、12、18 隨機學會；同時只能配戴 2 招，每回合 25% 機率從配戴的招式中隨機施放一招。'))})}
 
 /* ---- 事典 ---- */
-var TOC=[['el','屬性與元素','基礎屬性、戰鬥屬性、七種元素與抗性'],['st','狀態','增益、減益的效果'],['rule','戰鬥規則','命中、暴擊、傷害與順序'],['rune','符文','武器附魔的 26 種符文'],['mst','職業精通','職業 50 級的永久天賦'],['bst','幻獸培養','取得蛋、孵化、素材、餵養與進化'],['ppl','人物','劇情裡遇到的人物；同伴的武器、成長與全部技能']];
-function renderToc(){var t=$('toc');t.textContent='';TOC.forEach(function(x){var b=el('button');b.type='button';b.appendChild(el('span',null,x[1]));b.appendChild(el('small',null,x[2]));b.addEventListener('click',function(){openDoc(x[0])});t.appendChild(b)})}
+var TOC=[['el','屬性與元素','基礎屬性、戰鬥屬性、七種元素與抗性'],['st','狀態','增益、減益的效果'],['rule','戰鬥規則','命中、暴擊、傷害與順序'],['rune','符文','武器附魔的 26 種符文'],['mst','職業精通','職業 50 級的永久天賦'],['bst','幻獸培養','取得蛋、孵化、素材、餵養與進化']];
+function renderToc(){var gp=$('goPpl');if(gp&&!gp._b){gp._b=1;gp.addEventListener('click',function(){openDoc('ppl')})}/* 人物圖鑑：從記事目錄直接打開 */var t=$('toc');t.textContent='';TOC.forEach(function(x){var b=el('button');b.type='button';b.appendChild(el('span',null,x[1]));b.appendChild(el('small',null,x[2]));b.addEventListener('click',function(){openDoc(x[0])});t.appendChild(b)})}
 function ent(img,title,txt,extra){var d=el('div','ent'+(img?'':' noi'));if(img)d.appendChild(icon(img));var b=el('b',null,title);if(extra)b.appendChild(extra);d.appendChild(b);d.appendChild(el('p',null,txt));return d}
 function rule(t,txt){var d=el('div','rule');d.appendChild(el('b',null,t));d.appendChild(document.createTextNode(txt));return d}
 function openDoc(k){openSheet(function(s){
