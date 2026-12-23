@@ -135,7 +135,8 @@ function frame(s,now){var sk=ix('skin',s.skin),sy2=ix('style',s.style),ey=ix('ey
  octx.drawImage(A.hairT[sy2][s.hair],PAD,PAD+d);
  if(sh)octx.drawImage(sh.under,0,d);
  return off}
-function draw(canvas,s,now){var f=frame(s,now),x=canvas.getContext('2d');x.clearRect(0,0,canvas.width,canvas.height);x.imageSmoothingEnabled=false;x.drawImage(f,0,0,N,N,0,0,canvas.width,canvas.height)}
+function ghostA(now){var t=(now||0)/1000,a=.62+.2*Math.sin(t*1.7)+.08*Math.sin(t*4.3),c=t%5.3;if(c<.5)a-=.4*Math.sin(c/.5*Math.PI);return Math.max(.18,Math.min(.9,a))}/* ghost：亡魂慢慢明暗起伏，偶爾淡到快看不見 */
+function draw(canvas,s,now){var f=frame(s,now),x=canvas.getContext('2d');x.clearRect(0,0,canvas.width,canvas.height);x.imageSmoothingEnabled=false;if(s&&s.ghost)x.globalAlpha=ghostA(now);x.drawImage(f,0,0,N,N,0,0,canvas.width,canvas.height);x.globalAlpha=1}
 
 global.Doll={makeHair:makeHair,N:N,HAIR:HAIR,SKINN:SKINN,STYLEN:STYLEN,STYLE_ORDER:STYLE_ORDER,OUTFIT_ORDER:OUTFIT_ORDER,JOBN:JOBN,JOBSN:JOBSN,assets:A,EX:EX,INFO:INFO,GRANTS:GRANTS,ix:ix,val:val,load:load,draw:draw,swatch:swatch,hairColor:hairColor,loadImg:loadImg};
 })(window);

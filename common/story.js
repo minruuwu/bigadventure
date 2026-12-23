@@ -65,6 +65,8 @@ function run(o,doc,IMG,WHO){WHO=WHO||{};return new Promise(function(done){
   /* 狀態 */
   var pic=null,picS=3,picOn=false,picA=0,scene='black',weather='none',rainAmt=0,rainTarget=0,ship=false,bolt=0,nextBolt=0,cam=-1,fadeA=0,xfFrom=null,xfA=0,pc=0,waiting=false,busy=false,heroShown=false,lastNPC=null,alive=true,band=null;
   var drops=[];for(var i=0;i<130;i++)drops.push({x:Math.random()*SW,y:Math.random()*SH,v:6+Math.random()*3,l:9+(Math.random()*7|0)});
+  var embers=[];for(var i=0;i<70;i++)embers.push({x:Math.random()*SW,y:Math.random()*SH,v:.25+Math.random()*.6,w:Math.random()*6.28,s:Math.random()<.25?2:1});/* weather:'embers'：往上飄的火星（回憶的火場） */
+  function drawEmbers(t){embers.forEach(function(e){e.y-=e.v;e.x+=Math.sin(t/700+e.w)*.25;if(e.y<-4){e.y=SH+Math.random()*20;e.x=Math.random()*SW}var f=.5+.5*Math.sin(t/120+e.w*3);cx.fillStyle='rgba(255,'+(150+(f*70|0))+',70,'+(.35+.55*f)+')';cx.fillRect(Math.round(e.x),Math.round(e.y),e.s,e.s)})}
   function setWeather(x){weather=x||'none';rainTarget=weather==='storm'?1:weather==='drizzle'?.28:0}
   function buildBand(){var src=IMG.village;band=mk(SW,BANDH);if(!src)return;var t=mk(SW,1).getContext('2d');t.drawImage(src,0,0);var top=t.getImageData(0,0,SW,1).data,b=band.getContext('2d'),d=b.createImageData(SW,BANDH);
     for(var y=0;y<BANDH;y++){var tt2=(y+1)/BANDH;for(var x=0;x<SW;x++){var th=(B4[(y&3)*4+(x&3)]+.5)/16,s=Math.min(1,Math.floor(tt2*10+th)/10),k=(y*SW+x)*4;d.data[k]=top[x*4]*s;d.data[k+1]=top[x*4+1]*s;d.data[k+2]=top[x*4+2]*s;d.data[k+3]=255}}b.putImageData(d,0,0)}
@@ -91,6 +93,7 @@ function run(o,doc,IMG,WHO){WHO=WHO||{};return new Promise(function(done){
     if(weather==='storm'&&cam<0&&scene==='black'&&t>nextBolt){bolt=t;nextBolt=t+2600+Math.random()*4200}
     if(bolt&&cam<0&&scene==='black'){var dt=t-bolt,a=0;if(dt<90)a=.85;else if(dt<150)a=.15;else if(dt<230)a=.6;else if(dt<700)a=.6*(1-(dt-230)/470);if(a>0){cx.fillStyle='rgba(200,210,235,'+a+')';cx.fillRect(0,0,SW,SH);if(ship)drawShip(Math.min(1,a*1.6))}}
     if(scene!=='house'){stepRain();drawRain(rainAmt)}
+    if(weather==='embers'&&cam<0)drawEmbers(t);
     picA+=((picOn?1:0)-picA)*.08;if(pic==='@portal'&&picA>.01)drawPortal(t,picA);else if(pic&&picA>.01){var pw=pic.width*picS,ph=pic.height*picS,px=Math.round(SW/2-pw/2),py=Math.round(SH*.42-ph/2+Math.sin(t/700)*2),gl=.55+.25*Math.sin(t/480),gr=cx.createRadialGradient(SW/2,py+ph/2,4,SW/2,py+ph/2,pw*1.1);
       gr.addColorStop(0,'rgba(235,240,250,'+(.35*gl*picA)+')');gr.addColorStop(1,'rgba(235,240,250,0)');cx.fillStyle=gr;cx.fillRect(px-pw,py-ph,pw*3,ph*3);cx.save();cx.globalAlpha=picA;cx.imageSmoothingEnabled=false;cx.drawImage(pic,px,py,pw,ph);cx.restore()}/* pic：畫面中央的圖（例如神秘的蛋），帶微弱光暈 */
     if(fadeA>0){cx.fillStyle='rgba(0,0,0,'+fadeA+')';cx.fillRect(0,0,SW,SH)}}
@@ -113,7 +116,7 @@ function run(o,doc,IMG,WHO){WHO=WHO||{};return new Promise(function(done){
   var heroLook=o.hero?Object.assign({},o.hero,{weapon:null,shield:null,halo:[]}):null,npcLook={};
   function lookOf(id){if(!(id in npcLook))npcLook[id]=g.NPC?NPC.look(id,false):null;return npcLook[id]}
   function loop(t){if(!alive)return;if(!root.hidden){draw(t);portrait(lx,heroLook,t+400,false);var RW=rWho&&rWho.hd?(rWho.crop?rWho.crop[2]:rWho.im.width):32;if(pR.width!==RW){pR.width=pR.height=RW;rx.imageSmoothingEnabled=false}/* who.hd：大圖（例如怪物）用原尺寸畫，不縮成 32 格 */
-  if(rWho){rx.clearRect(0,0,RW,RW);var cr=rWho.crop||[0,0,rWho.im.width,rWho.im.height];rx.save();if(rWho.flip){rx.translate(RW,0);rx.scale(-1,1)}rx.drawImage(rWho.im,cr[0],cr[1],cr[2],cr[3],0,0,RW,RW);if(rWho.eim){var bk=(t+700)%3600<130;if(!bk){var gl=rWho.glow;if(gl){var pu=.55+.45*Math.sin(t/650);rx.shadowColor=gl;rx.shadowBlur=2+pu*3;rx.globalAlpha=.75+.25*pu}rx.drawImage(rWho.eim,cr[0],cr[1],cr[2],cr[3],0,0,RW,RW);rx.shadowBlur=0;rx.globalAlpha=1}}rx.restore()}else portrait(rx,lastNPC?lookOf(lastNPC):null,t+700,true)}requestAnimationFrame(loop)}
+  if(rWho){rx.clearRect(0,0,RW,RW);var cr=rWho.crop||[0,0,rWho.im.width,rWho.im.height];rx.save();if(rWho.ghost){var gt=t/1000,ga=.62+.2*Math.sin(gt*1.7)+.08*Math.sin(gt*4.3),gc=gt%5.3;if(gc<.5)ga-=.4*Math.sin(gc/.5*Math.PI);rx.globalAlpha=Math.max(.18,Math.min(.9,ga))}/* who.ghost：亡魂若隱若現 */if(rWho.flip){rx.translate(RW,0);rx.scale(-1,1)}rx.drawImage(rWho.im,cr[0],cr[1],cr[2],cr[3],0,0,RW,RW);if(rWho.eim){var bk=(t+700)%3600<130;if(!bk){var gl=rWho.glow;if(gl){var pu=.55+.45*Math.sin(t/650);rx.shadowColor=gl;rx.shadowBlur=2+pu*3;rx.globalAlpha=.75+.25*pu}rx.drawImage(rWho.eim,cr[0],cr[1],cr[2],cr[3],0,0,RW,RW);rx.shadowBlur=0;rx.globalAlpha=1}}rx.restore()}else portrait(rx,lastNPC?lookOf(lastNPC):null,t+700,true)}requestAnimationFrame(loop)}
   var rWho=null;
   requestAnimationFrame(loop);
   /* 播放 */
@@ -142,6 +145,8 @@ function run(o,doc,IMG,WHO){WHO=WHO||{};return new Promise(function(done){
       if(s[0]==='choice'){showBox(false);hideNarr();busy=true;askChoice(s[1],op).then(function(){busy=false;pc++;next()});return}
       if(s[0]==='bgm'){if(M)M.play(s[1],s[2]||1500);pc++;continue}
       if(s[0]==='bgmfade'){if(M)M.fade(s[1]||1500);pc++;continue}
+      if(s[0]==='amb'){if(M&&M.amb)M.amb(s[1],s[2]||1500);pc++;continue}/* amb：環境音（assets/audio/<名稱>.m4a，循環，跟背景音樂一起播） */
+      if(s[0]==='ambfade'){if(M&&M.ambFade)M.ambFade(s[1]||1500);pc++;continue}
       if(s[0]==='join'){if(o.onJoin)o.onJoin(s[1]);pc++;continue}
       if(s[0]==='stage'){showBox(false);if('ship' in op)ship=op.ship;if(op.bolt)setTimeout(function(){bolt=performance.now()},350);showNarr(fill(String(s[1])));waiting=true;return}
       if(s[0]==='notice'){showBox(false);showNarr('✦ '+fill(String(s[1]))+' ✦',true);waiting=true;return}
@@ -159,7 +164,7 @@ function run(o,doc,IMG,WHO){WHO=WHO||{};return new Promise(function(done){
     (op.opts||[]).forEach(function(c){var b=el('button');b.type='button';if(c[2]){var im=el('img');im.src=(o.base||'../assets/')+c[2];im.alt='';b.appendChild(im)}b.appendChild(el('span',null,c[1]));b.addEventListener('click',function(ev){ev.stopPropagation();CH[key]=c[1];CH[key+'_v']=c[0];ov.remove();res()});g2.appendChild(b)});
     bx2.appendChild(g2);ov.appendChild(bx2);ov.addEventListener('click',function(ev){ev.stopPropagation()});root.appendChild(ov)})}
   function advance(){if(busy||!waiting)return;if(pend.length){line.textContent=pend.shift();return}waiting=false;pc++;next()}
-  function finish(skipped){if(!alive)return;alive=false;root.remove();if(o.onDone)o.onDone(!!skipped,CH);done(!!skipped)}
+  function finish(skipped){if(!alive)return;alive=false;if(M&&M.ambFade)M.ambFade(600);root.remove();if(o.onDone)o.onDone(!!skipped,CH);done(!!skipped)}
   /* 劇情中點畫面任何地方都能前進（跳過按鈕與確認視窗除外） */
   root.addEventListener('click',function(ev){if(ev.target.closest&&ev.target.closest('.sty-skip,.sty-cf'))return;advance()});
   function onKey(ev){if(!alive){document.removeEventListener('keydown',onKey);return}if(root.hidden)return;if(ev.key==='Enter'||ev.key===' '){if(ev.target&&ev.target.closest&&ev.target.closest('.sty-skip,.sty-cf'))return;ev.preventDefault();advance()}}

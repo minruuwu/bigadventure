@@ -26,21 +26,24 @@ function play(name,ms,from){ms=ms==null?800:ms;var n=track(name);
   if(cur===n&&!n.paused){fadeVol(n,vol(),ms);return}
   cur=n;curName=name;if(!isOn())return;
   n.__from=from||0;try{n.currentTime=from||0}catch(e){}n.volume=0;tryPlay(n);fadeVol(n,vol(),ms)}
+var AMB=null;/* 環境音：另一條循環音軌，跟背景音樂同時播 */
+function amb(name,ms){ambFade(300);if(!isOn())return;var a=new Audio();a.loop=true;a.preload='auto';a.src=new URL(BASE+'audio/'+name+'.m4a?v='+AV,location.href).href;a.volume=0;AMB=a;var p=a.play();if(p&&p.catch)p.catch(function(){});fadeVol(a,vol(),ms==null?1200:ms)}
+function ambFade(ms){if(!AMB)return;var o=AMB;AMB=null;fadeVol(o,0,ms==null?1200:ms,function(){o.pause()})}
 function fade(ms){if(!cur)return;var o=cur;cur=null;curName='';fadeVol(o,0,ms==null?1500:ms,function(){o.pause()})}
-function stop(){Object.keys(TR).forEach(function(k){fades.delete(TR[k]);TR[k].pause()});cur=null;curName=''}
+function stop(){if(AMB){AMB.pause();AMB=null}Object.keys(TR).forEach(function(k){fades.delete(TR[k]);TR[k].pause()});cur=null;curName=''}
 /* 一般頁面：同一首換頁時接著播 */
 function posKey(n){return 'music.pos.'+n}
 function savePos(){if(!pageName||!cur||curName!==pageName)return;try{sessionStorage.setItem(posKey(pageName),JSON.stringify({t:cur.currentTime,at:Date.now()}))}catch(e){}}
 function page(name){pageName=name;var from=0;try{var o=JSON.parse(sessionStorage.getItem(posKey(name))||'null');if(o&&o.t>=0){var d=track(name).duration;from=o.t+(Date.now()-o.at)/1000;if(d>0)from=from%d}}catch(e){}play(name,600,from)}
 /* 劇情、戰鬥播別首曲子之後，回到頁面音樂 */
 function back(ms){if(pageName)play(pageName,ms==null?1200:ms)}
-function setOn(v){lsSet('music.on',v?'1':'0');if(!v){Object.keys(TR).forEach(function(k){TR[k].pause()})}else if(cur){cur.volume=vol();tryPlay(cur)}else if(pageName)page(pageName)}
+function setOn(v){lsSet('music.on',v?'1':'0');if(!v){if(AMB){AMB.pause();AMB=null}Object.keys(TR).forEach(function(k){TR[k].pause()})}else if(cur){cur.volume=vol();tryPlay(cur)}else if(pageName)page(pageName)}
 function setVol(v){lsSet('music.vol',String(v));if(cur&&!fades.has(cur))cur.volume=vol();else if(cur)cur.volume=vol()}
 function init(base){if(base)BASE=base}
 g.addEventListener('pagehide',savePos);
-document.addEventListener('visibilitychange',function(){if(!cur)return;if(document.hidden){savePos();cur.pause()}else if(isOn())tryPlay(cur)});
+document.addEventListener('visibilitychange',function(){if(AMB){if(document.hidden)AMB.pause();else if(isOn())AMB.play().catch(function(){})}if(!cur)return;if(document.hidden){savePos();cur.pause()}else if(isOn())tryPlay(cur)});
 setInterval(savePos,2000);
 /* 曲目清單（記事頁設定裡的「聽歌」用）：[檔名, 曲名, 用在哪] */
 var TRACKS=[['town','遺棄之鎮','配樂'],['battle','戰鼓響起','魔物森林'],['battle_mine','石牢的咆嘯','魔晶礦洞'],['battle_desert','舞砂','塵嵐古漠'],['battle_tomb','地底的彌撒','幽暗墓穴'],['battle_snow','霜巨人的行軍','凜冬雪山'],['battle_holy','聖所輓歌','聖教城領'],['battle_fire','硫磺焦土','熔岩火原'],['battle_demon','絕望御座','惡魔王城'],['final','終焉迴響','最終決戰'],['boss','最後的脈動','首領關卡'],['rift','古龍奧秘','龍之秘境'],['victory','勝利榮光','配樂'],['realm','夢之徑','幻境'],['prologue','滾雷','配樂'],['village','霧灰之晨','配樂'],['raid','脅迫之影','配樂'],['sad','墜入虛無','配樂'],['sorrow','最後的守望','配樂'],['abyss','來自深淵','配樂']];
-g.Music={TRACKS:TRACKS,init:init,play:play,fade:fade,stop:stop,page:page,back:back,isOn:isOn,setOn:setOn,vol:vol,setVol:setVol,current:function(){return curName}};
+g.Music={amb:amb,ambFade:ambFade,TRACKS:TRACKS,init:init,play:play,fade:fade,stop:stop,page:page,back:back,isOn:isOn,setOn:setOn,vol:vol,setVol:setVol,current:function(){return curName}};
 })(window);
