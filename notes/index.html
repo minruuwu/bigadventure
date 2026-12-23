@@ -397,10 +397,11 @@ function renderDex(){var box=$('dex');box.textContent='';var tot=0,got=0;if(RACE
   $('found').textContent='已記錄 '+cnt[''][0]+' / '+cnt[''][1];$('foundM').textContent='已記錄 '+cnt[''][0]+' / '+cnt[''][1]+' 種魔物'}
 
 /* ---- 彈出頁 ---- */
-function openSheet(build){var s=$('sheet');s.textContent='';var x=el('button','x','✕');x.type='button';x.setAttribute('aria-label','關閉');x.addEventListener('click',closeSheet);var hd=el('div','sth');hd.appendChild(x);s.appendChild(hd);build(s);var h2=s.querySelector(':scope > h2');if(h2)hd.appendChild(h2);/* ✕ 和標題放在固定在頂端的列，捲下去也點得到 */$('back').hidden=false;s.scrollTop=0}
+function openSheet(build){var s=$('sheet');s.textContent='';s._back=null;var x=el('button','x','✕');x.type='button';x.setAttribute('aria-label','關閉');x.addEventListener('click',sheetX);var hd=el('div','sth');hd.appendChild(x);s.appendChild(hd);build(s);var h2=s.querySelector(':scope > h2');if(h2)hd.appendChild(h2);/* ✕ 和標題放在固定在頂端的列，捲下去也點得到 */$('back').hidden=false;s.scrollTop=0}
 function closeSheet(){$('back').hidden=true;$('sheet').textContent=''}
-$('back').addEventListener('click',function(e){if(e.target===$('back'))closeSheet()});
-document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('back').hidden)closeSheet()});
+function sheetX(){var b=$('sheet')._back;if(b)b();else closeSheet()}/* 人物圖鑑裡的人物頁、同伴規則：✕ 回到人物圖鑑，不是直接關掉 */
+$('back').addEventListener('click',function(e){if(e.target===$('back'))sheetX()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('back').hidden)sheetX()});
 function ask(t,yes){$('cfmT').textContent=t;$('cfm').hidden=false;$('cfmY').onclick=function(){$('cfm').hidden=true;yes()};$('cfmN').onclick=function(){$('cfm').hidden=true}}
 function pips(n,weak,label){var p=el('div','pips'+(weak?' weak':''));for(var i=0;i<5;i++)p.appendChild(el('i',i<n?'on':null));if(label)p.appendChild(el('em',null,label));return p}
 function guardPaint(cv,n){/* 跟戰鬥畫面一樣：前一格的三角形壓在下一格的方形上 */var G=['XXXXX..','XXXXXX.','XXXXXXX','XXXXXX.','XXXXX..'],st=5,W=(n-1)*st+7,H=5,g=cv.getContext('2d');cv.width=W;cv.height=H;cv.style.width=(W*3)+'px';cv.style.height=(H*3)+'px';
@@ -434,7 +435,7 @@ function pplSt(id){if(!ME||demo||!id)return true;var st=ME.story||{};return !!st
 function pplSeen(n){if(!ME||demo)return true;if((ME.npcs||{})[n.id])return true;var st=ME.story||{},any=Object.keys(st).length||Object.keys(ME.npcs||{}).length;return (n.appear||[]).some(function(id){return !!st[id]||(id==='prologue'&&any)})}/* 序章：早期玩家沒有序章紀錄，只要看過任何劇情或有同伴就算看過 */
 /* 同伴的職業圖示（13×13 像素，放大顯示） */
 function pplIcon(id){var im=document.createElement('img');im.className='pjic';im.alt='';im.src=NPC.icon(BASE,id,V);im.onerror=function(){im.remove()};return im}
-function pplBack(){var b=el('button','pplbk','← 人物圖鑑');b.type='button';b.addEventListener('click',function(){openDoc('ppl')});return b}
+function pplBack(){var sh=$('sheet');sh._back=function(){openDoc('ppl')};return document.createTextNode('')}/* 不再顯示「← 人物圖鑑」小按鈕；改成按 ✕ 回到人物圖鑑 */
 function pplLook(id,w){return window.NPC?NPC.look(id,w):null}
 /* 大頭：跟劇情頭像同一個裁切（48 格的 (8,4) 起 32×32） */
 function pplHead(id,sil){var c=document.createElement('canvas');c.width=c.height=64;var lk=pplLook(id,false);if(!lk)return c;var off=document.createElement('canvas');off.width=off.height=Doll.N;Doll.draw(off,lk,2000);/* 2000：眼睛睜開的時間點 */
