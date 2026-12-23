@@ -115,9 +115,14 @@ function run(o,doc,IMG,WHO){WHO=WHO||{};return new Promise(function(done){
   function portrait(ctx,lk,t,flip){ctx.clearRect(0,0,32,32);if(!lk||!g.Doll)return;Doll.draw(f48,lk,t);ctx.save();if(flip){ctx.translate(32,0);ctx.scale(-1,1)}ctx.drawImage(f48,8,4,32,32,0,0,32,32);ctx.restore()}
   var heroLook=o.hero?Object.assign({},o.hero,{weapon:null,shield:null,halo:[]}):null,npcLook={};
   function lookOf(id){if(!(id in npcLook))npcLook[id]=g.NPC?NPC.look(id,false):null;return npcLook[id]}
-  function loop(t){if(!alive)return;if(!root.hidden){draw(t);portrait(lx,heroLook,t+400,false);var RW=rWho&&rWho.hd?(rWho.crop?rWho.crop[2]:rWho.im.width):32;if(pR.width!==RW){pR.width=pR.height=RW;rx.imageSmoothingEnabled=false}/* who.hd：大圖（例如怪物）用原尺寸畫，不縮成 32 格 */
-  if(rWho){rx.clearRect(0,0,RW,RW);var cr=rWho.crop||[0,0,rWho.im.width,rWho.im.height];rx.save();if(rWho.ghost){var gt=t/1000,ga=.62+.2*Math.sin(gt*1.7)+.08*Math.sin(gt*4.3),gc=gt%5.3;if(gc<.5)ga-=.4*Math.sin(gc/.5*Math.PI);rx.globalAlpha=Math.max(.18,Math.min(.9,ga))}/* who.ghost：亡魂若隱若現 */if(rWho.flip){rx.translate(RW,0);rx.scale(-1,1)}rx.drawImage(rWho.im,cr[0],cr[1],cr[2],cr[3],0,0,RW,RW);if(rWho.eim){var bk=(t+700)%3600<130;if(!bk){var gl=rWho.glow;if(gl){var pu=.55+.45*Math.sin(t/650);rx.shadowColor=gl;rx.shadowBlur=2+pu*3;rx.globalAlpha=.75+.25*pu}rx.drawImage(rWho.eim,cr[0],cr[1],cr[2],cr[3],0,0,RW,RW);rx.shadowBlur=0;rx.globalAlpha=1}}rx.restore()}else portrait(rx,lastNPC?lookOf(lastNPC):null,t+700,true)}requestAnimationFrame(loop)}
-  var rWho=null;
+  var SL={L:null,R:null},slT={L:0,R:0},tick=0;/* 對話頭像左右兩格：主角固定左邊；其他人誰說話誰上，換掉比較久沒說話的那格 */
+  function fit(c,ctx,n){if(c.width!==n){c.width=c.height=n;ctx.imageSmoothingEnabled=false}}
+  function drawWho(c,rx,w,t,flip){var RW=w.hd?(w.crop?w.crop[2]:w.im.width):32;fit(c,rx,RW);/* who.hd：大圖（例如怪物）用原尺寸畫，不縮成 32 格 */
+    rx.clearRect(0,0,RW,RW);var cr=w.crop||[0,0,w.im.width,w.im.height];rx.save();if(w.ghost){var gt=t/1000,ga=.62+.2*Math.sin(gt*1.7)+.08*Math.sin(gt*4.3),gc=gt%5.3;if(gc<.5)ga-=.4*Math.sin(gc/.5*Math.PI);rx.globalAlpha=Math.max(.18,Math.min(.9,ga))}/* who.ghost：亡魂若隱若現 */if(flip){rx.translate(RW,0);rx.scale(-1,1)}rx.drawImage(w.im,cr[0],cr[1],cr[2],cr[3],0,0,RW,RW);if(w.eim){var bk=(t+700)%3600<130;if(!bk){var gl=w.glow;if(gl){var pu=.55+.45*Math.sin(t/650);rx.shadowColor=gl;rx.shadowBlur=2+pu*3;rx.globalAlpha=.75+.25*pu}rx.drawImage(w.eim,cr[0],cr[1],cr[2],cr[3],0,0,RW,RW);rx.shadowBlur=0;rx.globalAlpha=1}}rx.restore()}
+  function occDraw(c,ctx,occ,t,left){if(!occ){fit(c,ctx,32);ctx.clearRect(0,0,32,32);return}
+    if(WHO[occ]){var w=WHO[occ];drawWho(c,ctx,w,t,left?!w.flip:!!w.flip);return}/* who 的 flip 是照右邊設計的，站左邊時反過來 */
+    fit(c,ctx,32);if(occ==='P')portrait(ctx,heroLook,t+400,false);else portrait(ctx,lookOf(occ),t+700,!left)}
+  function loop(t){if(!alive)return;if(!root.hidden){draw(t);occDraw(pL,lx,SL.L,t,true);occDraw(pR,rx,SL.R,t,false)}requestAnimationFrame(loop)}
   requestAnimationFrame(loop);
   /* 播放 */
   function showNarr(t,title){narr.classList.remove('on');narr.classList.toggle('tt',!!title);setTimeout(function(){narr.textContent=t;narr.classList.add('on')},280)}
@@ -132,11 +137,15 @@ function run(o,doc,IMG,WHO){WHO=WHO||{};return new Promise(function(done){
       if(best<n){for(var k=best;k>i+Math.floor((best-i)*.45);k--){if('。！？，、…；：」—'.indexOf(text[k-1])>=0){best=k;break}}}
       out.push((q&&i===0?'「':'')+text.slice(i,best)+(q&&best===n?'」':''));i=best}
     return out.length?out:['']}
-  function speaker(sp,text){var narrM=sp==='N';dw.classList.toggle('narr',narrM);
+  function speaker(sp,text,side){var narrM=sp==='N';dw.classList.toggle('narr',narrM);
     who.textContent=sp==='P'?NM:isNpc(sp)?NPC.get(sp).name:narrM?'':sp;pend=paginate(text,!narrM);line.textContent=pend.shift();
-    if(sp==='P')heroShown=true;if(isNpc(sp)){lastNPC=sp;rWho=null}if(WHO[sp])rWho=WHO[sp];var other=!narrM&&sp!=='P'&&!isNpc(sp)&&!WHO[sp];
-    dw.classList.toggle('noL',!heroShown);dw.classList.toggle('noR',other||!(lastNPC||rWho));bx.classList.toggle('r',sp!=='P'&&!narrM);
-    pL.classList.toggle('idle',sp!=='P');pR.classList.toggle('idle',!isNpc(sp)&&!WHO[sp])}
+    var act=null,pic=sp==='P'||!!WHO[sp]||isNpc(sp);
+    if(!narrM){if(sp==='P'){if(SL.R==='P')SL.R=null;SL.L='P';act='L';heroShown=true}
+      else if(pic){if(side==='L'||side==='R'){var ot=side==='L'?'R':'L';if(SL[ot]===sp)SL[ot]=null;SL[side]=sp;act=side}/* say 的第 4 欄 {side:'L'|'R'}：手動指定左右 */
+        else if(SL.L===sp)act='L';else if(SL.R===sp)act='R';else{act=!SL.R?'R':!SL.L?'L':(slT.L<=slT.R?'L':'R');SL[act]=sp}}
+      else act='R';if(pic)slT[act]=++tick}
+    dw.classList.toggle('noL',!SL.L);dw.classList.toggle('noR',!SL.R);bx.classList.toggle('r',act==='R');
+    pL.classList.toggle('idle',!(pic&&act==='L'));pR.classList.toggle('idle',!(pic&&act==='R'))}
   function next(){
     while(pc<STEPS.length&&alive){var s=STEPS[pc],op=s[2]||{};
       if(s[0]==='mark'||s[0]==='start'){pc++;continue}
@@ -151,7 +160,7 @@ function run(o,doc,IMG,WHO){WHO=WHO||{};return new Promise(function(done){
       if(s[0]==='join'){if(o.onJoin)o.onJoin(s[1]);pc++;continue}
       if(s[0]==='stage'){showBox(false);if('ship' in op)ship=op.ship;if(op.bolt)setTimeout(function(){bolt=performance.now()},350);showNarr(fill(String(s[1])));waiting=true;return}
       if(s[0]==='notice'){showBox(false);showNarr('✦ '+fill(String(s[1]))+' ✦',true);waiting=true;return}
-      if(s[0]==='say'){hideNarr();showBox(true);speaker(s[1],fill(String(s[2])));waiting=true;return}
+      if(s[0]==='say'){hideNarr();showBox(true);speaker(s[1],fill(String(s[2])),s[3]&&s[3].side);waiting=true;return}
       if(s[0]==='pan'){busy=true;hideNarr();sleep(600).then(function(){ship=false;var H=SH+BANDH;return anim(4200,function(u){var e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;cam=Math.round(e*H);rainAmt=1-(1-.28)*e})}).then(function(){scene='village';cam=-1;setWeather('drizzle');rainAmt=rainTarget;busy=false;pc++;next()});return}
       if(s[0]==='fade'){fadeTo(s[1],op).then(function(){pc++;next()});return}
       if(s[0]==='xfade'){busy=true;showBox(false);xfFrom=scene;scene=s[1];anim(s[2]||3000,function(u){xfA=1-u}).then(function(){xfFrom=null;busy=false;pc++;next()});return}
