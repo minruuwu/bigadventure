@@ -245,7 +245,7 @@ html,body,*{touch-action:manipulation}
  <div class="lvov" id="lvov" hidden></div>
  <nav class="tabs" id="tabs" role="tablist" aria-label="主分頁"></nav>
 </div>
-<script src="../common/doll.js?v=22"></script>
+<script src="../common/doll.js?v=23"></script>
 <script src="../common/npc.js?v=12"></script>
 <script src="../common/story.js?v=12"></script>
 <script src="../common/music.js?v=18"></script>
@@ -3366,8 +3366,8 @@ function cpopFx(cp,d){if(d<0||d>1900)return;var fa=FXA;FXA=1;(cp[1]||[]).forEach
 /* 命運頌唱者：身上的音程、夏之調；敵人身上的秋之調、冬之調 */
 /* 特效出錯時：記到主控台；開了 ?perf=1 的手機在畫面左下角顯示錯誤，方便回報 */
 /* 除錯（?perf=1）：左下角每半秒列出每位隊友的冥界使骸狀態 */
-(function(){try{if(localStorage.getItem('perf')!=='1')return}catch(e){return}window.__nwd={};var d=document.createElement('div');d.style.cssText='position:fixed;left:4px;bottom:120px;z-index:99999;background:rgba(0,0,0,.8);color:#9f9;font:10px/1.4 monospace;padding:3px 5px;pointer-events:none;white-space:pre';setInterval(function(){if(!document.body)return;if(!d.isConnected)document.body.appendChild(d);var L=[],now=performance.now();(typeof party!=='undefined'?party:[]).forEach(function(p,k){var q=window.__nwd[k];L.push(k+' vis:'+(p.vis?1:0)+(q?' 使骸:'+q[0]+' on:'+q[1]+' pos:'+q[2]+' 狀態數:'+q[3]+' '+Math.round((now-q[4])/100)/10+'s前':' 未畫'))});d.textContent=L.join('\n')},500)})();
-function peShow(tag,er){console.error(tag,er);try{if(localStorage.getItem('perf')!=='1')return;var d=document.createElement('div');d.style.cssText='position:fixed;left:4px;bottom:70px;z-index:99999;background:rgba(80,0,0,.88);color:#fff;font:10px/1.4 monospace;padding:4px 6px;max-width:94vw;white-space:pre-wrap;pointer-events:none';d.textContent='特效錯誤 '+tag+': '+(er&&er.stack||er).toString().slice(0,300);document.body.appendChild(d)}catch(e){}}
+(function(){try{if(!/^[12]$/.test(localStorage.getItem('perf')||''))return}catch(e){return}window.__nwd={};var d=document.createElement('div');d.style.cssText='position:fixed;left:4px;bottom:120px;z-index:99999;background:rgba(0,0,0,.8);color:#9f9;font:10px/1.4 monospace;padding:3px 5px;pointer-events:none;white-space:pre';setInterval(function(){if(!document.body)return;if(!d.isConnected)document.body.appendChild(d);var L=[],now=performance.now();(typeof party!=='undefined'?party:[]).forEach(function(p,k){var q=window.__nwd[k];L.push(k+' vis:'+(p.vis?1:0)+(q?' 使骸:'+q[0]+' on:'+q[1]+' pos:'+q[2]+' 狀態數:'+q[3]+' '+Math.round((now-q[4])/100)/10+'s前':' 未畫'))});d.textContent=L.join('\n')},500)})();
+function peShow(tag,er){console.error(tag,er);try{if(!/^[12]$/.test(localStorage.getItem('perf')||''))return;var d=document.createElement('div');d.style.cssText='position:fixed;left:4px;bottom:70px;z-index:99999;background:rgba(80,0,0,.88);color:#fff;font:10px/1.4 monospace;padding:4px 6px;max-width:94vw;white-space:pre-wrap;pointer-events:none';d.textContent='特效錯誤 '+tag+': '+(er&&er.stack||er).toString().slice(0,300);document.body.appendChild(d)}catch(e){}}
 function j30Persist(now,t){if(!B)return;if(t!=null&&B.ev)B.ev.forEach(function(e){if(e.lflow)lflowFx(e,t-e.t-(e.hit||400));if(e.wtch)wtchFx(e,t-e.t-(e.hit||400));if(e.wtOn)wtOnFx(e,t-e.t-(e.hit||400));if(e.thornT||e.thornB)thornRingFx(e,t-e.t);if(e.fbur)fburFx(e,t-e.t-(e.fbD||0));if(e.eldT!=null){var em=j21Mon(e.eldT);if(em)fateFxAt([[em.x,em.gy+2]],t-e.t-(e.eldR?0:250),'elder')}if(e.pnc)pncFx(e.pnc,t-e.t);if(e.aqua)aquaFx(e.aqua,t-e.t);if(e.cpop)cpopFx(e.cpop,t-e.t-(e.hit||400)-200);if(e.rech)rechFx(e,t-e.t);if(e.mias!=null)miasFx(e.mias,t-e.t);if(e.msp)mspFx(e.msp,t-e.t)});var fa=FXA;FXA=1;var hasP=function(sp,n){return sp&&sp.some(function(x){return String(x).split('|')[0]===n})};
   party.forEach(function(p,k){try{var sp=B.stNow&&B.stNow.p&&B.stNow.p[k];if(!sp||!p.vis)return;var P=posOf(k);if(!P)return;var x=P[0]+(p.lx||0),hy=P[1]-30;
     var M3=hasP(sp,'大三度'),m3=hasP(sp,'小三度');if(M3||m3){var by=hy-10-Math.abs(Math.sin(now/260*Math.PI/1.8))*5;chIv(x+24,by,M3,1,1)}/* 音程拋在頭旁邊 */
@@ -7089,5 +7089,5 @@ Promise.all([['weapon_info.csv','rune_info.csv','weapon_rune.csv','skill_info.cs
 }).catch(function(e){var m=$('loading');m.textContent='資料載入失敗：'+(e&&(e.code||e.message));m.classList.add('err')});
 })();
 </script>
-<script type="module" src="../common/fb.js?v=55"></script>
+<script type="module" src="../common/fb.js?v=56"></script>
 <script>(function(){var t=0;document.addEventListener('touchend',function(e){var n=Date.now();if(n-t<350&&e.target.tagName!=='TEXTAREA'&&e.target.tagName!=='INPUT')e.preventDefault();t=n},{passive:false});document.addEventListener('gesturestart',function(e){e.preventDefault()})})()</script></body></html>

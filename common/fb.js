@@ -396,9 +396,9 @@ const FB = {
   }
 };
 // 載入計時（網址加 ?perf=1 才有）：畫面左上角列出各段花的時間
-// 加一次 ?perf=1 就會一直顯示（記在這台手機）；加 ?perf=0 關掉
-try { if (/[?&]perf=1/.test(location.search)) localStorage.setItem('perf', '1'); else if (/[?&]perf=0/.test(location.search)) localStorage.removeItem('perf'); } catch (e) {}
-let perfOn = false; try { perfOn = localStorage.getItem('perf') === '1'; } catch (e) {}
+// 加一次 ?perf=1 就會一直顯示（記在這台手機）；?perf=2 一樣顯示但 8 秒後自動收起；加 ?perf=0 關掉
+try { const pm = location.search.match(/[?&]perf=([012])/); if (pm) { if (pm[1] === '0') localStorage.removeItem('perf'); else localStorage.setItem('perf', pm[1]); } } catch (e) {}
+let perfOn = false, perfAuto = false; try { const pv = localStorage.getItem('perf'); perfOn = pv === '1' || pv === '2'; perfAuto = pv === '2'; } catch (e) {}
 if (perfOn) {
   const P = window.__perf = window.__perf || [], mk = (n) => P.push([n, performance.now()]);
   mk('fb.js 載入完成'); ready.then(() => mk('登入確認完成'));
@@ -408,7 +408,7 @@ if (perfOn) {
   const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:4px;top:4px;z-index:99999;background:rgba(0,0,0,.82);color:#9f9;font:11px/1.45 monospace;padding:6px 8px;white-space:pre;pointer-events:none;max-width:96vw';
   const draw = () => { const L = []; if (nv) { L.push('頁面下載完成 ' + Math.round(nv.responseEnd) + 'ms'); if (nv.domContentLoadedEventEnd) L.push('HTML 解析完成 ' + Math.round(nv.domContentLoadedEventEnd) + 'ms'); if (nv.loadEventEnd) L.push('所有檔案載完 ' + Math.round(nv.loadEventEnd) + 'ms') }
     P.slice().sort((a, b) => a[1] - b[1]).forEach((x) => L.push(x[0] + ' ' + Math.round(x[1]) + 'ms')); L.push('快取：' + (navigator.serviceWorker && navigator.serviceWorker.controller ? '有' : '無')); box.textContent = L.join('\n'); if (!box.isConnected && document.body) document.body.appendChild(box) };
-  let n = 0; const iv = setInterval(() => { draw(); if (++n > 16) { clearInterval(iv); box.remove(); } }, 500); // 8 秒後自動收起，免得擋住畫面
+  let n = 0; const iv = setInterval(() => { draw(); if (++n > (perfAuto ? 16 : 60)) { clearInterval(iv); if (perfAuto) box.remove(); } }, 500); // perf=1：一直留著（30 秒後停止更新）；perf=2：8 秒後自動收起
 }
 window.FB = FB;
 window.dispatchEvent(new Event('fb-ready'));
