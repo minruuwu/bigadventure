@@ -26,6 +26,9 @@ weapon08,書,3,rune21,rune25,rune20,啟示之書,水之幽暗,命運之輪
 npc05,萊依娜,1,rune15,rune06,rune07,月之淨化,紫杉之堅韌,逆境之意志
 npc05,萊依娜,2,rune08,rune16,rune09,戰神之榮耀,鹿之守護,平衡之機會
 npc05,萊依娜,3,rune21,rune20,rune18,啟示之書,命運之輪,龍之怒
-npc06,凱厄斯,1,rune13,rune05,rune06,夢靨之預兆,狼之野性,紫杉之堅韌
+npc06,凱厄斯,1,rune13,rune05,rune26,夢靨之預兆,狼之野性,墓之土
 npc06,凱厄斯,2,rune12,rune16,rune25,鴉之旅程,鹿之守護,水之幽暗
 npc06,凱厄斯,3,rune21,rune15,rune20,啟示之書,月之淨化,命運之輪
+npc07,杜林加爾,1,rune03,rune02,rune07,雷神之鎚,霜之停滯,逆境之意志
+npc07,杜林加爾,2,rune24,rune22,rune08,羊之新生,熊之力量,戰神之榮耀
+npc07,杜林加爾,3,rune23,rune14,rune18,石之正義,太陽之照耀,龍之怒
