@@ -247,8 +247,8 @@ html,body,*{touch-action:manipulation}
 </div>
 <script src="../common/doll.js?v=25"></script>
 <script src="../common/npc.js?v=15"></script>
-<script src="../common/story.js?v=13"></script>
-<script src="../common/music.js?v=19"></script>
+<script src="../common/story.js?v=14"></script>
+<script src="../common/music.js?v=20"></script>
 <script src="../common/sfx.js?v=14"></script>
 <script src="../common/aura.js?v=14"></script>
 <script src="../common/wall.js?v=1"></script>
@@ -6203,7 +6203,7 @@ var STORIES=[{id:'prologue',t:'序章‧漂流者'},{id:'ch1_4',t:'第一章之�
 function vOpen(x){return !x.need||demo||storyDone(x.need)}
 /* 各章劇情：放在該章關卡選單 1～5 關的上方（劇本 assets/data/story/<id>.json） */
 function stOpen(i,x){return cleared(i)>=x.at-1}/* 劇情要打到前一關才出現 */
-var ASTORY={0:[{id:'ch1_1',t:'第一章之一‧變異之始',at:1},{id:'ch1_2',t:'第一章之二‧森林的暴徒',at:10},{id:'ch1_3',t:'第一章之三‧神秘的蛋',at:11},{id:'ch1_5',t:'第一章之五‧流浪騎士',at:16},{id:'ch1_6',t:'第一章之六‧森林之主',at:20},{id:'ch1_7',t:'第一章之七‧深淵的低語',at:21}],1:[{id:'ch2_1',t:'第二章之一‧礦洞幽靈',at:1,need:'ch1_8'},{id:'ch2_2',t:'第二章之二‧黑暗中的箭',at:6},{id:'ch2_3',t:'第二章之三‧地底的獵物',at:10},{id:'ch2_4',t:'第二章之四‧叛逃的公主',at:11},{id:'ch2_5',t:'第二章之五‧蛛網神殿',at:16},{id:'ch2_6',t:'第二章之六‧網母降臨',at:20},{id:'ch2_7',t:'第二章之七‧送別的黑箭',at:21}],2:[{id:'ch3_1',t:'第三章之一‧黑沙',at:1},{id:'ch3_2',t:'第三章之二‧星詠者',at:6},{id:'ch3_3',t:'第三章之三‧沙晶之翼',at:10},{id:'ch3_4',t:'第三章之四‧冥語者',at:11},{id:'ch3_5',t:'第三章之五‧不屬於這裡的印記',at:16},{id:'ch3_6',t:'第三章之六‧黑曜之王',at:20},{id:'ch3_7',t:'第三章之七‧搖籃曲',at:21}],3:[{id:'ch4_1',t:'第四章之一‧敲門聲',at:1},{id:'ch4_3',t:'第四章之二‧墓中的騎士',at:6},{id:'ch4_4',t:'第四章之三‧瘋王之墓',at:10},{id:'ch4_5',t:'第四章之四‧騎士的懺悔',at:11},{id:'ch4_6',t:'第四章之五‧被燒掉的村莊',at:16},{id:'ch4_7',t:'第四章之六‧聖光的意思',at:20},{id:'ch4_8',t:'第四章之七‧安息之夜',at:21}]};/* at：放在第幾關那一排的上方 */
+var ASTORY={0:[{id:'ch1_1',t:'第一章之一‧變異之始',at:1},{id:'ch1_2',t:'第一章之二‧森林的暴徒',at:10},{id:'ch1_3',t:'第一章之三‧神秘的蛋',at:11},{id:'ch1_5',t:'第一章之五‧流浪騎士',at:16},{id:'ch1_6',t:'第一章之六‧森林之主',at:20},{id:'ch1_7',t:'第一章之七‧深淵的低語',at:21}],1:[{id:'ch2_1',t:'第二章之一‧礦洞幽靈',at:1,need:'ch1_8'},{id:'ch2_2',t:'第二章之二‧黑暗中的箭',at:6},{id:'ch2_3',t:'第二章之三‧地底的獵物',at:10},{id:'ch2_4',t:'第二章之四‧叛逃的公主',at:11},{id:'ch2_5',t:'第二章之五‧蛛網神殿',at:16},{id:'ch2_6',t:'第二章之六‧網母降臨',at:20},{id:'ch2_7',t:'第二章之七‧送別的黑箭',at:21}],2:[{id:'ch3_1',t:'第三章之一‧黑沙',at:1},{id:'ch3_2',t:'第三章之二‧星詠者',at:6},{id:'ch3_3',t:'第三章之三‧沙晶之翼',at:10},{id:'ch3_4',t:'第三章之四‧冥語者',at:11},{id:'ch3_5',t:'第三章之五‧不屬於這裡的印記',at:16},{id:'ch3_6',t:'第三章之六‧黑曜之王',at:20},{id:'ch3_7',t:'第三章之七‧搖籃曲',at:21}],3:[{id:'ch4_1',t:'第四章之一‧敲門聲',at:1},{id:'ch4_3',t:'第四章之二‧墓中的騎士',at:6},{id:'ch4_4',t:'第四章之三‧瘋王之墓',at:10},{id:'ch4_5',t:'第四章之四‧騎士的懺悔',at:11},{id:'ch4_6',t:'第四章之五‧燃燒的教堂',at:16},{id:'ch4_7',t:'第四章之六‧亡靈天災',at:20},{id:'ch4_8',t:'第四章之七‧安息之夜',at:21}]};/* at：放在第幾關那一排的上方 */
 function storyList(L){var h='<div class="stl">';L.forEach(function(x){var nd=!demo&&x.need&&!storyDone(x.need)&&!storyDone(x.id);h+='<button type="button" class="sti" data-a="story" data-s="'+esc(x.id)+'"'+(nd?' disabled style="opacity:.5"':'')+'><span>'+esc(x.t)+'</span>'+(nd?'<small>'+(x.needT||'先回帕拉迪村')+'</small>':storyDone(x.id)?'<small>重看</small>':'<em>NEW</em>')+'</button>'});return h+'</div>'}/* 之後新章節加在這裡（劇本放 assets/data/story/<id>.json） */
 function storyDone(id){var me=MEMB[0]||{};return !!(me.story&&me.story[id])}
 function advAny(){var m=(MEMB[0]&&MEMB[0].adv)||{};return Object.keys(m).some(function(k){return (m[k]|0)>0})}

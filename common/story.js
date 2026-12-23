@@ -146,6 +146,7 @@ function run(o,doc,IMG,WHO){WHO=WHO||{};return new Promise(function(done){
       if(s[0]==='bgm'){if(M)M.play(s[1],s[2]||1500);pc++;continue}
       if(s[0]==='bgmfade'){if(M)M.fade(s[1]||1500);pc++;continue}
       if(s[0]==='amb'){if(M&&M.amb)M.amb(s[1],s[2]||1500);pc++;continue}/* amb：環境音（assets/audio/<名稱>.m4a，循環，跟背景音樂一起播） */
+      if(s[0]==='sfx'){if(M&&M.sfx)M.sfx(s[1]);pc++;continue}/* sfx：單次音效 */
       if(s[0]==='ambfade'){if(M&&M.ambFade)M.ambFade(s[1]||1500);pc++;continue}
       if(s[0]==='join'){if(o.onJoin)o.onJoin(s[1]);pc++;continue}
       if(s[0]==='stage'){showBox(false);if('ship' in op)ship=op.ship;if(op.bolt)setTimeout(function(){bolt=performance.now()},350);showNarr(fill(String(s[1])));waiting=true;return}
