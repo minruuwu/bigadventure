@@ -423,11 +423,11 @@
       })
     })
   }
-  /* ----- NPC：調整符文（武器 Lv30／60／75 各一格，用自己的符文等級；符文池照武器種類）----- */
+  /* ----- NPC：調整符文（武器 Lv30／60／75 各一格，用自己的符文等級；符文池：weapon_rune.csv 有這位同伴專屬的列（weapon_u_sn = npc 編號）就用專屬的，否則照武器種類）----- */
   var WRUNE = null;
   function openNpcRunes(p, done) {
     Promise.all([statData(), WRUNE ? WRUNE : C.getCSV('weapon_rune.csv').then(function (r) { WRUNE = r; return r }).catch(function () { return [] })]).then(function (R2) {
-      var m = me(), n = NPC.get(p.npc), ws = wsn(p), lv = wlv(p), rows = (R2[1] || []).filter(function (r) { return r.weapon_u_sn === ws }), RI = {};
+      var m = me(), n = NPC.get(p.npc), ws = wsn(p), lv = wlv(p), rowsN = (R2[1] || []).filter(function (r) { return r.weapon_u_sn === p.npc }), rows = rowsN.length ? rowsN : (R2[1] || []).filter(function (r) { return r.weapon_u_sn === ws }), RI = {};
       ((STAT && STAT.rune) || []).forEach(function (r) { if (r && r.u_sn) RI[r.u_sn] = r });
       var rlv = function (id) { return g.RuneVals ? RuneVals.levelOf((m.rs || {})[id]) : 1 }, cur = ((NPC.cfg(m, p.npc).ench) || []).slice(), need = [30, 60, 75];
       var win = overlay('pw'), box = win.box, h = '<h2>' + esc(n.name) + '的符文</h2><div class="pnote">武器 Lv' + lv + '（等於人物等級，最高 ' + n.wmax + '）；用你的符文等級，Lv1 以上才能裝</div><div class="nse">';
