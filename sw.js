@@ -28,7 +28,9 @@ self.addEventListener('fetch', function (ev) {
   ev.respondWith(caches.open(CACHE).then(function (c) {
     return c.match(key).then(function (o1) {
       /* 沒有完全同網址的（例如網址多了 ?v=），用進遊戲時預先抓好的同一個檔案；剛抓不到 10 分鐘就直接複製一份，不重抓 */
-      return o1 ? o1 : c.match(key, { ignoreSearch: true }).then(function (o2) { if (o2 && Date.now() - (+o2.headers.get('sw-t') || 0) < 600000) { c.put(key, o2.clone()); return [o2] } return o2 ? { fb: o2 } : null });
+      /* 2026-12-23 加速：先找「網址去掉參數」的那一份（預載存的就是這種），不再用很慢的 ignoreSearch 掃整個快取 */
+      var bare = new URL(key.url); bare.search = '';
+      return o1 ? o1 : (bare.href === key.url ? Promise.resolve(null) : c.match(bare.href)).then(function (o2) { if (o2 && Date.now() - (+o2.headers.get('sw-t') || 0) < 600000) { c.put(key, o2.clone()); return [o2] } return o2 ? { fb: o2 } : null });
     }).then(function (old) {
       if (Array.isArray(old)) return old[0];
       var fbk = old && old.fb; if (fbk) old = fbk;
@@ -39,7 +41,7 @@ self.addEventListener('fetch', function (ev) {
           var s = stamp(r, b);
           /* 只比內容：GitHub 不同機房給的 ETag 可能不一樣，用 ETag 比會一直誤報有新版 */
           if (oldC) return Promise.all([oldC.text(), b.text()]).then(function (t) { return c.put(key, s).then(function () { if (t[0] !== t[1]) notify() }) });
-          return c.put(key, s);
+          return c.put(key, s.clone()).then(function () { var b0 = new URL(key.url); b0.search = ''; if (b0.href !== key.url) return c.put(b0.href, s) }); /* 順便存一份不帶參數的，之後換版本號也找得到 */
         }).catch(function () { });
         return r;
       });

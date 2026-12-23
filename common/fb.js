@@ -433,9 +433,12 @@ function precacheAll() {
   if (!window.caches) return;
   const base = new URL('../', import.meta.url).href;
   let ov = null, bar = null, txt = null;
+  // 2026-12-23 加速：同一次開啟只檢查一次；改成一次列出快取清單來比對（原本 812 個檔案逐一比對要 1 秒以上，還會卡住同時在載的外觀圖）
+  try { if (sessionStorage.getItem('pcOK')) return; } catch (e) {}
+  const okFlag = () => { try { sessionStorage.setItem('pcOK', '1'); } catch (e) {} };
   fetch(base + 'assets/precache.json', { cache: 'no-cache' }).then((r) => r.json()).then((list) => caches.open('ba-v1').then((c) =>
-    Promise.all(list.map((u) => c.match(base + u, { ignoreSearch: true }).then((m) => (m ? null : u)))).then((miss) => {
-      miss = miss.filter(Boolean); if (!miss.length) return;
+    c.keys().then((ks) => { const have = new Set(ks.map((q) => { const x = new URL(q.url); return x.origin + x.pathname; })); return list.filter((u) => !have.has(new URL(base + u).origin + new URL(base + u).pathname)); }).then((miss) => {
+      if (!miss.length) { okFlag(); return; }
       const N = miss.length; let done = 0, i = 0;
       if (N > 20) {
         ov = document.createElement('div');
@@ -447,6 +450,6 @@ function precacheAll() {
       const one = () => { if (i >= N) return Promise.resolve(); const u = miss[i++];
         return fetch(base + u, { cache: 'no-cache' }).then((r) => { if (!r.ok) return; return r.blob().then((b) => { const h = new Headers(r.headers); h.set('sw-t', String(Date.now())); return c.put(base + u, new Response(b, { status: 200, headers: h })); }); }).catch(() => {})
           .then(() => { done++; if (bar) { bar.style.width = (done / N * 100).toFixed(1) + '%'; txt.textContent = done + ' / ' + N; } return one(); }); };
-      return Promise.all([one(), one(), one(), one(), one(), one(), one(), one()]);
+      return Promise.all([one(), one(), one(), one(), one(), one(), one(), one()]).then(okFlag);
     }))).catch(() => {}).then(() => { if (ov) ov.remove(); });
 }
