@@ -196,7 +196,7 @@ html:has(.back:not([hidden])),html:has(.back:not([hidden])) body{overflow:hidden
 <div id="loading">載入中…</div>
 <script src="../common/paper.js?v=6"></script>
 <script src="../common/doll.js?v=23"></script>
-<script src="../common/npc.js?v=12"></script>
+<script src="../common/npc.js?v=13"></script>
 <script src="../common/wall.js?v=1"></script>
 <script src="../common/nav.js?v=30"></script>
 <script src="../common/skilldesc.js?v=8"></script>
@@ -442,19 +442,20 @@ function pplHead(id,sil){var c=document.createElement('canvas');c.width=c.height
   var x=c.getContext('2d');x.imageSmoothingEnabled=false;var pd=(Doll.N-40)/2;x.drawImage(off,pd+7,pd+1,24,24,0,0,64,64);if(sil){x.globalCompositeOperation='source-in';x.fillStyle='#3a2a1e';x.fillRect(0,0,64,64)}return c}
 var PPLR=null;function pplReady(){return PPLR||(PPLR=window.NPC?NPC.load(BASE,V).catch(function(){return []}):Promise.resolve([]))}
 setTimeout(function(){try{pplReady()}catch(e){}},600);/* 進記事頁就先在背景載入人物資料和圖，點開「人物」時就不用等 */
+function pplKn(n){return !n.nameAt||!ME||demo||pplSt(n.nameAt)||!!((ME.npcs||{})[n.id]||{}).on}/* 名字揭曉前（name_at 的劇情還沒看）顯示 ？？？，也不顯示職業和武器 */
 function pplGrid(s){s.appendChild(el('h2',null,'人物圖鑑'));s.appendChild(el('p','sub','劇情裡遇到的人物。點進去看介紹；可以入隊的同伴另外列出武器、成長和全部技能。'));
   var g=el('div','pplg'),g2=el('div','pplg');s.appendChild(el('div','k2','同伴'));s.appendChild(g);s.appendChild(el('div','k2','劇情人物'));s.appendChild(g2);var rb=el('button','pplbk','同伴規則（入隊、等級、技能、符文）→');rb.type='button';rb.addEventListener('click',function(){openDoc('npc')});s.appendChild(rb);
-  pplReady().then(function(){(window.NPC?NPC.list():[]).forEach(function(n){var ok=pplSeen(n),b=el('button');b.type='button';b.appendChild(pplHead(n.id,!ok));b.appendChild(el('span',null,ok?n.name:'？？？'));if(ok&&n.job){var jb=el('small','pjob');if(n.battle)jb.appendChild(pplIcon(n.id));jb.appendChild(document.createTextNode(n.job));b.appendChild(jb)}
+  pplReady().then(function(){(window.NPC?NPC.list():[]).forEach(function(n){var ok=pplSeen(n),b=el('button');b.type='button';b.appendChild(pplHead(n.id,!ok));var kn=ok&&pplKn(n);b.appendChild(el('span',null,kn?n.name:'？？？'));if(kn&&n.job){var jb=el('small','pjob');if(n.battle)jb.appendChild(pplIcon(n.id));jb.appendChild(document.createTextNode(n.job));b.appendChild(jb)}
     if(ok)b.addEventListener('click',function(){openSheet(function(s2){pplOne(s2,n.id)})});else b.disabled=true;(n.battle?g:g2).appendChild(b)})})}
 var PPLST={p_atk:'物理攻擊力',m_atk:'魔法攻擊力',crit_rate:'暴擊率',crit_damage_rate:'暴擊傷害',p_reduce_rate:'物理減傷',m_reduce_rate:'魔法減傷',p_damage_rate:'物理增傷',m_damage_rate:'魔法增傷',hp:'生命',fire_res_rate:'火焰抗性',frost_res_rate:'冰霜抗性',lightning_res_rate:'雷電抗性',wind_res_rate:'疾風抗性',nature_res_rate:'自然抗性',light_res_rate:'光明抗性',dark_res_rate:'黑暗抗性'};
 function pplPct(v){return (v>0?'+':'')+(Math.round(v*1000)/10)+'%'}
-function pplOne(s,id){var n=NPC.get(id);if(!n)return;var sh0=s;setTimeout(function(){sh0.scrollTop=0},0);/* 從格子點進來：捲回最上面 */s.appendChild(el('h2',null,n.name));s.appendChild(pplBack());if(n.job){var jp=el('p','sub pjob');if(n.battle)jp.appendChild(pplIcon(n.id));jp.appendChild(document.createTextNode(n.job));s.appendChild(jp)}
-  var st=el('div','pplst'),c=document.createElement('canvas');c.width=c.height=Doll.N;st.appendChild(c);s.appendChild(st);var wOn=!!n.wimg,lk=pplLook(id,wOn);
-  if(n.wimg){var tg=el('button','wtg on','武器');tg.type='button';tg.addEventListener('click',function(){wOn=!wOn;tg.classList.toggle('on',wOn);lk=pplLook(id,wOn)});st.appendChild(tg)}
+function pplOne(s,id){var n=NPC.get(id);if(!n)return;var sh0=s;setTimeout(function(){sh0.scrollTop=0},0);/* 從格子點進來：捲回最上面 */var KN=pplKn(n);s.appendChild(el('h2',null,KN?n.name:'？？？'));s.appendChild(pplBack());if(KN&&n.job){var jp=el('p','sub pjob');if(n.battle)jp.appendChild(pplIcon(n.id));jp.appendChild(document.createTextNode(n.job));s.appendChild(jp)}
+  var st=el('div','pplst'),c=document.createElement('canvas');c.width=c.height=Doll.N;st.appendChild(c);s.appendChild(st);var wOn=KN&&!!n.wimg,lk=pplLook(id,wOn);
+  if(KN&&n.wimg){var tg=el('button','wtg on','武器');tg.type='button';tg.addEventListener('click',function(){wOn=!wOn;tg.classList.toggle('on',wOn);lk=pplLook(id,wOn)});st.appendChild(tg)}
   (function loop(){if(!c.isConnected)return;if(lk)Doll.draw(c,lk,performance.now());setTimeout(loop,90)})();/* 呼吸、眨眼跟營地一樣 */
   /* 分頁：故事（全部人物）／職業（只有同伴） */
   var SS=D.npcS[id]||(n.desc?[{u:'',t:n.desc}]:[]),okN=SS.filter(function(x){return pplSt(x.u)}).length,tb=el('div','ptab'),pS=el('div'),pJ=el('div');
-  var bS=el('button',null,'故事 '+okN+'／'+SS.length),bJ=el('button',null,'職業');bS.type=bJ.type='button';tb.appendChild(bS);if(n.battle)tb.appendChild(bJ);s.appendChild(tb);s.appendChild(pS);s.appendChild(pJ);
+  var bS=el('button',null,'故事 '+okN+'／'+SS.length),bJ=el('button',null,'職業');bS.type=bJ.type='button';tb.appendChild(bS);if(n.battle&&KN)tb.appendChild(bJ);s.appendChild(tb);s.appendChild(pS);s.appendChild(pJ);
   var tab=function(k){bS.classList.toggle('on',k==='s');bJ.classList.toggle('on',k==='j');pS.hidden=k!=='s';pJ.hidden=k!=='j'};bS.addEventListener('click',function(){tab('s')});bJ.addEventListener('click',function(){tab('j')});tab('s');
   SS.forEach(function(x){var ok=pplSt(x.u),d=el('p',ok?'pstory':'pstory lk',ok?x.t:'？？？');pS.appendChild(d)});if(!SS.length)pS.appendChild(el('p','sub','（還沒有故事）'));
   if(!n.battle)return;
