@@ -8,7 +8,7 @@ npc_toby,托比,礦工,,toby_body.png,toby_eyes.png,,,0,,,,,,,,,,,,,,,,魔晶礦
 npc_vevere,薇弗爾,永夜城大祭司,,vevere_body_v2.png,vevere_eyes.png,,,0,,,,,,,,,,,,,,,,永夜城的大祭司，薇絲菈的姊姊。狂熱地信仰網母，深信母神終將為永夜城帶來榮耀，視背叛族人逃往地表的妹妹為懦夫。,,,,,,,,ch2_5,,,,,,,,
 npc_hassan,哈桑,商隊隊長,,hassan_body.png,hassan_eyes.png,,,0,,,,,,,,,,,,,,,,塵嵐古漠的商隊隊長。,,,,,,,,ch3_1,,,,,,,,
 npc_nadia,娜迪雅,商隊的孩子,,nadia_body.png,nadia_eyes.png,,,0,,,,,,,,,,,,,,,,商隊收留的小女孩。,,,,,,,,ch3_1,,,,,,,,
-npc_martha,瑪莎,村民,,martha_body.png,martha_eyes.png,,,0,,,,,,,,,,,,,,,,北境小村的寡婦。,,,,,,,,ch4_1,,,,,,,,
+npc_martha,瑪莎,村民,,martha_body_v2.png,martha_eyes_v2.png,,,0,,,,,,,,,,,,,,,,北境小村的寡婦。,,,,,,,,ch4_1,,,,,,,,
 npc_reynard,雷納德,聖騎士隊長,,reynard_body.png,reynard_eyes.png,,,0,,,,,,,,,,,,,,,,聖教城的聖騎士隊長。,,,,,,,,ch4_1,,,,,,,,
 npc_battista,巴蒂斯塔,聖騎士,,battista_body.png,battista_eyes.png,,,0,,,,,,,,,,,,,,,,聖教城的聖騎士。,,,,,,,,ch4_1,,,,,,,,
 npc_pierce,皮爾斯,聖騎士,,pierce_body.png,pierce_eyes.png,,,0,,,,,,,,,,,,,,,,聖教城的老騎士。,,,,,,,,ch4_1,,,,,,,,
