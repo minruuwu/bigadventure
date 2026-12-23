@@ -231,7 +231,7 @@ html,body,*{touch-action:manipulation}
  <div class="top"><h1>冒險</h1></div>
  <div class="main">
   <div id="loading">讀取資料中…</div>
-  <div id="mapv" hidden><div class="ports"><button type="button" class="portal care" id="portal3" aria-label="照料幻獸" hidden><img class="cic" src="../assets/beast/care.png?v=4" alt=""><span>照料幻獸</span></button><button type="button" class="portal gate" id="portal2" aria-label="幻境" hidden><canvas id="ptc2" width="24" height="24"></canvas><span>幻境</span></button><button type="button" class="portal rift" id="portal" aria-label="秘境"><canvas id="ptc" width="20" height="20"></canvas><span>秘境</span></button></div><div class="map" id="map"><img src="../assets/battle/map.jpg?v=1" alt="冒險地圖" draggable="false"><div id="zones"></div></div><p class="note" id="who"></p></div>
+  <div id="mapv" hidden><div class="ports"><button type="button" class="portal care" id="portal3" aria-label="照料幻獸" hidden><img class="cic" src="../assets/beast/care.png?v=4" alt=""><span>照料幻獸</span></button><button type="button" class="portal gate" id="portal2" aria-label="幻境" hidden><canvas id="ptc2" width="24" height="24"></canvas><span>幻境</span></button><button type="button" class="portal rift" id="portal" aria-label="龍之秘境" hidden><canvas id="ptc" width="20" height="20"></canvas><span>龍之秘境</span></button></div><div class="map" id="map"><img src="../assets/battle/map.jpg?v=1" alt="冒險地圖" draggable="false"><div id="zones"></div></div><p class="note" id="who"></p></div>
   <div id="tacv" hidden></div>
   <div id="batv" hidden>
   <div class="bhead" id="bhead"></div>
@@ -6176,7 +6176,7 @@ function showView(v){view=v;var tb=document.querySelector('.top');if(tb)tb.style
 /* 進地圖時捲到最後打的那一章（有光球的區域），放在畫面可見範圍的中間；地圖圖片還沒載完就等載完再捲 */
 function mapFocus(){var img=$('map').querySelector('img');if(!img.complete||!img.naturalHeight){img.addEventListener('load',mapFocus,{once:true});return}if(view!=='map')return;var z=$('zones').children[lastArea()];if(!z){window.scrollTo(0,0);return}
   var tb=document.querySelector('.top'),th=tb?tb.offsetHeight:0,nv=document.querySelector('.tabs'),nh=nv?nv.offsetHeight:90,r=z.getBoundingClientRect(),vis=window.innerHeight-th-nh;window.scrollTo(0,Math.max(0,window.scrollY+r.top-th-Math.max(0,(vis-r.height)/2)))}
-function renderMap(){var h=$('zones');h.textContent='';$('portal2').hidden=!(demo||storyDone('ch1_4'));$('portal3').hidden=!edCare();var la=lastArea(),np=needPrologue();
+function renderMap(){var h=$('zones');h.textContent='';$('portal2').hidden=!(demo||storyDone('ch1_4'));$('portal').hidden=!riftOk();$('portal3').hidden=!edCare();var la=lastArea(),np=needPrologue();
   (function(){var b=el('button','zone vil');b.type='button';b.style.top=(VILLAGE.y0/MAPH*100)+'%';b.style.height=((VILLAGE.y1-VILLAGE.y0)/MAPH*100)+'%';b.setAttribute('aria-label',VILLAGE.n);
     var zn=el('span','zn',VILLAGE.n);if(STORIES.some(function(x){return vOpen(x)&&!storyDone(x.id)}))zn.appendChild(el('b','vnew','！'));b.appendChild(zn);if(np){var o=el('span','orb');o.setAttribute('aria-hidden','true');b.appendChild(o)}
     b.addEventListener('click',openVillage);h.appendChild(b)})();
@@ -6210,6 +6210,7 @@ function openVillage(){var h='<div class="lvbox" role="dialog" aria-modal="true"
   h+='</div>'+(demo||storyDone('prologue')||advAny()?'<div class="edrow"><button type="button" class="edm" data-a="edm"><canvas class="edc" width="32" height="24"></canvas>艾德蒙</button></div>':'')+'</div>';var o=$('lvov');o.innerHTML='<div class="lvbg" data-a="lvx"></div>'+h;o.hidden=false;edPortraits()}
 /* ---- 艾德蒙：談話（遊戲小知識）、照料幻獸（看完第一章之四才有） ---- */
 var EDTIPS=['技能要消耗 SP。每回合會回 1 點，打倒敵人也會回 1 點，最多存 5 點。','選「待機」可以跳過這次行動，多拿 1 點 SP。','秘境每天都會換一間龍之聖殿，打贏可以拿到符文碎片。','不同職業擅長的屬性不一樣，配隊時可以互相補足。','幻獸蛋要在幻境裡走路才能孵化，走滿 2 公里就會破殼。'];/* 之後換成正式的小知識 */
+function riftOk(){var me=MEMB[0]||{};return demo||storyDone('ch2_7')||Object.keys(me.rift||{}).length>0||(me.riftN|0)>0||Object.keys(me.rs||{}).length>0||Object.keys(me.weapons||{}).some(function(k){return ((me.weapons[k]||{}).ench||[]).length>0})}/* 龍之秘境：看完第二章之七才開；已經打過秘境或拿過符文碎片的舊玩家不鎖 */
 function edCare(){return demo||storyDone('ch1_4')}
 var ED_MAP=false,ED_REAL=/[?&]care=1/.test(location.search);/* ED_REAL：從幻境的「照料幻獸」按鈕進來，返回就回幻境 *//* 照料幻獸是不是從地圖上的圖示打開的 */
 $('tabs').addEventListener('click',function(){ED_REAL=false;document.documentElement.classList.remove('carego')},true);/* 從幻境來照料、改點下方分頁：照一般冒險頁走 */
@@ -6451,7 +6452,7 @@ function riftHead(R,big){var m=ENG.mon[R.boss]||{},k=m.sprite,hb=HEADBOX[k],key=
   var sc=(hb[4]||2)*(big?1:.6);c.width=w;c.height=h;c.getContext('2d').drawImage(t,0,0);c.style.width=Math.round(w*sc)+'px';c.style.height=Math.round(h*sc)+'px';return c}
 function rIcons(R){return '<span class="rs">'+R.runes.map(function(id){var r=RUNE[id]||{};return r.img?'<img src="'+r.img.src+'" alt="'+esc(r.name||'')+'" title="'+esc(r.name||'')+'">':''}).join('')+'</span>'}
 function riftList(){var d=tpeWd(),on=riftOpen(d),left=Math.max(0,RIFTMAX-riftUsed()),o=$('lvov'),heads=[];
-  var h='<div class="lvbg" data-a="rfx"></div><div class="rfbox" role="dialog" aria-modal="true" aria-label="秘境"><button class="x" type="button" data-a="rfx" aria-label="關閉">✕</button><h2>秘境</h2><p class="rfcnt">週'+RWD.charAt(d)+'　今日剩餘 <b>'+left+'</b>／'+RIFTMAX+' 次</p><div class="rfbars">';
+  var h='<div class="lvbg" data-a="rfx"></div><div class="rfbox" role="dialog" aria-modal="true" aria-label="龍之秘境"><button class="x" type="button" data-a="rfx" aria-label="關閉">✕</button><h2>龍之秘境</h2><p class="rfcnt">週'+RWD.charAt(d)+'　今日剩餘 <b>'+left+'</b>／'+RIFTMAX+' 次</p><div class="rfbars">';
   on.forEach(function(ix){var i=-1;RIFTS.forEach(function(R,j){if(RCH.indexOf(R.ch)===ix)i=j});if(i<0)return;var R=RIFTS[i],best=riftBest(R),bn=((ENG.mon[R.boss]||{}).monster_name||'').split('‧')[0];
     h+='<button type="button" class="rfbar" data-a="rroom" data-i="'+i+'" style="--c1:'+R.c1+';--c2:'+R.c2+'"><span class="hd" data-h="'+i+'"></span><span class="nm">'+esc(R.n)+'<span class="boss">'+esc(bn)+'</span></span>'+rIcons(R)+'<span class="best'+(best?'':' no')+'">'+(best?'最高 Lv'+best:'未挑戰')+'</span><span class="go2">›</span></button>';heads.push([i,1])});
   h+='</div><p class="rfsec">其他日子</p><div class="rfbars off">';
