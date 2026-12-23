@@ -98,9 +98,9 @@ function pieces(img,key,cut,outline,split){var k=key+'|'+cut+'|'+outline+'|'+spl
 /* halo ring masks around weapon(+shield), outside the black outline.
    Rings are shaped from both pieces together; each ring pixel is then filed under the nearer piece
    so the weapon part can be clipped at the feet line while the shield part is not. Returns {w:[_,L1,L2,L3], s:[_,L1,L2,L3]} */
-function haloMasks(key,wg,ox,oy,sg){if(HC[key])return HC[key];var M=new Uint8Array(N*N),X,Y;
+function haloMasks(key,wg,ox,oy,sg,w2g,ox2,oy2){if(HC[key])return HC[key];var M=new Uint8Array(N*N),X,Y;
  function add(g,dx,dy,v){for(Y=0;Y<N;Y++)for(X=0;X<N;X++){if(g.A[Y*N+X]||g.R[Y*N+X]){var a=X+dx,b=Y+dy;if(a>=0&&b>=0&&a<N&&b<N)M[b*N+a]|=v}}}
- if(wg)add(wg,ox,oy,1);if(sg)add(sg,0,0,2);
+ if(wg)add(wg,ox,oy,1);if(w2g)add(w2g,ox2|0,oy2|0,1);/* weapon2（例如萊依娜的琴）也算武器，光環要圍著它 */if(sg)add(sg,0,0,2);
  function set(){var L=[null,mk(N,N),mk(N,N),mk(N,N)];return{L:L,x:L.map(function(c){return c&&c.getContext('2d')})}}
  var W=set(),S=set();
  for(Y=0;Y<N;Y++)for(X=0;X<N;X++){if(M[Y*N+X])continue;var d=9,dw=9,ds=9;for(var dy=-4;dy<=4;dy++)for(var dx=-4;dx<=4;dx++){var a=X+dx,b=Y+dy;if(a>=0&&b>=0&&a<N&&b<N&&M[b*N+a]){var dd=Math.hypot(dx,dy),m=M[b*N+a];if(dd<d)d=dd;if(m&1&&dd<dw)dw=dd;if(m&2&&dd<ds)ds=dd}}
@@ -120,7 +120,7 @@ function frame(s,now){var sk=ix('skin',s.skin),sy2=ix('style',s.style),ey=ix('ey
  octx.clearRect(0,0,N,N);
  if(s.shadow!==false){octx.fillStyle='rgba(0,0,0,.38)';var sy=PAD;octx.fillRect(PAD+14,sy+34,7,1);octx.fillRect(PAD+12,sy+35,11,1);octx.fillRect(PAD+11,sy+36,13,1);octx.fillRect(PAD+10,sy+37,15,1);octx.fillRect(PAD+12,sy+38,11,1);} /* shadow:false = 離地時不畫腳下的影子（戰鬥裡跳起、浮空） */
  var w=s.weapon,pc=w&&w.img?pieces(w.img,w.key,w.cut,ol,true):null,w2=s.weapon2,pc2=w2&&w2.img?pieces(w2.img,w2.key,w2.cut,false,true):null/* weapon2：不描黑框的武器細節（弓弦、箭） */,sh=s.shield&&s.shield.img?pieces(s.shield.img,s.shield.key,0,ol,false):null;
- if(s.halo&&s.halo.length&&(pc||sh)){var hk=(w?w.key+'|'+w.cut+'|'+w.ox+'|'+w.oy:'')+'|'+(sh?s.shield.key:''),hm=haloMasks(hk,pc&&pc.g,w?w.ox:0,w?w.oy:0,sh&&sh.g);
+ if(s.halo&&s.halo.length&&(pc||sh||pc2)){var hk=(w?w.key+'|'+w.cut+'|'+w.ox+'|'+w.oy:'')+'|'+(sh?s.shield.key:'')+(pc2?'|'+w2.key+'|'+w2.ox+'|'+w2.oy:''),hm=haloMasks(hk,pc&&pc.g,w?w.ox:0,w?w.oy:0,sh&&sh.g,pc2&&pc2.g,w2?w2.ox:0,w2?w2.oy:0);
   for(var L=3;L>=1;L--){var col=s.halo[L-1];if(!col)continue;var ph=Math.sin(now/1000*2*Math.PI/2.6+L*1.1);octx.globalAlpha=Math.max(.2,Math.min(.8,Math.round((.42+.22*ph)*5)/5));
    octx.drawImage(tinted(hm.s[L],hk+'|s'+L,col),0,d); /* shield halo: free */
    octx.save();octx.beginPath();octx.rect(0,0,N,PAD+34);octx.clip();octx.drawImage(tinted(hm.w[L],hk+'|w'+L,col),0,d);octx.restore()} /* weapon halo stops at the feet line */

@@ -69,7 +69,7 @@
   function snIcon(sn) { return C.base + 'icons/jobs/framed/' + (sn || 'job01') + '.png?v=' + C.v }
   function wsn(p) { return C.wbyname[p.weapon] || '' }
   function wlv(p) { var s = wsn(p), w = p.weapons && p.weapons[s]; return Math.max(1, (w && w.lv) | 0 || 1) }
-  function wicon(p) { var s = wsn(p); return s ? C.base + 'icons/weapons/' + s + '.png?v=2' : '' }
+  function wicon(p) { if (p && p.npc && window.NPC && NPC.wicon) { var u = NPC.wicon(p.npc); if (u) return u } var s = wsn(p); return s ? C.base + 'icons/weapons/' + s + '.png?v=2' : '' } /* 同伴：用自己的武器圖 */
   var WR = ['#fff3b8', '#f0cd62', '#c9981f', '#8a5f10'], WF = null;
   function goldFrame() { if (WF) return WF; var c = document.createElement('canvas'); c.width = c.height = 16; var x = c.getContext('2d'); x.fillStyle = '#120a05'; x.fillRect(1, 1, 14, 14);
     for (var i = 0; i < 16; i++) for (var j = 0; j < 16; j++) { var m = Math.min(i, j, 15 - i, 15 - j); if (m > 1) continue; var f = (i + j) / 30, k = f < .27 ? 0 : f < .5 ? 1 : f < .73 ? 2 : 3, col = WR[k];

@@ -60,7 +60,15 @@ function look(id,withW){var n=get(id),im=IMG[id]||{};if(!n||!im.body)return null
   if(withW!==false&&im.shield)s.shield={img:im.shield,key:'npcs:'+id};/* 盾只是外觀，跟玩家的槍盾一樣疊在最上層 */
   return s}
 function img(id){return IMG[id]||{}}
+/* 武器小圖示：用同伴自己的武器圖（琴這種放在 weapon2 的也算），裁掉空白、描黑框、置中成正方形，跟一般武器圖示顯示一樣大 */
+var WIC={};function wicon(id){if(WIC[id]!=null)return WIC[id];var n=get(id),im=IMG[id]||{},src=(n&&n.wimg&&!/blank/.test(n.wimg)&&im.weapon)?im.weapon:(im.weapon2||im.weapon);if(!src)return '';
+  try{var c=document.createElement('canvas'),w=src.width,h=src.height;c.width=w;c.height=h;var x=c.getContext('2d');x.drawImage(src,0,0);var d=x.getImageData(0,0,w,h).data,x0=w,y0=h,x1=-1,y1=-1;
+  for(var j=0;j<h;j++)for(var i=0;i<w;i++)if(d[(j*w+i)*4+3]>20){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}if(x1<0)return(WIC[id]='');
+  var bw=x1-x0+1,bh=y1-y0+1,S=Math.max(bw,bh)+2,o=document.createElement('canvas');o.width=o.height=S;var ox=o.getContext('2d'),dx=Math.floor((S-bw)/2),dy=Math.floor((S-bh)/2);
+  var m=document.createElement('canvas');m.width=m.height=S;var mx=m.getContext('2d');mx.drawImage(c,x0,y0,bw,bh,dx,dy,bw,bh);mx.globalCompositeOperation='source-in';mx.fillStyle='#120a05';mx.fillRect(0,0,S,S);
+  [[-1,0],[1,0],[0,-1],[0,1]].forEach(function(q){ox.drawImage(m,q[0],q[1])});ox.drawImage(c,x0,y0,bw,bh,dx,dy,bw,bh);
+  var k=Math.max(1,Math.ceil(48/S)),u=document.createElement('canvas');u.width=u.height=S*k;var ux=u.getContext('2d');ux.imageSmoothingEnabled=false;ux.drawImage(o,0,0,S*k,S*k);return(WIC[id]=u.toDataURL())}catch(e){return(WIC[id]='')}}
 /* 職業圖示：assets/icons/jobs/framed/<npc_id>.png（各 NPC 自己的框色） */
 function icon(base,id,v){return base+'icons/jobs/framed/'+id+'.png'+(v?'?v='+v:'')}
-g.NPC={load:load,get:get,list:list,cfg:cfg,on:on,player:player,look:look,groups:groups,kindOf:kindOf,learnMap:learnMap,img:img,icon:icon,heroLv:heroLv,parseCSV:parseCSV};
+g.NPC={load:load,get:get,list:list,cfg:cfg,on:on,player:player,look:look,groups:groups,kindOf:kindOf,learnMap:learnMap,img:img,icon:icon,wicon:wicon,heroLv:heroLv,parseCSV:parseCSV};
 })(window);
