@@ -185,6 +185,19 @@
     var en = (p.runeV | 0) >= 2 && Array.isArray(wd.ench) ? wd.ench.filter(function (id) { return rlv(id) >= 1 }).slice(0, n) : [];
     var R = {}; ((STAT && STAT.rune) || []).forEach(function (r) { if (r && r.u_sn) R[r.u_sn] = r });
     var h = '<div class="rw"><img alt="" src="' + wicon(p) + '"><span class="tx"><b>' + esc(wn) + '</b><small>' + esc(p.wlabel || p.weapon || '') + '</small></span><span class="g" style="font-size:13px;font-weight:900;color:#2e1d0e">Lv.' + lv + '</span></div>'; if (nW && nW.wdesc) h += '<div class="rw"><span class="tx"><small style="white-space:normal;line-height:1.5">' + esc(nW.wdesc) + '</small></span></div>';
+    /* 武器數值：隨等級成長＋淬火（玩家），NPC 另列固定減傷、抗性 */
+    var WK = { p_atk: ['patk', '物理攻擊力'], m_atk: ['matk', '魔法攻擊力'], p_damage_rate: ['pdmg', '物理加成'], m_damage_rate: ['mdmg', '魔法加成'], crit_rate: ['crit', '暴擊率'], crit_damage_rate: ['critdmg', '暴擊傷害'], hp_rate: ['hp', '生命力'], eva_rate: ['eva', '閃避率'], p_reduce_rate: ['pdef', '物理減傷'], m_reduce_rate: ['mdef', '魔法減傷'] };
+    RES.forEach(function (r) { WK[r[0] + '_res_rate'] = ['res_' + r[0], r[1] + '抗性'] });
+    var pts = [0, 1, 2].map(function (q) { return Array.isArray(wd.pts) ? Math.max(0, wd.pts[q] | 0) : 0 }), ord = [], tot = {};
+    function addW(k, v, rate) { if (!k || !WK[k] || !v) return; if (!(k in tot)) { ord.push(k); tot[k] = { v: 0, r: rate } } tot[k].v += v }
+    for (var q = 1; q <= 6; q++) { var sk = row['auto_stat_' + q], per = String(row['auto_per_level_' + q] || '').trim(); if (!sk || !per) continue; var pr = /%/.test(per); addW(sk, (parseFloat(per) || 0) * lv / (pr ? 100 : 1), pr) }
+    if (!p.npc) for (var u = 1; u <= 3; u++) { var tk = row['temper_stat_' + u]; if (tk && pts[u - 1]) addW(tk, (parseFloat(row['temper_per_point_' + u]) || 0) * pts[u - 1] / 100, true) }
+    var wr = ord.map(function (k) { var t = tot[k]; return [WK[k][0], WK[k][1], t.r ? pct(t.v) : Math.round(t.v)] });
+    var hd = function (t) { return '<div style="margin:10px 0 4px;font-size:12px;font-weight:900;letter-spacing:.12em;color:#5a3a1a">' + t + '</div>' };
+    if (wr.length) h += hd(p.npc ? '武器數值' : '武器數值' + (pts.some(Boolean) ? '（含淬火）' : '')) + gridHtml(wr);
+    var fx = p.npcFix || {}, fr = Object.keys(fx).filter(function (k) { return WK[k] && fx[k] }).map(function (k) { return [WK[k][0], WK[k][1], pct(fx[k])] });
+    if (fr.length) h += hd('固定加成') + gridHtml(fr);
+    h += hd('符文');
     [30, 60, 75].forEach(function (need, i) {
       if (i >= n) { h += '<div class="rw off"><span class="tx"><b>（武器 Lv' + need + ' 解鎖）</b><small>符文 ' + (i + 1) + '</small></span></div>'; return }
       var id = en[i], r = id && R[id];
