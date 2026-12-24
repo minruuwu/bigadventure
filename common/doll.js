@@ -61,7 +61,7 @@ function applyNames(){Object.keys(INFO).forEach(function(code){var m,n=INFO[code
 /* outfit indexes in menu order: job01–05, then job06… as they are found */
 var OUTFIT_ORDER=[0,1,2,3,4];
 function load(base,v){var q='?v='+(v||'1'),jobs=[],PF=(function(){try{return /[?&]perf=[12]/.test(location.search)||/^[12]$/.test(localStorage.getItem('perf')||'')}catch(e){return false}})()?(window.__perf=window.__perf||[]):null;if(PF)PF.push(['外觀開始載入',performance.now()]);
- ['body_a','body_b','body_c'].forEach(function(n,i){jobs.push(loadImg(base+'character/'+n+'.png'+q,1,function(im){A.skins[i]=im}).then(function(im){if(im)A.skins[i]=im}))});
+ ['body_a','body_b','body_c'].forEach(function(n,i){jobs.push(loadImg(base+'character/'+n+'_v2.png'+q,1,function(im){A.skins[i]=im}).then(function(im){if(im)A.skins[i]=im}))});
  for(var i=1;i<=8;i++)(function(i){jobs.push(loadImg(base+'character/eyes_'+i+'.png'+q,1,function(im){A.eyes[i-1]=im}).then(function(im){if(im)A.eyes[i-1]=im}))})(i);
  for(i=1;i<=5;i++)(function(i){jobs.push(loadImg(base+'character/hair_0'+i+'.png'+q,1,function(im){A.styles[i-1]=im}).then(function(im){if(im)A.styles[i-1]=im}));jobs.push(loadImg(base+'character/job0'+i+'.png'+q,1,function(im){A.outfits[i-1]=im}).then(function(im){if(im)A.outfits[i-1]=im}))})(i);
  var jobsP=loadJobs(base,q);jobs.push(jobsP);jobs.push(loadLooks(base,q));
