@@ -721,7 +721,7 @@ function renderPanel(){var h=document.getElementById('panel');h.textContent='';v
         tx.appendChild(el('b',null,r.name+'　Lv'+rLv(id)));tx.appendChild(el('span','dd',String(r.desc||'').replace(/（數值隨等級提升）/g,'')));
         /* 目前等級的實際數值，不用點進符文之書 */var L=rLv(id),vs=[0,1,2,3].map(function(q){var v=r.lab[q]&&L?rVal(id,L,q):'';return v?r.lab[q]+' '+v:''}).filter(Boolean);
         if(vs.length)tx.appendChild(el('span','dv2',vs.join('、')));it.appendChild(tx);lst.appendChild(it)});h.appendChild(lst)}
-    pn.appendChild(el('p','note','點任一格打開符文之書。武器 Lv30／60／90 各開一格；符文 Lv1 以上才能裝，任何武器都能裝，同一把武器不能重複。符文碎片在冒險地圖右下角的秘境取得。'));
+    pn.appendChild(el('p','note','點任一格打開符文之書。武器 Lv30／60／75 各開一格；符文 Lv1 以上才能裝，任何武器都能裝，同一把武器不能重複。符文碎片在冒險地圖右下角的秘境取得。'));
   }}
 function pend(k){var s=ST[k];var tm=totalPts(s.lv)-usedPts(k)>0;var en=s.ench.length<Math.min(slots(s.lv),owned().length);return {tm:tm,en:en,any:tm||en}}
 function refreshDots(){renderChips();renderSeg();renderTabs()}
