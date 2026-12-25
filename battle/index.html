@@ -248,7 +248,7 @@ html,body,*{touch-action:manipulation}
 </div>
 <script src="../common/doll.js?v=26"></script>
 <script src="../common/npc.js?v=15"></script>
-<script src="../common/story.js?v=15"></script>
+<script src="../common/story.js?v=16"></script>
 <script src="../common/music.js?v=20"></script>
 <script src="../common/sfx.js?v=14"></script>
 <script src="../common/aura.js?v=14"></script>
@@ -6160,7 +6160,7 @@ var MAPH=1346,AREA=[
  {n:'魔物森林',bg:'A',y0:120,y1:270},{n:'魔晶礦洞',bg:'B',y0:270,y1:395},{n:'塵嵐古漠',bg:'C',y0:395,y1:525},{n:'幽暗墓穴',bg:'F',y0:525,y1:690},
  {n:'凜冬雪山',bg:'E',y0:690,y1:845},{n:'聖教城領',bg:'H',y0:845,y1:1035},{n:'熔岩火原',bg:'D',y0:1035,y1:1130},{n:'惡魔王城',bg:'G',y0:1130,y1:1346}];
 /* 各章節開場白（選關視窗標題下方，最多約 4 行，直接顯示全文） */
-var ALORE=["曾是精靈與靈獸棲息的翠綠森林，如今樹木爬滿黑斑、野獸變得狂暴，連哥布林與半獸人都成群出沒。森林深處，那位守護千年的古老存在似乎正痛苦地嘶吼著……", "依附魔晶礦脈而生的礦坑，近來礦工接連在下層失蹤，只留下「礦洞幽靈」的傳說。越往深處，岩壁上的晶光就越是染成紫黑；最深處的黑暗中，一隻巨眼正注視著你……", "曾經繁華的「黃金王朝」，在一夜之間被永不止息的沙暴埋葬。沙晶龍盤旋在烈日之下，木乃伊與黃金遺民仍守護著消逝的王權；沙丘深處，沉睡的王似乎正在甦醒……", "一位陷入瘋狂的古代君王，在晚年建起這座深不見底的地下墓城，最後被起身反抗的人民推翻、處死，埋葬於此。如今亡者卻不再安息：白骨一次次重新站起，不死君王正等著生者踏入……", "被暴雪籠罩、連時間都凍結的極北之巔。冰雪國度的王與后曾是守護這片土地的主宰，如今雪災卻一年比一年嚴峻，吞噬著山腳下的村落。冰之國度，生者勿入……", "人類信仰的中心。聖城鐘聲依舊響亮、街道金碧輝煌，但聖職者的眼神卻異常冰冷，異端審判一日多過一日。神聖莊嚴的聖城之下，似乎埋藏著不可告人的秘密……", "一片被地底烈焰燒穿的焦土。天空終年染成血紅，熔岩河貫穿大地，炎魔與火焰魔物在此集結。這裡離深淵最近，空氣中瀰漫著硫磺與絕望的氣息……", "深淵之門所在之地。大地在這裡裂開，扭曲的城堡從黑暗中升起，無數惡魔從裂縫中湧出。七塊鑰石的力量匯聚於此，一切將在這裡迎來終結……"];
+var ALORE=["曾是精靈與靈獸棲息的翠綠森林，如今樹木爬滿黑斑、野獸變得狂暴，連哥布林與半獸人都成群出沒。森林深處，那位守護千年的古老存在似乎正痛苦地嘶吼著……", "依附魔晶礦脈而生的礦坑，近來礦工接連在下層失蹤，只留下「礦洞幽靈」的傳說。越往深處，岩壁上的晶光就越是染成紫黑；最深處的黑暗中，一隻巨眼正注視著你……", "曾經繁華的「黃金王朝」，在一夜之間被永不止息的沙暴埋葬。沙晶龍盤旋在烈日之下，木乃伊與黃金遺民仍守護著消逝的王權；沙丘深處，沉睡的王似乎正在甦醒……", "一位陷入瘋狂的古代君王，建起這座深不見底的地下墓城，最後被起身反抗的人民推翻、處死，埋葬於此。如今亡者卻不再安息：白骨一次次重新站起，不死君王正等著生者踏入……", "被暴雪籠罩、連時間都凍結的極北之巔。冰雪國度的王與后曾是守護這片土地的主宰，如今雪災卻一年比一年嚴峻，吞噬著山腳下的村落。冰之國度，生者勿入……", "人類信仰的中心。聖城鐘聲依舊響亮、街道金碧輝煌，但聖職者的眼神卻異常冰冷，異端審判一日多過一日。神聖莊嚴的聖城之下，似乎埋藏著不可告人的秘密……", "一片被地底烈焰燒穿的焦土。天空終年染成血紅，熔岩河貫穿大地，炎魔與火焰魔物在此集結。這裡離深淵最近，空氣中瀰漫著硫磺與絕望的氣息……", "深淵之門所在之地。大地在這裡裂開，扭曲的城堡從黑暗中升起，無數惡魔從裂縫中湧出。七塊鑰石的力量匯聚於此，一切將在這裡迎來終結……"];
 var VCOL={'亡靈':'undead','秘法':'arcane','血':'blood','火焰':'fire','冰霜':'frost','雷電':'lightning','疾風':'wind','自然':'nature','光明':'light','黑暗':'dark'};/* vfx_color 也可以填屬性名稱：只改特效顏色，不改傷害屬性 */
 /* 怪物普通攻擊的樣式：monster_info 的 atk_vfx = dagger／staff／bow／axe…，冒號後面是顏色（fire、nature、undead…）；空白 = 爪痕 */
 var ATKV=null;function monAtkV(k){if(!ATKV){ATKV={};if(ENG&&ENG.mon)Object.keys(ENG.mon).forEach(function(id){var r=ENG.mon[id],v=String(r.atk_vfx||'').trim();if(!v||ATKV[r.sprite])return;var q=v.split(':');ATKV[r.sprite]={w:q[0],el:q[1]?(VCOL[q[1]]||q[1]):''}})}return ATKV[k]||null}/* skill_info vfx_color → 特效顏色 */var view='map',raf=0,B=null,pickA=-1,pickL=0,SKN={},FORCE_LOSE=false;
@@ -6211,7 +6211,7 @@ function advAny(){var m=(MEMB[0]&&MEMB[0].adv)||{};return Object.keys(m).some(fu
 function needPrologue(){return !demo&&!storyDone('prologue')&&!advAny()}
 function openVillage(){var h='<div class="lvbox" role="dialog" aria-modal="true" aria-label="'+VILLAGE.n+'"><button class="x" type="button" data-a="lvx" aria-label="關閉">✕</button><h2>'+VILLAGE.n+'</h2><p class="lore">'+esc(VILLAGE.lore)+'</p><div class="stl">';
   STORIES.filter(vOpen).forEach(function(x){h+='<button type="button" class="sti" data-a="story" data-s="'+esc(x.id)+'"><span>'+esc(x.t)+'</span>'+(storyDone(x.id)?'<small>重看</small>':'<em>NEW</em>')+'</button>'});
-  h+='</div>'+(demo||storyDone('prologue')||advAny()?'<div class="edrow"><button type="button" class="edm" data-a="edm"><canvas class="edc" width="32" height="24"></canvas>艾德蒙</button></div>':'')+'</div>';var o=$('lvov');o.innerHTML='<div class="lvbg" data-a="lvx"></div>'+h;o.hidden=false;edPortraits()}
+  h+='</div>'+(demo||storyDone('prologue')||advAny()?'<div class="edrow"><button type="button" class="edm" data-a="edm"><canvas class="edc" width="32" height="24"></canvas>'+(edDead()?'艾德蒙之墓':'艾德蒙')+'</button></div>':'')+'</div>';var o=$('lvov');o.innerHTML='<div class="lvbg" data-a="lvx"></div>'+h;o.hidden=false;edPortraits()}
 /* ---- 艾德蒙：談話（遊戲小知識）、照料幻獸（看完第一章之四才有） ---- */
 var EDNOTE=[['戰鬥基礎',['技能要消耗 SP。開戰時有 2 點，從第 2 回合起每回合加 1 點，最多存 5 點。普通攻擊、反應技和被動技能都不用 SP。','親手打倒敵人可以回 1 點 SP，持續傷害和反擊打倒的也算。','沒有好招可放的時候就選「待機」，這次不行動，多拿 1 點 SP 留給下回合。','自動戰鬥會從技能書第 1 格往下找，第一個能放的就放。有條件的恢復、輔助技能放上面，無條件的攻擊放下面。','打到第 30 回合還分不出勝負，就算輸了。']],
  ['防盾與破防',['有些怪物的血條上方有一排灰色的防盾格。防盾還在時，每一段攻擊扣一層，那一段的傷害少八成。','同一次行動對同一個目標最多只扣 2 層，所以多段攻擊比較容易破盾。持續傷害不會扣層。','防盾打光就會破防，連首領也會被暈 1 回合。破防撐到牠自己行動 3 次後結束，防盾也會回滿。趁破防時把大招全砸上去。']],
@@ -6226,10 +6226,11 @@ function riftOk(){var me=MEMB[0]||{};return demo||storyDone('ch2_7')||Object.key
 function edCare(){return demo||storyDone('ch1_4')}
 var ED_MAP=false,ED_REAL=/[?&]care=1/.test(location.search);/* ED_REAL：從幻境的「照料幻獸」按鈕進來，返回就回幻境 *//* 照料幻獸是不是從地圖上的圖示打開的 */
 $('tabs').addEventListener('click',function(){ED_REAL=false;document.documentElement.classList.remove('carego')},true);/* 從幻境來照料、改點下方分頁：照一般冒險頁走 */
-var edTm=0;function edPortraits(){clearInterval(edTm);var lk=window.NPC&&NPC.look?NPC.look('npc02',false):null,f=document.createElement('canvas');f.width=f.height=48;if(!lk||!window.Doll)return;
-  function dr(){var L=document.querySelectorAll('#lvov .edc');if(!L.length){clearInterval(edTm);return}Doll.draw(f,lk,performance.now());Array.prototype.forEach.call(L,function(c){var x=c.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,32,24);x.save();x.translate(32,0);x.scale(-1,1);x.drawImage(f,8,4,32,24,0,0,32,24);x.restore()/* 跟劇情對話框的頭像同一塊範圍（頭到胸口） */})}
-  dr();edTm=setInterval(dr,120)}
-function edOpen(say){ED_MAP=false;var h='<div class="lvbox" role="dialog" aria-modal="true" aria-label="艾德蒙"><button class="x" type="button" data-a="lvx" aria-label="關閉">✕</button><h2>艾德蒙</h2><div class="edp"><canvas class="edc" width="32" height="24"></canvas><div class="edsay"><b>艾德蒙</b>'+esc(say||'有什麼事嗎？')+'</div></div><div class="edbt"><button type="button" data-a="edtalk">談話</button><button type="button" data-a="ednote">翻閱筆記</button>'+(edCare()?'<button type="button" data-a="edcare">照料幻獸</button>':'')+'<button type="button" class="bk" data-a="edbk">返回帕拉迪村</button></div></div>';
+function edDead(){return !demo&&storyDone('ch5_8')}/* 第五章之八之後：艾德蒙之墓（黑白、不動） */
+var edTm=0;function edPortraits(){clearInterval(edTm);var dead=edDead();var lk=window.NPC&&NPC.look?NPC.look('npc02',false):null,f=document.createElement('canvas');f.width=f.height=48;if(!lk||!window.Doll)return;
+  function dr(){var L=document.querySelectorAll('#lvov .edc');if(!L.length){clearInterval(edTm);return}Doll.draw(f,lk,dead?0:performance.now());Array.prototype.forEach.call(L,function(c){var x=c.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,32,24);x.save();if(dead)x.filter='grayscale(1)';x.translate(32,0);x.scale(-1,1);x.drawImage(f,8,4,32,24,0,0,32,24);x.restore()/* 跟劇情對話框的頭像同一塊範圍（頭到胸口） */})}
+  dr();if(!dead)edTm=setInterval(dr,120);else setTimeout(dr,300)}
+function edOpen(say){ED_MAP=false;var dd=edDead(),nm=dd?'艾德蒙之墓':'艾德蒙',h='<div class="lvbox" role="dialog" aria-modal="true" aria-label="'+nm+'"><button class="x" type="button" data-a="lvx" aria-label="關閉">✕</button><h2>'+nm+'</h2><div class="edp"><canvas class="edc" width="32" height="24"></canvas><div class="edsay">'+(dd?'艾德蒙長眠於此。':'<b>艾德蒙</b>'+esc(say||'有什麼事嗎？'))+'</div></div><div class="edbt">'+(dd?'':'<button type="button" data-a="edtalk">談話</button>')+'<button type="button" data-a="ednote">翻閱筆記</button>'+(edCare()?'<button type="button" data-a="edcare">照料幻獸</button>':'')+'<button type="button" class="bk" data-a="edbk">返回帕拉迪村</button></div></div>';
   var o=$('lvov');o.innerHTML='<div class="lvbg" data-a="lvx"></div>'+h;o.hidden=false;edPortraits()}
 var edLast=-1;function edTalk(){var n=EDTIPS.length,i=Math.floor(Math.random()*n);if(n>1&&i===edLast)i=(i+1)%n;edLast=i;edOpen(EDTIPS[i])}
 var EGGN=[['fire','龍蜥蛋'],['ice','牙犬蛋'],['bolt','靈鼠蛋'],['wind','羽禽蛋'],['leaf','角蹄蛋'],['sun','輝獸蛋'],['moon','暗鱗蛋']],EGGC={fire:'紅色',ice:'藍色',bolt:'黃色',wind:'青色',leaf:'綠色',sun:'金色',moon:'紫色'};
