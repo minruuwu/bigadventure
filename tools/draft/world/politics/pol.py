@@ -1,7 +1,7 @@
 import numpy as np,cv2,json
 from PIL import Image,ImageDraw
 from scipy import ndimage as nd
-base=Image.open('/tmp/basemod.png').convert('RGBA');W,H=base.size
+base=Image.open('/tmp/basemod_final.png').convert('RGBA');W,H=base.size
 A=np.array(base).astype(int);r,g,b,al=A[:,:,0],A[:,:,1],A[:,:,2],A[:,:,3]
 water=((b>r+18)&(b>g-10))|(al<150)
 water=nd.binary_opening(water,iterations=2)
