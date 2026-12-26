@@ -920,3 +920,7 @@ skill664,生命之鍊,bonus,,,,,bounce,6,,,,,,
 skill666,亡靈使骸,bonus,,,,,nether_summon,4,,,,,,
 skill666,亡靈使骸,bonus,,,,,nether_weak,0.6,,,,,,
 skill667,冥府之門,instakill,,enemy_all,,0.5,,,,,,,,hp_below:0.3
+skill669,蛛毒箭,status,蛛毒,enemy_single,3,1,,,,,,,,
+skill670,暗影獵印,status,弱點標記,enemy_single,2,1,,,,,,,,
+skill671,致盲箭,status,目盲,enemy_single,1,0.5,,,,,,,,
+skill672,鷹眼,passive,,,,,crit_rate,0.1,,,,,,

@@ -778,3 +778,8 @@ skill664,生命之鍊,npc01,7,combat,ally_all,,heal,,,m,,0.3,,,,白金治療鍊�
 skill665,四象天啟,npc01,35,ultimate,enemy_all,,damage,,,m,frost,0.75,m,fire,0.75,奧義：先對敵方全體附加冰霜、火焰、疾風、雷電詛咒 3 回合（各屬性抗性 −30%），再造成冰、火、風、雷 4 段各 75% 魔法傷害（每段各自判定暴擊）,apocalypse,4,,0,diamond,4,,,,m,wind,0.75,m,lightning,0.75,,
 skill666,亡靈使骸,npc06,1,combat,self,,buff,,,,,,,,,翻開冥語之書，喚起徘徊的殘存亡魂化為使骸漂浮在身後（沒有生命、不會被當成目標），身旁有 4 團鬼火：每回合結束熄滅 1 團、每有一個敵人死亡多 1 團（最多 6 團），熄滅完就消散，自己倒下也會消散；持續中再召喚補充到 4 團。自己每次行動結束後（被控場也算），使骸向隨機一名敵人投出怨魂，造成凱厄斯魔法攻擊力 60% 的黑暗魔法傷害（暴擊用凱厄斯自己的數值），並疊 1 層「死兆」（黑暗抗性 −10%，最多 8 層）。學會「亡魂覺醒」後改為 100% 魔攻、固定 40% 暴擊率與 500% 暴擊傷害,netherwraith,,,0,single,,8,2,死靈,,,,,,,,
 skill667,冥府之門,npc06,100,ultimate,enemy_all,,damage,,,m,dark,3,,,,奧義：翻開冥語之書高聲詠唱古老的死靈教義，在敵陣中央開啟冥府之門；敵方全體黑暗魔法傷害，之後非首領且生命低於 30% 的敵人有 50% 機率被拖入冥府直接死亡（無視防盾值）,voidrift,,,0,diamond,4,,,死靈,,,,,,,,
+skill668,二重箭,monster,0,combat,enemy_single,random,damage,,,p,,0.6,,,,怪物技能（單體連射兩箭，每箭物理傷害 ×0.6）,arrow,2,,4,single,,2,,,,,,,,,,
+skill669,蛛毒箭,monster,0,combat,enemy_single,random,damage,,,p,nature,1,,,,怪物技能（單體自然物理傷害 ×1.0，附加蛛毒 3 回合）,arrow,,,4,single,,2,,,,,,,,,,
+skill670,暗影獵印,monster,0,combat,enemy_single,prefer_without_status,damage,,,p,dark,0.8,,,,怪物技能（優先選沒有負面狀態的目標，單體暗屬性物理傷害 ×0.8，附加弱點標記 2 回合）,arrow,,,4,single,,2,,,,,,,,,,
+skill671,致盲箭,monster,0,combat,enemy_single,random,damage,,,p,,0.7,,,,怪物技能（單體物理傷害 ×0.7，50% 目盲 1 回合）,arrow,,,4,single,,2,,,,,,,,,,
+skill672,鷹眼,monster,0,passive,,,passive,,,,,,,,,怪物被動（暴擊率 +10%）,,,,,,,,,,,,,,,,,
