@@ -32,13 +32,23 @@ edge=np.zeros((H,W),bool)
 for dy,dx in((0,1),(1,0)):
   a=L2[:H-dy,:W-dx];bb=L2[dy:,dx:]
   e=(a!=bb)&(a!=254)&(bb!=254);edge[:H-dy,:W-dx]|=e
-core=nd.binary_dilation(edge,iterations=3)
-halo=nd.binary_dilation(edge,iterations=5)&~core
-Y,X=np.mgrid[:H,:W];dash=((X+Y)//22)%3!=2
-edge=core
-hd=nd.binary_dilation(core&dash,iterations=2)&~(core&dash)
-out[hd,:3]=out[hd,:3]*.5+np.array([240,222,180])*.5
-out[core&dash,:3]=[84,48,20]
+# 小點：沿著國界每隔約 16 格點一個點
+ys,xs=np.nonzero(edge);order=np.lexsort((xs,ys))
+pts=[];grid={}
+SP=16
+for k in order:
+  x,y=xs[k],ys[k];gx,gy=x//SP,y//SP;ok=True
+  for a in(-1,0,1):
+    for b in(-1,0,1):
+      for (px,py) in grid.get((gx+a,gy+b),()):
+        if (px-x)**2+(py-y)**2<SP*SP:ok=False;break
+      if not ok:break
+    if not ok:break
+  if ok:pts.append((x,y));grid.setdefault((gx,gy),[]).append((x,y))
+im0=Image.fromarray(out.clip(0,255).astype('uint8'),'RGBA');dr=ImageDraw.Draw(im0)
+for x,y in pts:dr.ellipse((x-6,y-6,x+6,y+6),fill=(240,222,180,150))
+for x,y in pts:dr.ellipse((x-4,y-4,x+4,y+4),fill=(84,48,20,255))
+out=np.array(im0).astype(float)
 im=Image.fromarray(out.clip(0,255).astype('uint8'),'RGBA')
 pp=Image.open('/tmp/paper.png').convert('RGBA');pp.alpha_composite(im);pp=pp.convert('RGB')
 pp.save('/tmp/pol/full.png')
