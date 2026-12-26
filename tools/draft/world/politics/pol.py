@@ -15,20 +15,22 @@ for i,rg in enumerate(R,1):d.polygon([tuple(p) for p in rg['poly']],fill=i)
 lab=np.array(L);lab[~land]=0
 # 小塊陸地（海上的小島）跟著最近的區域
 out=A.copy().astype(float)
-for i,rg in enumerate(R,1):
-  m=lab==i;c=np.array(rg['color'],float);a=rg.get('a',.38)
-  out[m,:3]=out[m,:3]*(1-a)+c*a
+
 gray=land&(lab==0)
-out[gray,:3]=out[gray,:3]*.42+np.array([150,148,142.])*.58
+
 # 分界線：相鄰不同區域的邊（只在陸地上）
 L2=lab.copy();L2[gray]=255;L2[~land]=254
 edge=np.zeros((H,W),bool)
 for dy,dx in((0,1),(1,0)):
   a=L2[:H-dy,:W-dx];bb=L2[dy:,dx:]
   e=(a!=bb)&(a!=254)&(bb!=254);edge[:H-dy,:W-dx]|=e
-edge=nd.binary_dilation(edge,iterations=2)
-Y,X=np.mgrid[:H,:W];dash=((X+Y)//14)%2==0
-out[edge&dash,:3]=[110,24,18];out[edge&~dash,:3]=out[edge&~dash,:3]*.6+np.array([255,240,200])*.4
+core=nd.binary_dilation(edge,iterations=3)
+halo=nd.binary_dilation(edge,iterations=5)&~core
+Y,X=np.mgrid[:H,:W];dash=((X+Y)//22)%3!=2
+edge=core
+hd=nd.binary_dilation(core&dash,iterations=2)&~(core&dash)
+out[hd,:3]=out[hd,:3]*.5+np.array([240,222,180])*.5
+out[core&dash,:3]=[84,48,20]
 im=Image.fromarray(out.clip(0,255).astype('uint8'),'RGBA')
 pp=Image.open('/tmp/paper.png').convert('RGBA');pp.alpha_composite(im);pp=pp.convert('RGB')
 pp.save('/tmp/pol/full.png')
