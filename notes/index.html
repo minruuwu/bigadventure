@@ -150,6 +150,33 @@ html:has(.back:not([hidden])),html:has(.back:not([hidden])) body{overflow:hidden
 .demo{font-size:11px;color:var(--pink2);text-align:center;margin:12px 0 0}
 
 .gdr .lb{grid-column:2;white-space:nowrap}.gdc{grid-column:3;image-rendering:pixelated;justify-self:start}
+/* ---- 地圖 ---- */
+.mpsw{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:4px 0 8px;font-size:12px}
+.mpsw label{display:flex;align-items:center;gap:3px;cursor:pointer}
+.mpsw button{margin-left:auto;font:inherit;font-size:12px;color:#f3e6c4;background:#5a3a1a;border:2px solid #2a1608;padding:3px 10px;cursor:pointer}
+.mpw{overflow:auto;margin:0 -8px 8px;border:2px solid var(--pink2);background:#2b1d10;max-height:72vh;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.mpc{position:relative;width:100%;aspect-ratio:3/4}
+.mpc.z{width:220%}
+.mpc img{display:block;width:100%;height:100%}
+.mly{position:absolute;inset:0;pointer-events:none}
+.mly .ml{pointer-events:auto}
+#mpBd{background:url(../assets/worldmap/aethelan_borders_v1.png) 0 0/100% 100%;pointer-events:none}
+.mpc.nb #mpBd,.mpc.nr #mpRg,.mpc.np #mpPl{display:none}
+.ml{position:absolute;transform:translate(-50%,-50%);font:inherit;font-size:11px;line-height:11px;white-space:nowrap;border:0;padding:0;margin:0;background:none;cursor:pointer;color:#fff4d6}
+.ml.r,.ml.m{color:#ffe08a;letter-spacing:1px;text-shadow:1px 0 #2a1608,-1px 0 #2a1608,0 1px #2a1608,0 -1px #2a1608,1px 1px #2a1608,-1px -1px #2a1608,1px -1px #2a1608,-1px 1px #2a1608}
+.ml.m{color:#f1e2c4}
+.mpc.z .ml.r,.mpc.z .ml.m{font-size:22px;line-height:22px;letter-spacing:2px}
+.mpc.z .ml.m{letter-spacing:4px}
+.ml.p{background:#5a3a1a;color:#f3e6c4;padding:2px 3px 1px;border:1px solid #2a1608;box-shadow:0 1px 0 rgba(0,0,0,.35)}
+.ml.t{margin-top:4px}
+.ml.t:before{content:"";position:absolute;left:50%;top:-8px;margin-left:-3px;width:5px;height:5px;background:#c0392b;border:1px solid #2a1608}
+.ml.here{z-index:2;box-shadow:0 0 0 2px #ffe08a,0 0 0 4px #2a1608;animation:mlh .8s steps(2) infinite}
+@keyframes mlh{50%{box-shadow:0 0 0 2px #2a1608,0 0 0 4px #ffe08a}}
+.mpcat{margin:-2px 0 8px;font-size:12px;color:var(--pink2)}
+.mpcat button{font:inherit;color:var(--pink);background:none;border:0;border-bottom:1px dashed var(--pink2);padding:0;cursor:pointer}
+.mpd{margin:0 0 10px;font-size:14px;line-height:1.75}
+.mpin{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
+.mpin button{font:inherit;font-size:13px;color:#f3e6c4;background:#5a3a1a;border:1px solid #2a1608;padding:4px 8px 3px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -163,6 +190,7 @@ html:has(.back:not([hidden])),html:has(.back:not([hidden])) body{overflow:hidden
             <button type="button" id="goPpl"><b>人物圖鑑</b><small>同伴與劇情人物</small></button>
             <button type="button" data-go="dex"><b>魔物圖鑑</b><small id="foundM"></small></button>
             <button type="button" data-go="bdex"><b>幻獸圖鑑</b><small id="foundB"></small></button>
+            <button type="button" data-go="map"><b>地圖</b><small>艾瑟蘭大陸</small></button>
             <button type="button" data-go="doc"><b>事典</b><small>屬性與元素、狀態、戰鬥規則、符文、幻獸</small></button>
             <button type="button" data-go="mus"><b>音樂</b><small>聽遊戲裡的配樂</small></button>
             <button type="button" data-go="set"><b>設定</b><small>背景音樂、音效的開關與音量</small></button>
@@ -172,6 +200,10 @@ html:has(.back:not([hidden])),html:has(.back:not([hidden])) body{overflow:hidden
           <p class="hint"><span id="found"></span>　冒險進度推到哪裡，就記錄到哪裡；還沒遇過的怪只看得到影子，秘境的龍一開始就記錄好了。點怪物看詳細資料。</p><div id="dex"></div></section>
         <section id="v-bdex" hidden><button type="button" class="bk" data-go="">‹ 返回</button><h1>幻獸圖鑑</h1>
           <p class="hint">幼年體從實境模式取得的幻獸蛋孵化，餵養到 20 級後依照餵食的方向進化成攻擊型、生存型或輔助型的成熟體。幻獸擁有主人 50% 的全部屬性（沒有生命值），技能傷害以幻獸物理、魔法攻擊力較高者計算；作用在主人身上的回復、護盾、增益則照主人的數值計算。主人行動結束後，幻獸有 25% 機率出手。點幻獸看詳細資料。</p><div id="bdex"></div></section>
+        <section id="v-map" hidden><button type="button" class="bk" data-go="">‹ 返回</button><h1>地圖</h1>
+          <div class="mpsw"><label><input type="checkbox" id="mpB" checked>分界線</label><label><input type="checkbox" id="mpR" checked>區域名稱</label><label><input type="checkbox" id="mpP" checked>地點名稱</label><button type="button" id="mpZ">放大</button></div>
+          <div class="mpw" id="mpW"><div class="mpc" id="mpC"><img src="../assets/worldmap/aethelan_v1.jpg" alt="艾瑟蘭大陸地圖" width="1080" height="1440"><div class="mly" id="mpBd"></div><div class="mly" id="mpRg"></div><div class="mly" id="mpPl"></div></div></div>
+          <p class="hint">點地名可以看說明；放大後可以拖動地圖。</p></section>
         <section id="v-set" hidden><button type="button" class="bk" data-go="">‹ 返回</button><h1>設定</h1>
           <div class="setg">
             <label class="setr" for="musOn"><span><b>背景音樂</b><small>預設關閉；只存在這台裝置的瀏覽器</small></span><input type="checkbox" id="musOn"></label>
@@ -631,8 +663,21 @@ function openDoc(k){openSheet(function(s){
 })}
 
 /* ---- 記事內的分頁：目錄 → 帳號／魔物圖鑑／事典（用網址 # 記錄，手機返回鍵回目錄） ---- */
-function show(v){['menu','acct','dex','bdex','doc','set','mus'].forEach(function(k){$('v-'+k).hidden=k!==(v||'menu')});window.scrollTo(0,0)}
-function route(){var h=location.hash.replace('#','');show(['acct','dex','bdex','doc','set','mus'].indexOf(h)>=0?h:'menu')}
+function show(v){['menu','acct','dex','bdex','map','doc','set','mus'].forEach(function(k){$('v-'+k).hidden=k!==(v||'menu')});window.scrollTo(0,0)}
+function route(){var h=location.hash.replace('#',''),mp=/^map(-|$)/.test(h);show(mp?'map':['acct','dex','bdex','doc','set','mus'].indexOf(h)>=0?h:'menu');if(mp)renderMap(h.slice(4))}
+/* ---- 地圖：一張底圖＋三層（分界線、區域名稱、地點名稱）；點名字開羊皮紙說明 ---- */
+var MAPD=null;
+function mapData(){if(!MAPD)MAPD=getCSV('map_place.csv').then(function(r){var by={};r.forEach(function(q){by[q.id]=q});return {list:r,by:by}});return MAPD}
+function mapOpen(id){mapData().then(function(M){var q=M.by[id];if(!q)return;openSheet(function(s){s.appendChild(el('h2',null,q.name));var c=el('p','mpcat',q.cat);
+  var up=M.by[q.in];if(up){c.appendChild(document.createTextNode('　位於：'));var b=el('button',null,up.name);b.type='button';b.addEventListener('click',function(){mapOpen(up.id)});c.appendChild(b)}s.appendChild(c);
+  s.appendChild(el('p','mpd',q.desc));var kids=M.list.filter(function(k){return k.in===q.id});
+  if(kids.length){s.appendChild(el('p','mpcat','境內地點'));var w=el('div','mpin');kids.forEach(function(k){var b=el('button',null,k.name);b.type='button';b.addEventListener('click',function(){mapOpen(k.id)});w.appendChild(b)});s.appendChild(w)}})})}
+function renderMap(here){var C=$('mpC');mapData().then(function(M){if(!C._b){C._b=1;var rg=$('mpRg'),pl=$('mpPl');
+    M.list.forEach(function(q){if(q.x==='')return;var b=el('button','ml '+q.style+(q.layer==='place'?' p':''),q.name);b.type='button';b.setAttribute('data-id',q.id);b.style.left=q.x+'%';b.style.top=q.y+'%';b.addEventListener('click',function(){mapOpen(q.id)});(q.layer==='region'?rg:pl).appendChild(b)});
+    [['mpB','nb'],['mpR','nr'],['mpP','np']].forEach(function(t){var cb=$(t[0]);function f(){C.classList.toggle(t[1],!cb.checked)}cb.addEventListener('change',f);f()});
+    $('mpZ').addEventListener('click',function(){var W=$('mpW'),z=!C.classList.contains('z'),fx=(W.scrollLeft+W.clientWidth/2)/W.scrollWidth,fy=(W.scrollTop+W.clientHeight/2)/W.scrollHeight;C.classList.toggle('z',z);this.textContent=z?'縮小':'放大';W.scrollLeft=fx*W.scrollWidth-W.clientWidth/2;W.scrollTop=fy*W.scrollHeight-W.clientHeight/2})}
+  [].forEach.call(C.querySelectorAll('.here'),function(b){b.classList.remove('here')});
+  if(here){var b=C.querySelector('[data-id="'+here+'"]');if(b){b.classList.add('here');var W=$('mpW');if(!C.classList.contains('z'))$('mpZ').click();setTimeout(function(){W.scrollLeft=b.offsetLeft-W.clientWidth/2;W.scrollTop=b.offsetTop-W.clientHeight/2},30)}}})}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-go]');if(!b)return;var g=b.getAttribute('data-go');if(g){NAVD=true;location.hash=g}else if(NAVD){NAVD=false;history.back()}else{history.replaceState(null,'',location.pathname+location.search);route()}});var NAVD=false;
 window.addEventListener('hashchange',route);
 /* ---- 分頁列 ---- */
