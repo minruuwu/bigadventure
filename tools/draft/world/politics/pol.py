@@ -12,7 +12,15 @@ land=nd.binary_closing(land,iterations=3)
 R=json.load(open('/tmp/pol/regions.json',encoding='utf-8'))
 L=Image.new('L',(W,H),0);d=ImageDraw.Draw(L)
 for i,rg in enumerate(R,1):d.polygon([tuple(p) for p in rg['poly']],fill=i)
-lab=np.array(L);lab[~land]=0
+lab=np.array(L)
+# 讓國界不規則：用雜訊位移場扭曲整張區域圖（相鄰兩國共用同一條扭曲後的邊，不會有縫）
+rs=np.random.RandomState(21)
+def noise(sc):
+  z=rs.rand(int(H/sc)+3,int(W/sc)+3).astype(np.float32);return cv2.resize(z,(W,H),interpolation=cv2.INTER_CUBIC)-.5
+dx=noise(90)*46+noise(30)*16+noise(9)*5;dy=noise(90)*46+noise(30)*16+noise(9)*5
+YY,XX=np.mgrid[:H,:W].astype(np.float32)
+lab=cv2.remap(lab,XX+dx,YY+dy,cv2.INTER_NEAREST,borderMode=cv2.BORDER_REPLICATE)
+lab[~land]=0
 # 小塊陸地（海上的小島）跟著最近的區域
 out=A.copy().astype(float)
 
