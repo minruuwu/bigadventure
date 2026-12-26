@@ -46,8 +46,11 @@ for k in order:
     if not ok:break
   if ok:pts.append((x,y));grid.setdefault((gx,gy),[]).append((x,y))
 im0=Image.fromarray(out.clip(0,255).astype('uint8'),'RGBA');dr=ImageDraw.Draw(im0)
-for x,y in pts:dr.ellipse((x-6,y-6,x+6,y+6),fill=(240,222,180,150))
-for x,y in pts:dr.ellipse((x-4,y-4,x+4,y+4),fill=(84,48,20,255))
+lay=Image.new('RGBA',(W,H),(0,0,0,0));dl=ImageDraw.Draw(lay)
+for dd in(dr,dl):
+  for x,y in pts:dd.ellipse((x-6,y-6,x+6,y+6),fill=(240,222,180,150))
+  for x,y in pts:dd.ellipse((x-4,y-4,x+4,y+4),fill=(84,48,20,255))
+lay.resize((1080,1440),Image.LANCZOS).save('/tmp/mapv/borders.png')
 out=np.array(im0).astype(float)
 im=Image.fromarray(out.clip(0,255).astype('uint8'),'RGBA')
 pp=Image.open('/tmp/paper.png').convert('RGBA');pp.alpha_composite(im);pp=pp.convert('RGB')
