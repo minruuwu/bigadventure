@@ -442,7 +442,7 @@ skill440,憎恨連鎖,monster,0,combat,enemy_all,,damage,,,m,dark,0.9,,,,怪物�
 skill441,死亡一指,monster,0,combat,enemy_single,random,damage,,,m,dark,2.2,,,,怪物技能（扭曲的黑紅射線：單體黑暗魔法傷害 ×2.2，40% 機率陷入死之詛咒）,deathray,,,3,single,,3,,,,,,,,,,
 skill442,聖域守護,monster,0,passive,,,passive,,,,,,,,,怪物被動（永久聖域：我方全體物理減傷 +25%、魔法減傷 +25%）,,,,,,,,,,,,,,,,,
 skill443,不滅供奉,monster,0,passive,,,passive,,,,,,,,,怪物被動（只要還有其他同伴活著，生命最少留 1 滴，也不受持續傷害）,,,,,,,,,,,,,,,,,
-skill444,惡魔真身,monster,0,passive,,,passive,,,,,,,,,怪物被動（倒下時現出惡魔真身：化為「謊言之軀‧梅菲斯托」，並從惡魔法陣召喚兩隻同伴）,,,,,,,,,,,,,,,,,
+skill444,惡魔現形,monster,0,passive,,,passive,,,,,,,,,怪物被動（倒下時，附身的惡魔撕開教皇的外皮現出形貌：化為「謊言之軀‧梅菲斯托」，並從惡魔法陣召喚兩隻同伴）,,,,,,,,,,,,,,,,,
 skill445,褻瀆光環,monster,0,passive,,,passive,,,,,,,,,怪物被動（每回合開始一圈紅色氣浪掃過全場，每個敵人 10% 機率中一個隨機負面狀態 2 回合）,,,,,,,,,,,,,,,,,
 skill446,惡魔召喚,monster,0,passive,,,passive,,,,,,,,,怪物被動（現身時從惡魔法陣召喚兩隻同伴）,,,,,,,,,,,,,,,,,
 skill447,魔光斬,monster,0,combat,enemy_all,,damage,,,p,dark,0.9,,,,怪物技能（紅黑色的巨大月牙橫掃全隊：全體黑暗物理傷害 ×0.9）,redsweep,,,0,diamond,3,3,,,,,,,,,,
