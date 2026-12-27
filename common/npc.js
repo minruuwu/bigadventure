@@ -37,6 +37,8 @@ function list(){return ROWS.slice()}
 var NALIAS={npc01:{skill530:'skill664',skill517:'skill665'}};/* 同伴專屬改名的技能：舊存檔裡的技能代號換成新的（瑟琳：律令：恩澤→生命之鍊、精靈真儀→四象天啟） */
 function cfg(me,id){var c=((me&&me.npcs)||{})[id];if(!c||typeof c!=='object')return{};var al=NALIAS[id];if(al&&c.skills&&typeof c.skills==='object'){var sk=Object.assign({},c.skills),m=function(x){return al[x]||x};['combat','passive'].forEach(function(k){if(Array.isArray(sk[k]))sk[k]=sk[k].map(m)});if(typeof sk.reaction==='string')sk.reaction=m(sk.reaction);c=Object.assign({},c,{skills:sk})}return c}
 function on(me,id){return !!cfg(me,id).on}
+/* 劇情中暫時離隊（營地照樣出現，但不能放進戰鬥隊伍）：瑟琳看完第六章之八起離隊，看完 AWAY_BACK 那段劇情後回來 */
+var AWAY={npc01:{from:'ch6_8',back:'ch8_serin'}};function away(me,id){var w=AWAY[id],st=(me&&me.story)||{};return !!(w&&st[w.from]&&!st[w.back])}
 function heroLv(me){return Math.max(1,(me&&me.lv)|0||1)}
 /* 技能依人物等級學會：{skill_id: 需要等級} */
 function learnMap(n){var o={};n.skills.forEach(function(s){o[s.id]=s.lv});return o}
@@ -70,5 +72,5 @@ var WIC={};function wicon(id){if(WIC[id]!=null)return WIC[id];var n=get(id),im=I
   var k=Math.max(1,Math.ceil(48/S)),u=document.createElement('canvas');u.width=u.height=S*k;var ux=u.getContext('2d');ux.imageSmoothingEnabled=false;ux.drawImage(o,0,0,S*k,S*k);return(WIC[id]=u.toDataURL())}catch(e){return(WIC[id]='')}}
 /* 職業圖示：assets/icons/jobs/framed/<npc_id>.png（各 NPC 自己的框色） */
 function icon(base,id,v){return base+'icons/jobs/framed/'+id+'.png'+(v?'?v='+v:'')}
-g.NPC={load:load,get:get,list:list,cfg:cfg,on:on,player:player,look:look,groups:groups,kindOf:kindOf,learnMap:learnMap,img:img,icon:icon,wicon:wicon,heroLv:heroLv,parseCSV:parseCSV};
+g.NPC={load:load,get:get,list:list,cfg:cfg,on:on,away:away,player:player,look:look,groups:groups,kindOf:kindOf,learnMap:learnMap,img:img,icon:icon,wicon:wicon,heroLv:heroLv,parseCSV:parseCSV};
 })(window);

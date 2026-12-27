@@ -58,7 +58,7 @@
   function jobIdx(p) { var m = /(\d+)/.exec(jobSn(p)); return m ? +m[1] - 1 : (p.job | 0) }
   function jobName(p) { if (p && p.npc && g.NPC && NPC.get(p.npc)) return NPC.get(p.npc).job || '同伴'; return (g.Doll.JOBN[jobIdx(p)]) || '冒險者' }
   /* NPC 同伴：入隊名單 npcParty（已解鎖、能參戰的），排在自己後面；全隊（玩家＋NPC）最多 4 人 */
-  function npcMembers(m) { if (!g.NPC || !m) return []; return (m.npcParty || []).filter(function (id, i, a) { return a.indexOf(id) === i && NPC.on(m, id) && NPC.get(id) && NPC.get(id).battle }).slice(0, 3).map(function (id) { return Object.assign(NPC.player(id, m), { runeV: m.runeV }) }) }
+  function npcMembers(m) { if (!g.NPC || !m) return []; return (m.npcParty || []).filter(function (id, i, a) { return a.indexOf(id) === i && NPC.on(m, id) && !(NPC.away && NPC.away(m, id)) && NPC.get(id) && NPC.get(id).battle }).slice(0, 3).map(function (id) { return Object.assign(NPC.player(id, m), { runeV: m.runeV }) }) }
   function teamN(m) { return 1 + (m.party || []).length + npcMembers(m).length }
   /* 已學會：NPC 看人物等級（npc_info 的 skills），玩家看職業等級 */
   function knows(p, k) { if (!k) return false; if (p.npcLearn) return p.npcLearn[k.id] != null && charLv(p) >= p.npcLearn[k.id]; var jl = p.jobLv || {}; return /^job\d+$/.test(k.j || '') && (jl[k.j] | 0) >= k.lv }
@@ -468,9 +468,9 @@
       var L = g.NPC ? NPC.list().filter(function (n) { return n.battle && NPC.on(m, n.id) }) : [];
       if (!L.length) { lst.appendChild(el('div', 'none', '推進劇情可以結識更多同伴')); return }
       L.forEach(function (n) {
-        var inP = (m.npcParty || []).indexOf(n.id) >= 0, r = el('div', 'rw' + (inP ? ' off' : ''), '<img alt="" src="' + snIcon(n.id) + '"><span class="tx"><b>' + esc(n.name) + '</b><small>Lv.' + NPC.heroLv(m) + '　' + esc(n.job) + '・同伴</small></span>' + (inP ? '<span class="g">已在隊伍中</span>' : '<button type="button">放入</button>'));
+        var aw = NPC.away && NPC.away(m, n.id), inP = !aw && (m.npcParty || []).indexOf(n.id) >= 0, r = el('div', 'rw' + (inP || aw ? ' off' : ''), '<img alt="" src="' + snIcon(n.id) + '"><span class="tx"><b>' + esc(n.name) + '</b><small>Lv.' + NPC.heroLv(m) + '　' + esc(n.job) + '・同伴</small></span>' + (aw ? '<span class="g">離隊中</span>' : inP ? '<span class="g">已在隊伍中</span>' : '<button type="button">放入</button>'));/* 劇情中離隊的同伴：看得到但不能放入 */
         var b = r.querySelector('button'); if (b) b.addEventListener('click', function () {
-          if (teamN(m) >= 4) { C.toast('隊伍已滿（全隊最多 4 人）'); return } b.disabled = true; var arr = (m.npcParty || []).concat(n.id);
+          if (teamN(m) >= 4) { C.toast('隊伍已滿（全隊最多 4 人）'); return } b.disabled = true; var arr = (m.npcParty || []).filter(function (x) { return !(NPC.away && NPC.away(m, x)) }).concat(n.id);/* 離隊中的同伴順便從名單拿掉，免得超過人數上限 */
           npcSave({ npcParty: arr }).then(function () { m.npcParty = arr; syncBtn(); win.close(); C.toast('已把 ' + n.name + ' 放入隊伍'); done() }, function (e) { b.disabled = false; C.toast(errText(e, '放入')) })
         }); lst.appendChild(r)
       })
