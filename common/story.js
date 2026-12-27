@@ -22,7 +22,7 @@ var CSS='.sty{position:fixed;inset:0;z-index:9000;background:#0b0a0d;color:#ece4
 '.sty-pt{position:absolute;bottom:-32px;width:128px;height:128px;image-rendering:pixelated;pointer-events:none;z-index:2;transition:filter .2s steps(2)}'+
 '.sty-pl{left:-16px}.sty-pr{right:-16px}.sty-pt.idle{filter:grayscale(1) brightness(.62)}'+
 '.sty-b{position:relative;z-index:1;background:#0c0a09;color:#f2ede6;border:3px solid #6e4528;box-shadow:0 0 0 2px #2a1709,inset 0 0 0 2px #3d2414,inset 0 0 0 3px #9a6a3e;padding:8px 84px;height:84px;display:flex;flex-direction:column;gap:2px}'+
-'.sty-nm{font-weight:700;font-size:14px;color:#d39a5c;min-height:1.2em}.sty-b.r .sty-nm{text-align:right}'+
+'.sty-nm{font-weight:700;font-size:14px;color:#d39a5c;min-height:1.2em}.sty-b.r .sty-nm{text-align:right;padding-right:22px}/* 名字往左一點，不被頭像手上的武器（例如衛兵的長矛）蓋住 */'+
 '.sty-l{font-size:14px;line-height:1.55;min-width:0;height:4.65em;overflow:hidden}'+
 '.sty-nx{position:absolute;right:88px;bottom:4px;font-size:11px;color:#b07a45;animation:stybob 1s steps(2) infinite}'+
 '.sty-d.narr .sty-pt{visibility:hidden}.sty-d.narr .sty-b{padding:10px 16px}.sty-d.narr .sty-nm{display:none}.sty-d.narr .sty-l{color:#cfc6b8}.sty-d.narr .sty-nx{right:12px}'+
