@@ -228,7 +228,7 @@ html:has(.back:not([hidden])),html:has(.back:not([hidden])) body{overflow:hidden
 <div id="loading">載入中…</div>
 <script src="../common/paper.js?v=6"></script>
 <script src="../common/doll.js?v=26"></script>
-<script src="../common/npc.js?v=16"></script>
+<script src="../common/npc.js?v=17"></script>
 <script src="../common/wall.js?v=1"></script>
 <script src="../common/nav.js?v=30"></script>
 <script src="../common/skilldesc.js?v=8"></script>
@@ -484,7 +484,7 @@ function pplPct(v){return (v>0?'+':'')+(Math.round(v*1000)/10)+'%'}
 function pplOne(s,id){var n=NPC.get(id);if(!n)return;var sh0=s;setTimeout(function(){sh0.scrollTop=0},0);/* 從格子點進來：捲回最上面 */var KN=pplKn(n);s.appendChild(el('h2',null,KN?n.name:'？？？'));s.appendChild(pplBack());if(KN&&n.job){var jp=el('p','sub pjob');if(n.battle)jp.appendChild(pplIcon(n.id));jp.appendChild(document.createTextNode(n.job));s.appendChild(jp)}
   var st=el('div','pplst'),c=document.createElement('canvas');c.width=c.height=Doll.N;st.appendChild(c);s.appendChild(st);var wOn=KN&&!!n.wimg,lk=pplLook(id,wOn);
   if(KN&&n.wimg){var tg=el('button','wtg on','武器');tg.type='button';tg.addEventListener('click',function(){wOn=!wOn;tg.classList.toggle('on',wOn);lk=pplLook(id,wOn)});st.appendChild(tg)}
-  (function loop(){if(!c.isConnected)return;if(lk)Doll.draw(c,lk,performance.now());setTimeout(loop,90)})();/* 呼吸、眨眼跟營地一樣 */
+  if(KN&&n.big){var bf=n.big.split('|'),bi=new Image(),be=new Image(),bx=c.getContext('2d');bi.onload=function(){c.width=bi.width+8;c.height=Math.max(48,bi.height+8);c.style.width=c.width*4+'px';c.style.height=c.height*4+'px';bx.imageSmoothingEnabled=false};bi.src=BASE+'npc/'+bf[0];if(bf[1])be.src=BASE+'npc/'+bf[1];(function loopB(){if(!c.isConnected)return;if(bi.complete&&bi.naturalWidth){bx.clearRect(0,0,c.width,c.height);var oy=c.height-4-bi.height;bx.drawImage(bi,4,oy);if(be.complete&&be.naturalWidth&&performance.now()%4000>=130)bx.drawImage(be,4,oy)}setTimeout(loopB,90)})()}/* 大圖角色：用原尺寸的圖，不切翅膀 */else (function loop(){if(!c.isConnected)return;if(lk)Doll.draw(c,lk,performance.now());setTimeout(loop,90)})();/* 呼吸、眨眼跟營地一樣 */
   /* 分頁：故事（全部人物）／職業（只有同伴） */
   var SS=D.npcS[id]||(n.desc?[{u:'',t:n.desc}]:[]),okN=SS.filter(function(x){return pplSt(x.u)}).length,tb=el('div','ptab'),pS=el('div'),pJ=el('div');
   var bS=el('button',null,'故事 '+okN+'／'+SS.length),bJ=el('button',null,'職業');bS.type=bJ.type='button';tb.appendChild(bS);if(n.battle&&KN)tb.appendChild(bJ);s.appendChild(tb);s.appendChild(pS);s.appendChild(pJ);
