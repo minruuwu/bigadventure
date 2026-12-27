@@ -12,7 +12,7 @@ npc_osiris,歐西里斯,黃金王朝之王,,osiris_body.png,osiris_eyes.png,,,0,
 npc_martha,瑪莎,村民,,martha_body_v2.png,martha_eyes_v2.png,,,0,,,,,,,,,,,,,,,,北境小村的寡婦。,,,,,,,,ch4_1,,,,,,,,
 npc_reynard,雷納德,聖騎士隊長,,reynard_body.png,reynard_eyes.png,,,0,,,,,,,,,,,,,,,,聖教城的聖騎士隊長。,,,,,,,,ch4_1,,,,,,,,
 npc_battista,巴蒂斯塔,聖騎士,,battista_body.png,battista_eyes.png,,,0,,,,,,,,,,,,,,,,聖教城的聖騎士。,,,,,,,,ch4_1,,,,,,,,
-npc_pierce,皮爾斯,聖騎士,,pierce_body.png,pierce_eyes.png,,,0,,,,,,,,,,,,,,,,聖教城的老騎士。,,,,,,,,ch4_1,,,,,,,,
+npc_pierce,皮爾斯,聖騎士副隊長,,pierce_body.png,pierce_eyes.png,,,0,,,,,,,,,,,,,,,,聖教城的老騎士。,,,,,,,,ch4_1,,,,,,,,
 npc_charles,夏勒,聖騎士,,charles_body.png,charles_eyes.png,,,0,,,,,,,,,,,,,,,,聖教城的年輕騎士。,,,,,,,,ch4_1,,,,,,,,
 npc_lazar,拉薩爾,亡魂騎士,,lazar_body.png,lazar_eyes.png,,,0,,,,,,,,,,,,,,,,幽暗墓穴的亡魂騎士。,,,,,,,,ch4_3,,,,,,,ch4_5,ghost
 npc_leoric,李奧瑞克,悔恨的先王,,leoric_ghost_body.png,leoric_ghost_eyes.png,,,0,,,,,,,,,,,,,,,,瘋王之墓的主人。,,,,,,,,ch4_4,,,,,,,,ghost
