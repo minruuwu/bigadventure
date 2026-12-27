@@ -568,7 +568,7 @@ function greenOf(im,sh){if(!im||!im.naturalWidth)return null;try{var c=document.
     h=(h+sh/360+1)%1;var q=l<.5?l*(1+sa):l+sa-l*sa,p=2*l-q,f=function(t){t=(t+1)%1;return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p};d[i]=Math.round(f(h+1/3)*255);d[i+1]=Math.round(f(h)*255);d[i+2]=Math.round(f(h-1/3)*255)}
   x.putImageData(D,0,0);var o=new Image();o.src=c.toDataURL();return o}catch(e){return null}}
 function vimg(L,el){var i=L[ELN[el]||0];return i&&i.naturalWidth?i:(L[0]&&L[0].naturalWidth?L[0]:null)}
-var VFXK={slash:function(w){return w==='axe'?'axe':'sword'},smash:function(){return 'hammer'},thrust:function(w){return w==='spear'?'spear':'dagger'},arrow:function(){return 'bow'},missile:function(w){return w==='book'?'book':'staff'},throw:function(){return 'throw'},beam:function(){return 'beam'},pillar:function(){return 'pillar'},notes:function(){return 'notes'},burst:function(){return 'burst'},bonestorm:function(){return 'storm'},sandstorm:function(){return 'sandstorm'},miasma:function(){return 'miasma'},burrow:function(){return 'burrow'},blood:function(){return 'blood'},grasp:function(){return 'grasp'},souls:function(){return 'souls'},storm:function(){return 'storm'},swords:function(){return 'swords'},chains:function(){return 'chains'},riftbolt:function(w){return w==='book'?'book':'staff'},darkchains:function(){return 'pchains'},lightchains:function(){return 'pchains'},holycross:function(){return 'cross'},icerain:function(){return 'icerain'}},FARK=['icerain','bow','staff','book','throw','beam','pillar','notes','storm','swords','pchains','cross'];
+var VFXK={slash:function(w){return w==='axe'?'axe':'sword'},smash:function(){return 'hammer'},thrust:function(w){return w==='spear'?'spear':'dagger'},arrow:function(){return 'bow'},missile:function(w){return w==='book'?'book':'staff'},throw:function(){return 'throw'},sandthrow:function(){return 'sandthrow'},beam:function(){return 'beam'},pillar:function(){return 'pillar'},notes:function(){return 'notes'},burst:function(){return 'burst'},bonestorm:function(){return 'storm'},sandstorm:function(){return 'sandstorm'},miasma:function(){return 'miasma'},burrow:function(){return 'burrow'},blood:function(){return 'blood'},grasp:function(){return 'grasp'},souls:function(){return 'souls'},storm:function(){return 'storm'},swords:function(){return 'swords'},chains:function(){return 'chains'},riftbolt:function(w){return w==='book'?'book':'staff'},darkchains:function(){return 'pchains'},lightchains:function(){return 'pchains'},holycross:function(){return 'cross'},icerain:function(){return 'icerain'}},FARK=['icerain','bow','staff','book','throw','sandthrow','beam','pillar','notes','storm','swords','pchains','cross'];
 var WKIND={'劍':'sword','斧':'axe','錘':'hammer','匕':'dagger','槍':'spear','弓':'bow','杖':'staff','書':'book'};
 var ELC={blood:'#e0182e',undead:'#3fe8c0',arcane:'#8a7aff',fire:'#ff7a3a',frost:'#9ad8ff',lightning:'#ffe95a',wind:'#7cf0c4',nature:'#8ed65a',light:'#fff4c4',dark:'#6a1fc0'};
 function vfxColor(wk,s){if(s.el&&ELC[s.el])return ELC[s.el];if(!s.atk)return '#f3d98a';return wk==='staff'||wk==='book'?'#d6b8ff':'#ffffff'}
@@ -1208,6 +1208,11 @@ function drawVfx(t){shakeY=0;shakeX=0;PANY=0;if(!B){setPan();return}bstBuf(t,tru
     if(e.wk==='blood'&&hh===0){var tl=e.side==='p'?(e.tg||[]).map(function(i){return monPos(i)}):(e.tgts||[]).map(function(k){var pp=posOf(k);return[pp[0],pp[1]-14]});tl=tl.filter(Boolean);
       if(tl.length>1){var u7=(d-120)/420;if(u7>=0&&u7<=1){var xs7=tl.map(function(q){return q[0]}),ys7=tl.map(function(q){return q[1]}),L7=Math.min.apply(null,xs7)-14,R7=Math.max.apply(null,xs7)+14,cy7=(Math.min.apply(null,ys7)+Math.max.apply(null,ys7))/2;
         for(var s7=0;s7<3;s7++){var yy7=cy7-10+s7*10,head=e.side==='p'?L7+(R7-L7)*u7:R7-(R7-L7)*u7;for(var q7=0;q7<26;q7++){var xx7=head+(e.side==='p'?-q7:q7),fa7=(1-q7/26)*(1-u7*.5);VP(xx7,yy7+Math.sin((xx7+s7*9)/7)*2.5,q7<4?'#ffb0b8':q7<12?'#e0182e':'#7a0818',fa7)}}}}}/* 全體血系技能：三道紅色氣流橫掃 */
+    if(e.wk==='sandthrow'){/* 擲沙：從怪物手上撒出一大把沙子，呈扇形飛向目標，打中時炸開一團沙塵 */if(e.side==='m'&&!hh){var mo=mons[e.a];if(mo&&mo.lx!=null)(e.tgts||[]).forEach(function(tk){var pp=posOf(tk),sx=mo.lx-8,sy=mo.gy-18,tx=pp[0],ty=pp[1]-12;
+      for(var q=0;q<110;q++){var r1=((q*73)%97)/97,r2=((q*37)%89)/89,r3=((q*53)%61)/61,st=r1*110,u=(d-st)/(200+r3*80);if(u<0||u>1.08)continue;var uu=Math.min(1,u),spr=(r2-.5)*(8+30*uu),x=Math.round(sx+(tx-sx)*uu+(r3-.5)*10*uu),y=Math.round(sy+(ty-sy)*uu-Math.sin(uu*Math.PI)*(6+r1*10)+spr),c=q%5===0?'#fff6d8':q%3===0?'#8a6430':'#f0cc80',al=(1-uu*.3)*(u>1?(1.08-u)/.08:1);
+        VP(x,y,c,al);if(q%2===0){VP(x+1,y,c,al*.9);VP(x,y+1,'#5a3e1a',al*.85)}}
+      /* 沙子後面拖著一片淡淡的沙塵 */var cu=(d-40)/320;if(cu>=0&&cu<=1)for(var k=0;k<5;k++){var ku=Math.max(0,cu-k*.12);if(ku<=0)continue;VO(sx+(tx-sx)*ku,sy+(ty-sy)*ku-Math.sin(ku*Math.PI)*8,Math.round(4+ku*7),Math.round(2+ku*3),'#d8b46a',.22*(1-cu))}
+      if(d>300&&d<1000){pBurst('sand',tx,ty,d-300,34,VS*1.3);pBurst('sand',tx-4,ty+4,d-340,20,VS)}})}return}
     if(e.wk==='sandstorm'){if(e.side==='m')sandFx(d,e.tgts||[]);return}
     if(e.wk==='burrow'){if(e.side!=='m')return;var mo=mons[e.a],bk=e.lava?'fire':'sand',bc=e.lava?'#ff6a1a':'#d8b46a';if(mo&&mo.lx!=null){pBurst(bk,mo.lx,mo.gy-2,d,14,VS);pBurst(bk,mo.lx,mo.gy-2,d-720,14,VS)}/* 沉下去、冒出來時原地噴沙 */
       (e.tgts||[]).forEach(function(tk){var pp=posOf(tk),u=(d-400)/420;pBurst(bk,pp[0],pp[1]-3,d-400,24,VS*1.2);if(u>=0&&u<=1){VO(pp[0],pp[1]-1,Math.round(5+u*9),Math.max(1,Math.round(2+u*2)),bc,.45*(1-u))}
@@ -1306,7 +1311,7 @@ function tacFx(cx,sc,kind,o,d){var P0=pctx,U0=U,S0=shakeY;pctx=cx;U=sc;try{
 function tacFxInfo(u,id){var sk=SKN[id];
   if(u.side==='p'){var f=fxOf(u.p||{weapon:u.weapon},id);return{wk:f.wk,c:f.vc,el:f.el,atk:f.atk,hit:f.hit,far:f.far}}
   if(sk&&sk.vfx==='sonic')return{wk:'sonic',c:'#c9b8ff',el:sk.el||'',hit:240,far:true};
-  if(sk&&sk.vfx&&VFXK[sk.vfx]){var mw=VFXK[sk.vfx]('');return{wk:mw,c:vfxColor(mw,{el:sk.el||'',atk:true}),el:sk.el||'',atk:true,hit:mw==='throw'?300:(mw==='staff'||mw==='book')?290:180,far:FARK.indexOf(mw)>=0}}
+  if(sk&&sk.vfx&&VFXK[sk.vfx]){var mw=VFXK[sk.vfx]('');return{wk:mw,c:vfxColor(mw,{el:sk.el||'',atk:true}),el:sk.el||'',atk:true,hit:mw==='throw'?300:mw==='sandthrow'?320:(mw==='staff'||mw==='book')?290:180,far:FARK.indexOf(mw)>=0}}
   return{wk:'claw',c:'#ff9a8a',el:sk?sk.el||'':'',hit:200,far:false}}
 /* 怪物待機特效：野豬鼻息、灰狼口水、青蛇吐信 */
 function drawIdle(now){if(!B)return;var main=pctx,W=frame.clientWidth,H=frame.clientHeight;mons.forEach(function(m){if(!m.fx)return;if(m.fx.width!==W||m.fx.height!==H){m.fx.width=W;m.fx.height=H}else m.fxx.clearRect(0,0,W,H);if(m.sfx&&(m.sfx.fx.stone||m.sfx.fx.frozen)||m.tfHide)return;/* 變身中：瘴氣先藏起來 *//* 石化、凍結：口水、發光這些待機特效也停 */pctx=m.fxx;idleOne(m,now);pctx.globalAlpha=1;pctx.globalCompositeOperation='source-over'});pctx=main}
@@ -6580,7 +6585,7 @@ function sfxOf(e,o){if(e.idle||e.tick||e.rk==='thorn')return;var sk=SKN[e.sk]||{
 function sfxFrame(t){if(!window.Sfx||!Sfx.isOn()||!B||!B.ev)return;for(var q=B.ev.length-1;q>=0;q--){var e=B.ev[q];if(e.t>t)continue;if(t-e.t>1500)break;if(e.sfc&&!e._sfc&&t>=e.t+120){e._sfc=1;Sfx.play(e.sfc)}}}
 function sfxNum(e,n){if(!window.Sfx||!Sfx.isOn()||e.tick)return;var k=n.k;if(k==='miss')Sfx.play('miss');else if(k==='block')Sfx.play('block');else if(k==='h'){if(!n.ls)Sfx.play('heal')}else if(k==='d')Sfx.play(n.c?'crit':(e.sfx||'claw'))}
 function fxOf(p,id,ty){var s=SKN[id]||{n:'普通攻擊',ty:'damage',all:false,atk:true,el:'',vfx:''};if(id==='atk')s={n:'普通攻擊',ty:'damage',atk:true,el:'',vfx:''};
-  var ww=WKIND[p.weapon]||'sword',wk=VFXK[s.vfx]?VFXK[s.vfx](ww):ww;return{crk:s.vfx==='riftbolt'?1:0,wk:wk,vc:vfxColor(wk,s),atk:!!s.atk,el:s.el||'',ty:ty||s.ty,far:FARK.indexOf(wk)>=0,hit:wk==='icerain'?560:wk==='pchains'?520:wk==='cross'?460:wk==='swords'?470:wk==='storm'?520:wk==='pillar'?330:wk==='throw'?300:(wk==='staff'||wk==='book')?290:180}}
+  var ww=WKIND[p.weapon]||'sword',wk=VFXK[s.vfx]?VFXK[s.vfx](ww):ww;return{crk:s.vfx==='riftbolt'?1:0,wk:wk,vc:vfxColor(wk,s),atk:!!s.atk,el:s.el||'',ty:ty||s.ty,far:FARK.indexOf(wk)>=0,hit:wk==='icerain'?560:wk==='pchains'?520:wk==='cross'?460:wk==='swords'?470:wk==='storm'?520:wk==='pillar'?330:wk==='throw'?300:wk==='sandthrow'?320:(wk==='staff'||wk==='book')?290:180}}
 /* 有召喚的戰鬥：固定用 5 格站位，被召喚的怪站到已經倒下的同伴空出來的位置（沒有空位就站下一格） */
 function sumSlots(ms,mko){if(!ms.some(function(m){return m.at!=null}))return;var vf=vForm(ms);if(vf){ms.forEach(function(m,i){m.slot=vf[i]});return}var bi=-1;ms.forEach(function(m,i){if(m.boss&&bi<0)bi=i});var F=((bi>=0&&BIGD[ms[bi].k])?DFORM:BFORM)[5],occ=[],q=1;
   ms.forEach(function(m,i){if(m.at!=null)return;if(i===bi){m.slot=F[0];occ[0]=i;return}var j=Math.min(q++,4);m.slot=F[j];occ[j]=i});
@@ -6940,7 +6945,7 @@ function vtFire(t){if(VT.bst){var bk0=BST[VT.bst.b].sk[VT.bst.i][1],be={side:'p'
   else if(VT.kind==='roots')e={side:'m',a:0,tgt:0,tgts:[0],t:t,roots:1};
   else if(VT.kind==='sonic')e={side:'m',a:0,tgt:0,tgts:[0],t:t,sonic:1};
   else if(VT.kind==='blood')e={side:'p',a:0,t:t,tg:[0],wk:'blood',vc:'#e0182e',atk:false,el:'',ty:'damage',far:false,hit:200,cast:castCol('','damage')};
-  else if(VT.kind==='ls')e={side:'p',a:0,t:t,tg:[0],wk:wk,vc:vfxColor(wk,s),atk:true,el:'',ty:'damage',far:FARK.indexOf(wk)>=0,hit:wk==='throw'?300:(wk==='staff'||wk==='book')?290:180,ls:1};
+  else if(VT.kind==='ls')e={side:'p',a:0,t:t,tg:[0],wk:wk,vc:vfxColor(wk,s),atk:true,el:'',ty:'damage',far:FARK.indexOf(wk)>=0,hit:wk==='throw'?300:wk==='sandthrow'?320:(wk==='staff'||wk==='book')?290:180,ls:1};
   else if(VT.kind==='mls')e={side:'m',a:0,tgt:0,tgts:[0],t:t,ls:1,hit:180};
   else if(VT.kind==='mgrasp')e={side:'m',a:0,tgt:0,tgts:[0],t:t,wk:'grasp',el:'light',vc:'#ffe08a',hit:440,cast:castCol('light','damage')};
   else if(VT.kind==='pdemon'){var q0=mons[0];if(q0){q0.k='pope';q0.sc=mscale('pope',true);q0.cs=null}B.mons[0].k='pope';B.mons[0].tfs=[{t0:t,t:t+BLDSW,k:'pope2',n:'褻瀆之光‧格里高利十四世',sty:'demon',au:[]}];B.mons[0].au=['skill442'];if(q0)q0.au=['skill442'];e={t:t,tfB:[0,'demon']}}/* 教皇現出惡魔真身：紅色惡魔法陣 → 一閃 → 惡魔型態 */
@@ -7014,7 +7019,7 @@ function vtFire(t){if(VT.bst){var bk0=BST[VT.bst.b].sk[VT.bst.i][1],be={side:'p'
   else if(VT.kind==='pchains')e={side:'p',a:0,t:t,tg:[0],wk:'pchains',vc:'#6a1fc0',atk:false,el:VT.el==='light'?'light':'dark',ty:'damage',far:true,hit:520};
   else if(VT.kind==='crack')e={side:'p',a:0,t:t,tg:[0],wk:'staff',crk:1,vc:'#8a7aff',atk:false,el:'arcane',ty:'damage',far:true,hit:290};
   else if(VT.kind==='cross')e={side:'p',a:0,t:t,tg:[0],wk:'cross',vc:'#fff4c4',atk:false,el:'light',ty:'damage',far:true,hit:460};
-  else{e={side:'p',a:0,t:t,tg:[0],wk:wk,vc:vfxColor(wk,s),atk:VT.atk&&!VT.el,el:VT.el,ty:VT.kind,far:FARK.indexOf(wk)>=0,hit:wk==='throw'?300:(wk==='staff'||wk==='book')?290:180};
+  else{e={side:'p',a:0,t:t,tg:[0],wk:wk,vc:vfxColor(wk,s),atk:VT.atk&&!VT.el,el:VT.el,ty:VT.kind,far:FARK.indexOf(wk)>=0,hit:wk==='throw'?300:wk==='sandthrow'?320:(wk==='staff'||wk==='book')?290:180};
     if(VT.kind==='heal'){e.tg=[];e.hl=0}if(VT.kind==='buff')e.tg=[]}
   if(e.side==='p'&&!(VT.kind==='damage'&&VT.atk))e.cast=castCol(VT.el,VT.kind==='storm'?'damage':VT.kind);if(VT.kind==='mbeam')e.cast=castCol(VT.el,'damage');/* 測試：技能類一律施法發光 */
   B.ev=B.ev.filter(function(x){return t-x.t<(x.tfA!=null?TFLEN:1500)});B.ev.push(e)}
