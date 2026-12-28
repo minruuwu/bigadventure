@@ -39,7 +39,7 @@ function makeHair(img,t){var c=mk(40,40),x=c.getContext('2d',{willReadFrequently
  x.putImageData(d,0,0);x.drawImage(clean,0,0);return c}
 
 var A={skins:[],eyes:[],styles:[],outfits:[],backs:[],hairT:[]};
-/* ---- extra looks by code (assets/character/<category>_<name>.png), listed in data/look_info.csv (code,name,locked) ----
+/* ---- extra looks by code (assets/character/<category>_<name>.png), listed in data/look_info.csv (code,name,locked,img) ----
    extras get slot numbers from 100 up; saved values are either a number (base looks) or the code string (extras) */
 var EX={outfit:[],style:[],eyes:[],skin:[]},IDX={outfit:{},style:{},eyes:{},skin:{}},INFO={},GRANTS={},EXBASE=100;
 function ix(cat,v){var d=cat==='eyes'?5:0;if(v==null)return d;if(typeof v==='string'){if(/^\d+$/.test(v))return +v;var k=IDX[cat][v];return k==null?d:k}return v}
@@ -53,8 +53,9 @@ function loadLooks(base,q){return Promise.all([fetchText(base+'data/look_info.cs
     var cat=null;if(/^outfit_/.test(code))cat='outfit';else if(/^hair_(?!\d+$)/.test(code))cat='style';else if(/^eyes_(?!\d+$)/.test(code))cat='eyes';else if(/^body_(?![abc]$)/.test(code))cat='skin';
     if(!cat)return;var idx=EXBASE+EX[cat].length;EX[cat].push({code:code,name:c[1]||code,locked:c[2]==='1',idx:idx});IDX[cat][code]=idx;
     var arr=cat==='outfit'?A.outfits:cat==='style'?A.styles:cat==='eyes'?A.eyes:A.skins;
-    jobs.push(loadImg(base+'character/'+code+'.png'+q,1,function(im){arr[idx]=im}).then(function(im){if(im)arr[idx]=im}));
-    if(cat==='outfit')jobs.push(loadImg(base+'character/'+code+'_b.png'+q,1,function(im){A.backs[idx]=im}).then(function(im){if(im||!A.backs[idx])A.backs[idx]=im||null}))});
+    var f=(c[3]||'').trim()||code;/* img 欄：換圖時改用新檔名（例如 outfit_008_v2），避免手機快取一直顯示舊圖 */
+    jobs.push(loadImg(base+'character/'+f+'.png'+q,1,function(im){arr[idx]=im}).then(function(im){if(im)arr[idx]=im}));
+    if(cat==='outfit')jobs.push(loadImg(base+'character/'+f+'_b.png'+q,1,function(im){A.backs[idx]=im}).then(function(im){if(im||!A.backs[idx])A.backs[idx]=im||null}))});
   return Promise.all(jobs)})}
 function applyNames(){Object.keys(INFO).forEach(function(code){var m,n=INFO[code].name;if(!n)return;
   if((m=/^hair_(\d+)$/.exec(code))){var k=+m[1];STYLEN[k<=5?k-1:k]=n}else if((m=/^body_([abc])$/.exec(code))){SKINN['abc'.indexOf(m[1])]=n}})}
