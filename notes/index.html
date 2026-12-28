@@ -197,7 +197,7 @@ html:has(.back:not([hidden])),html:has(.back:not([hidden])) body{overflow:hidden
           </div></section>
         <section id="v-acct" hidden><button type="button" class="bk" data-go="">‹ 返回</button><h1>帳號</h1><div class="acct" id="acct"></div></section>
         <section id="v-dex" hidden><button type="button" class="bk" data-go="">‹ 返回</button><h1>魔物圖鑑</h1>
-          <p class="hint"><span id="found"></span>　冒險進度推到哪裡，就記錄到哪裡；還沒遇過的怪只看得到影子，秘境的龍一開始就記錄好了。點怪物看詳細資料。</p><div id="dex"></div></section>
+          <p class="hint"><span id="found"></span>　冒險進度推到哪裡，就記錄到哪裡；還沒遇過的怪只看得到影子，秘境的龍在第二章結束、秘境開放後記錄。點怪物看詳細資料。</p><div id="dex"></div></section>
         <section id="v-bdex" hidden><button type="button" class="bk" data-go="">‹ 返回</button><h1>幻獸圖鑑</h1>
           <p class="hint">幼年體從實境模式取得的幻獸蛋孵化，餵養到 20 級後依照餵食的方向進化成攻擊型、生存型或輔助型的成熟體。幻獸擁有主人 50% 的全部屬性（沒有生命值），技能傷害以幻獸物理、魔法攻擊力較高者計算；作用在主人身上的回復、護盾、增益則照主人的數值計算。主人行動結束後，幻獸有 25% 機率出手。點幻獸看詳細資料。</p><div id="bdex"></div></section>
         <section id="v-map" hidden><button type="button" class="bk" data-go="">‹ 返回</button><h1>地圖</h1>
@@ -374,8 +374,10 @@ function cleared(id){var m=ME&&ME.adv||{};return m[id]|0}
 function areaOpen(i){if(!D.areas[i].open)return false;return i===0||cleared(D.areas[i-1].id)>=NST}
 /* 看得到：已開放章節裡、目前能打到的關（打完的下一關）以前出現的怪 */
 function seen(a,i,id){if(!areaOpen(i))return false;var reach=Math.min(NST,cleared(a.id)+1);return a.first[id]<=reach}
-/* 圖鑑看得到：秘境的龍一開始就看得到；其他照主線進度 */
-function seenE(E){var m=D.mon[E.id];if(m&&m.rift)return true;if(E.from){var f=D.mon[E.from];return !!(f&&f.rift)}return E.a?seen(E.a,E.i,E.id):false}
+/* 秘境開了沒：跟冒險頁一樣，看完第二章之七才開；已經打過秘境或拿過符文的舊玩家不鎖 */
+function riftOk(){var me=ME||{};return demo||!!(me.story&&me.story.ch2_7)||Object.keys(me.rift||{}).length>0||(me.riftN|0)>0||Object.keys(me.rs||{}).length>0||Object.keys(me.weapons||{}).some(function(k){return ((me.weapons[k]||{}).ench||[]).length>0})}
+/* 圖鑑看得到：秘境的龍在秘境開放後看得到（主線遇過的也算）；其他照主線進度 */
+function seenE(E){var m=D.mon[E.id],ml=E.a?seen(E.a,E.i,E.id):false;if(m&&m.rift)return ml||riftOk();if(E.from){var f=D.mon[E.from];return !!(f&&f.rift)&&riftOk()}return ml}
 
 /* ================= 畫面 ================= */
 var SPR=[];/* 會動的怪物圖：{img, k, ph, sc, base} */
@@ -412,11 +414,11 @@ function renderDex(){var box=$('dex');box.textContent='';var tot=0,got=0;if(RACE
   var ch=el('div','rch');ch.hidden=!RACEOPEN;[''].concat(RACES).forEach(function(k){if(k&&!cnt[k][1])return;var b=el('button',k===RACE?'on':null);b.type='button';b.appendChild(el('span',null,k||'全部'));b.appendChild(el('i',null,cnt[k][0]+'/'+cnt[k][1]));b.addEventListener('click',function(){RACE=k;RACEOPEN=false;try{localStorage.setItem('notes.dex.race',k)}catch(e){}renderDex()});ch.appendChild(b)});
   tg.addEventListener('click',function(){RACEOPEN=!RACEOPEN;renderDex()});rb.appendChild(ch);box.appendChild(rb);
   var inR=function(E){return !RACE||D.mon[E.id].race===RACE};
-  /* 不分地區，分一般、首領兩區；秘境七龍排最前面，其餘照圖鑑順序（主線先後） */
+  /* 不分地區，分一般、首領兩區；主線照圖鑑順序（主線先後），秘境七龍排最後面 */
   [['n','一般',function(m){return m.boss!=='1'}],['b','首領',function(m){return m.boss==='1'}]].forEach(function(G){
     var L=D.entries.filter(function(E){return G[2](D.mon[E.id])&&inR(E)}),n=0;if(!L.length)return;
-    /* 秘境七龍排最前面：風 火 水 自然 雷 暗（暗 2）光，其餘照原本順序 */
-    var TOP=G[0]==='n'?['mon36','mon34','mon38','mon10','mon40','mon46','mon45']:['mon35','mon33','mon37','mon07','mon39','mon41','mon42','mon44'],rk=function(E,i){var k=TOP.indexOf(E.id);return k<0?TOP.length+i:k};
+    /* 秘境七龍排最後面：風 火 水 自然 雷 暗（暗 2）光，其餘照原本順序 */
+    var TOP=G[0]==='n'?['mon36','mon34','mon38','mon10','mon40','mon46','mon45']:['mon35','mon33','mon37','mon07','mon39','mon41','mon42','mon44'],rk=function(E,i){var k=TOP.indexOf(E.id);return k<0?i:1e4+k};
     L=L.map(function(E,i){return{E:E,r:rk(E,i)}}).sort(function(x,y){return x.r-y.r}).map(function(x){return x.E});
     L.forEach(function(E){tot++;if(seenE(E)){got++;n++}});
     var w=el('div','area'),h=el('button');h.type='button';h.appendChild(el('span',null,G[1]));h.appendChild(el('i',null,n+' / '+L.length));w.appendChild(h);
