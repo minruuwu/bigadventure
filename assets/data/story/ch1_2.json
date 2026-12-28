@@ -2,7 +2,8 @@
  "id": "ch1_2",
  "title": "第一章之二‧森林的暴徒",
  "bg": {
-  "forest": "forest.png"
+  "forest": "forest.png",
+  "camp": "orc_camp.png"
  },
  "note": "劇本格式同 prologue.json",
  "steps": [
@@ -45,6 +46,13 @@
    "say",
    "N",
    "原本散落在地面的獸類足跡，逐漸被另一種更大的腳印取代。"
+  ],
+  [
+   "fade",
+   "camp",
+   {
+    "weather": "none"
+   }
   ],
   [
    "say",

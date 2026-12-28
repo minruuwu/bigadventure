@@ -3,7 +3,8 @@
  "title": "第一章之三‧神秘的蛋",
  "bg": {
   "forest": "forest.png",
-  "egg": "egg_mystery.png"
+  "egg": "egg_mystery.png",
+  "camp": "orc_camp.png"
  },
  "note": "劇本格式同 prologue.json；pic 在畫面中央放一張圖（null 收起）",
  "steps": [
@@ -32,7 +33,7 @@
   ],
   [
    "fade",
-   "forest",
+   "camp",
    {
     "weather": "none"
    }
