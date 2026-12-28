@@ -218,7 +218,7 @@ service cloud.firestore {
       function storyOk(ak) {
         let n = request.resource.data;
         let os = resource.data.get('story', {});
-        return n.get('story', {}) is map && n.get('story', {}).size() <= 60
+        return n.get('story', {}) is map && n.get('story', {}).size() <= 150
           && (!('ch1_4' in os) || n.get('story', {}).get('ch1_4', null) == os.ch1_4)
           && n.get('npcs', {}) is map && n.get('npcs', {}).keys().hasOnly(['npc01','npc02','npc03','npc04','npc05','npc06','npc07','npc08'])
           && (!('npcParty' in ak) || (n.npcParty is list && n.npcParty.size() + n.get('party', []).size() <= 3));
