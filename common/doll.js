@@ -3,7 +3,7 @@
 (function(global){
 'use strict';
 var PAD=4,N=48,CUTROW=31,PERIOD=2000,WAX=[5/Math.hypot(5,11),-11/Math.hypot(5,11)],WG=[25,26];
-var HAIR=[{n:'棕',h:0,s:112,l:11},{n:'紅',h:-13,s:160,l:17},{n:'金',h:37,s:141,l:44},{n:'藍',h:-152,s:190,l:39},{n:'綠',h:124,s:198,l:-4},{n:'黑',h:0,s:20,l:-30},{n:'白',h:0,s:0,l:90},{n:'粉',h:-36,s:170,l:54}];
+var HAIR=[{n:'棕',h:0,s:112,l:11},{n:'紅',h:-13,s:160,l:17},{n:'金',h:37,s:141,l:44},{n:'藍',h:-152,s:190,l:39},{n:'綠',h:130,s:110,l:-3},{n:'黑',h:0,s:20,l:-30},{n:'白',h:0,s:0,l:90},{n:'粉',h:-36,s:170,l:54}];
 var SKINN=['普通','淺色','深色'];
 /* index 5 is 光頭 (kept for saved data). hair_06.png, hair_07.png ... are detected automatically and use index 6, 7 ... */
 var STYLEN=['髮型 1','髮型 2','髮型 3','髮型 4','髮型 5','光頭'];

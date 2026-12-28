@@ -275,7 +275,7 @@ h1{margin:0;font-size:16px;line-height:24px;font-weight:400;letter-spacing:.2em}
   function defaultWeapon(j){ var w = weaponBySn(j.defsn); return w && ALLOW[j.name].indexOf(w.n) >= 0 ? w.n : ALLOW[j.name][0]; }
   var HAIR = [
     {n:'棕',h:0,s:112,l:11},{n:'紅',h:-13,s:160,l:17},{n:'金',h:37,s:141,l:44},{n:'藍',h:-152,s:190,l:39},
-    {n:'綠',h:124,s:198,l:-4},{n:'黑',h:0,s:20,l:-30},{n:'白',h:0,s:0,l:90},{n:'粉',h:-36,s:170,l:54}];
+    {n:'綠',h:130,s:110,l:-3},{n:'黑',h:0,s:20,l:-30},{n:'白',h:0,s:0,l:90},{n:'粉',h:-36,s:170,l:54}];
   var LOCKED = {outfit:{label:'外觀',cur:'當前職業'}};
   var st = {job:0, outfit:null, hair:0, skin:ASSETS.defaults.skin, style:ASSETS.defaults.style, eyes:ASSETS.defaults.eyes, weapon:'劍', name:''};
   st.weapon = defaultWeapon(JOBS[0]);
