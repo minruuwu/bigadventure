@@ -191,10 +191,11 @@
  ],
  "who": {
   "半獸人戰酋": {
-   "img": "monsters/monster_boss_01.png",
+   "img": "monsters/monster_boss_01_v2.png",
+   "eyes": "monsters/monster_boss_01_v2_blink.png",
    "crop": [
-    8,
-    1,
+    9,
+    5,
     30,
     30
    ]

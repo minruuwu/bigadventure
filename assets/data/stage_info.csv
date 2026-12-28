@@ -8,7 +8,7 @@ area01,魔物森林,6,,2,4,mon01;mon02;mon03;mon04;mon05;mon09;mon19;mon104,,,50
 area01,魔物森林,7,,3,4,mon01;mon02;mon03;mon04;mon05;mon09;mon19;mon104,,,55,13,1,0.4,21
 area01,魔物森林,8,,3,5,mon01;mon02;mon03;mon04;mon05;mon09;mon19;mon104,,,60,15,1,0.4,24
 area01,魔物森林,9,,3,5,mon01;mon02;mon03;mon04;mon05;mon09;mon19;mon104,,,65,16,1,0.4,27
-area01,魔物森林,10,1,4,4,,mon05;mon104;mon09;mon06,mon09;mon06,210,51,1,0.2,30
+area01,魔物森林,10,1,4,4,,mon104;mon104;mon06;mon09,mon09;mon06,210,51,1,0.2,30
 area01,魔物森林,11,,3,5,mon02;mon03;mon04;mon05;mon08;mon09;mon19,,,75,18,1,0.4,33
 area01,魔物森林,12,,3,5,mon02;mon03;mon04;mon05;mon08;mon09;mon19,,,80,19,1,0.4,36
 area01,魔物森林,13,,3,5,mon02;mon03;mon04;mon05;mon08;mon09;mon19,,,85,21,1,0.4,39
