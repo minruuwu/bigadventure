@@ -788,3 +788,6 @@ skill674,彎刀斬,monster,0,combat,enemy_single,random,damage,,,p,,1.4,,,,怪�
 skill675,擲沙,monster,0,combat,enemy_single,random,damage,,,p,,0.5,,,,怪物技能（抓一把沙子撒向目標的臉：單體物理傷害 ×0.5，50% 目盲 1 回合）,sandthrow,,,3,single,,2,,,,,,,,,,
 skill676,搶奪,monster,0,combat,enemy_single,random,damage,,,p,,1.0,,,,怪物技能（貼身搶走目標身上的東西：單體物理傷害 ×1.0，移除目標 1 個增益效果）,slash,,,1,single,,2,,,,,,,,,,
 skill677,霜爪,monster,0,combat,enemy_single,random,damage,,,p,frost,1.4,,,,怪物技能（用結滿寒霜的利爪撕裂目標：單體冰霜物理傷害 ×1.4，30% 凍結 1 回合）,claw,,,1,single,,2,,冰霜,,,,,,,,
+skill678,利爪撕裂,monster,0,combat,enemy_single,random,damage,,,p,,0.6,,,,怪物技能（單體物理傷害 ×0.6 兩段，40% 出血 3 回合）,bigclaw,2,,1,single,,2,,,,,,,,,,
+skill679,魅惑之歌,monster,0,combat,enemy_single,random,damage,,,m,dark,0.8,,,,怪物技能（單體黑暗魔法傷害 ×0.8，命中後 30% 魅惑 2 回合）,sonic,,,4,single,,3,,,,,,,,,,
+skill680,尖嘯,monster,0,combat,enemy_all,,damage,,,m,dark,0.5,,,,怪物技能（全體黑暗魔法傷害 ×0.5，每個目標 30% 遲鈍 2 回合）,sonic,,,3,diamond,2,3,,,,,,,,,,
