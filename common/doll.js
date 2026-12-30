@@ -61,6 +61,8 @@ function applyNames(){Object.keys(INFO).forEach(function(code){var m,n=INFO[code
   if((m=/^hair_(\d+)$/.exec(code))){var k=+m[1];STYLEN[k<=5?k-1:k]=n}else if((m=/^body_([abc])$/.exec(code))){SKINN['abc'.indexOf(m[1])]=n}})}
 /* outfit indexes in menu order: job01–05, then job06… as they are found */
 var OUTFIT_ORDER=[0,1,2,3,4];
+/* 職業衣服換圖：改用新檔名避免手機快取舊圖。[檔名, 有沒有背層 _b] */
+var JOBIMG={11:['job11_v2',0]};
 function load(base,v){var q='?v='+(v||'1'),jobs=[],PF=(function(){try{return /[?&]perf=[12]/.test(location.search)||/^[12]$/.test(localStorage.getItem('perf')||'')}catch(e){return false}})()?(window.__perf=window.__perf||[]):null;if(PF)PF.push(['外觀開始載入',performance.now()]);
  ['body_a','body_b','body_c'].forEach(function(n,i){jobs.push(loadImg(base+'character/'+n+'_v7.png'+q,1,function(im){A.skins[i]=im}).then(function(im){if(im)A.skins[i]=im}))});
  for(var i=1;i<=8;i++)(function(i){jobs.push(loadImg(base+'character/eyes_'+i+'.png'+q,1,function(im){A.eyes[i-1]=im}).then(function(im){if(im)A.eyes[i-1]=im}))})(i);
@@ -68,7 +70,7 @@ function load(base,v){var q='?v='+(v||'1'),jobs=[],PF=(function(){try{return /[?
  var jobsP=loadJobs(base,q);jobs.push(jobsP);jobs.push(loadLooks(base,q));
  /* outfits job06+ are detected automatically; job06+ may have a back layer jobNN_b.png (drawn under the weapon). job01-05 have none, so they are not requested (avoids 404 noise); to give one a back layer, change the i<5 check */
  /* 2026-12 加速：先照上次記住的職業數（localStorage）立刻開始抓衣服和背層，不必等 job_info.csv；衣服、背層同一波抓，不再分三波 */
- var OC={},ol=function(n){var k=pad2(n);return OC[n]||(OC[n]=Promise.all([loadImg(base+'character/job'+k+'.png'+q,1,function(im){A.outfits[n-1]=im;if(OUTFIT_ORDER.indexOf(n-1)<0)OUTFIT_ORDER.push(n-1)}),loadImg(base+'character/job'+k+'_b.png'+q,1,function(im){A.backs[n-1]=im})]))},jn0=0;try{jn0=+localStorage.getItem('dollJobN')||0}catch(e){}for(var n0=6;n0<=jn0;n0++)ol(n0);
+ var OC={},ol=function(n){var k=pad2(n),f=JOBIMG[n]||['job'+k,1];return OC[n]||(OC[n]=Promise.all([loadImg(base+'character/'+f[0]+'.png'+q,1,function(im){A.outfits[n-1]=im;if(OUTFIT_ORDER.indexOf(n-1)<0)OUTFIT_ORDER.push(n-1)}),f[1]?loadImg(base+'character/'+f[0]+'_b.png'+q,1,function(im){A.backs[n-1]=im}):Promise.resolve(null)]))},jn0=0;try{jn0=+localStorage.getItem('dollJobN')||0}catch(e){}for(var n0=6;n0<=jn0;n0++)ol(n0);
  var outfitsDone=jobsP.then(function(){try{localStorage.setItem('dollJobN',String(JOBN.length))}catch(e){}var ns=[];for(var n=6;n<=JOBN.length;n++)ns.push(n);return Promise.all(ns.map(function(n){return ol(n).then(function(r){return r[0]?{n:n,im:r[0],b:r[1]||null}:null})})).then(function(l){return l.filter(Boolean)})}).then(function(list){
    OUTFIT_ORDER.length=0;[0,1,2,3,4].forEach(function(i){OUTFIT_ORDER.push(i);A.backs[i]=null});list.forEach(function(o){A.outfits[o.n-1]=o.im;A.backs[o.n-1]=o.b;OUTFIT_ORDER.push(o.n-1)})});
  jobs.push(outfitsDone);
