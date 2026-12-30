@@ -78,7 +78,7 @@ function balrogIdle(m,now){/* 頭上火光（橘）、大劍火光（金）、�
 function fapAura(m,now,i){/* 黑紅色的光帶繞著身體慢慢纏、往上飄的暗紅光點 */var MZ=msz(m.k),h=MZ[1]*m.sc,w=MZ[0]*m.sc,cx=m.lx,cy=m.gy-(m.lift||0)-h*.42;
   for(var s=0;s<2;s++)for(var q=0;q<30;q++){var ph=now/900+s*Math.PI+q*.13,yy=cy+h*.34-q*h*.024,rx=w*.34,xx=cx+Math.cos(ph)*rx,front=Math.sin(ph)>0,a=(front?1:.45)*(1-q/36);VP(xx,yy,q%3?'#e0182e':'#ff6060',a);VP(xx+1,yy,'#c8102a',a*.7);VP(xx,yy+1,'#1a0004',a*.9)}
   for(var k=0;k<7;k++){var per=1300+hsh(k,3)*700,u=((now+hsh(k,5)*2000)%per)/per;VP(cx+(hsh(k,7)-.5)*w*.7+Math.sin(u*6+k)*1.5,cy+h*.3-u*h*.8,k%2?'#ff3a3a':'#3a0008',Math.sin(u*Math.PI)*.8)}}
-function balFl(m,now,front){/* 焦土的火焰（逐格火焰圖）：front=true 畫前半圈（壓在炎魔上、前排怪物下），false 畫後半圈（炎魔後面） */var im=IMG.flamefx;if(!im||!im.naturalWidth||m.lx==null)return;var gx=m.lx,gy=m.gy,RX=44*(m.sc||1)/0.75,RY=RX*.26,N=15,L=[];
+function balFl(m,now,front){/* 焦土的火焰（逐格火焰圖）：front=true 畫前半圈（壓在炎魔上、前排怪物下），false 畫後半圈（炎魔後面） */var im=IMG.flamefx;if(!im||!im.naturalWidth||m.lx==null)return;var gx=m.lx+(m.k==='typhon'?-7*(m.sc||1):0)/* 提豐身體偏左，腳下火圈的中心跟著往左 */,gy=m.gy,RX=44*(m.sc||1)/0.75,RY=RX*.26,N=15,L=[];
   for(var j=0;j<N;j++){var a2=j/N*Math.PI*2+hsh(j,3)*.35,r2=.45+hsh(j,5)*.55,s=Math.sin(a2);if((s>0)!==front)continue;L.push([gx+Math.cos(a2)*RX*r2,gy+s*RY*r2,j,s])}
   L.sort(function(a,b){return a[1]-b[1]});pctx.save();pctx.imageSmoothingEnabled=false;
   L.forEach(function(q){var j=q[2],h=(13+hsh(j,7)*10)*(front?1:.85)*(1+.06*Math.sin(now/170+j)),w=h*48/63,fr=Math.floor((now+j*137)/85)%8,fl=hsh(j,9)<.5,x=q[0],y=q[1]+1;pctx.save();pctx.translate(x*U,y*U);if(fl)pctx.scale(-1,1);
