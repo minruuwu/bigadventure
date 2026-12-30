@@ -120,7 +120,7 @@
     /* 職業精通：職業 50 級 → 天賦永久生效（數值型直接加進被動數值，其他的放在 mst 給戰鬥時觸發）；重置職業後職業等級歸零就自然消失 */
     var mst = {};
     function mstApply(r) {
-      if (r.kind === 'stat') { [1, 2].forEach(function (q) { var k = r['stat_' + q]; if (k === 'sp_start' || k === 'preheat_turn') mst[k] = { v: num(r['value_' + q]), ch: num(r['value_' + q]), n: r.talent_name || '' }; /* 魔力湧泉：開場 SP；精工鍛造：每回合預熱 */ else if (k) self[k] = (self[k] || 0) + num(r['value_' + q]) }) }
+      if (r.kind === 'stat') { [1, 2].forEach(function (q) { var k = r['stat_' + q]; if (k === 'sp_start' || k === 'preheat_turn') mst[k] = { v: num(r['value_' + q]), ch: num(r['value_' + q]), n: r.talent_name || '' }; /* 魔力湧泉：開場 SP；精工鍛造：每回合預熱 */ else if (k) self[k] = (self[k] || 0) + num(r['value_' + q]) }); if (r.status_name === 'guard_plus' && ['job11', 'job26'].indexOf(jobSn(p)) >= 0) mst.guard_plus = { v: 1, n: r.talent_name || '' } /* 魔武合一：現職是奧術騎士、奧法領主時，每次行動額外多扣 1 層防盾 */ }
       else { if (r.kind === 'fate_eternal') { self.int_rate = (self.int_rate || 0) + num(r.value_1); self.hp_rate = (self.hp_rate || 0) + num(r.value_2) } /* 綴命永續：智力、生命加成 */ mst[r.kind] = { v: num(r.value_1), v2: num(r.value_2), ch: String(r.chance || '').trim() === '' ? 1 : num(r.chance), st: r.status_name || '', turns: parseInt(r.turns, 10) || 1, n: r.talent_name || '', el: String(r.stat_1 || '').trim() } }
     }
     Object.keys(D.MST || {}).forEach(function (js) { if ((jl[js] | 0) >= 50) mstApply(D.MST[js]) });
@@ -679,9 +679,11 @@
       /* 防盾值：擋次數的效果之後、扣量護盾之前；每一段傷害 ×0.2（減 80%，跟減傷分開乘），一段扣一層；持續傷害不吃也不扣 */
       if (!dot && d.side === 'm' && d.gmax && d.guard > 0 && src && src.side !== d.side && amt > 0 && !d.dead) {
         var gk = GSK; if (!(gk && gk.gp)) amt = Math.max(1, Math.round(amt * 0.2)); /* 有盾：該段傷害減 80%（無視防盾的招式不減） */
-        if (d._gS !== SEGN) { d._gS = SEGN; if (d._gA !== ACTN) { d._gA = ACTN; d._gN = 0; d._gK = null }
+        if (d._gS !== SEGN) { d._gS = SEGN; if (d._gA !== ACTN) { d._gA = ACTN; d._gN = 0; d._gK = null; d._gX = 0 }
+          var gpl = src.mst && src.mst.guard_plus ? src.mst.guard_plus.v : 0; /* 魔武合一：每次行動多扣 1 層，上限也 +1（2 → 3） */
           var take = 1; if (gk && gk.gb) { var key = gk.id + '@' + ACTN; take = d._gK === key ? 0 : gk.gb; d._gK = key } /* 指定破盾層數的招式：整招對這個目標扣一次 */
-          take = Math.min(take, 2 - d._gN, d.guard); /* 每次行動最多扣 2 層 */
+          if (gpl && !d._gX && take > 0) { take += gpl; d._gX = 1 }
+          take = Math.min(take, 2 + gpl - d._gN, d.guard); /* 每次行動最多扣 2 層（有魔武合一：3 層） */
           if (take > 0) { d._gN += take; d.guard -= take; if (d.guard <= 0) guardBreak(d, src) } } }
       /* 聖光軍團長的防盾值：有盾時每段傷害 -50%，一段扣一層，同一次行動最多扣 2 層；持續傷害不吃也不扣；歸零不會暈 */
       if (!dot && d.side === 'p' && d.pgm && d.pg > 0 && src && src.side !== d.side && amt > 0 && !d.dead) {
