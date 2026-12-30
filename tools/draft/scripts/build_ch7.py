@@ -42,7 +42,7 @@ d['who']={'深淵使徒':{'img':'npc/robe_body.png','eyes':'npc/robe_eyes.png','
 json.dump(d,open('assets/data/story/ch7_3.json','w',encoding='utf-8'),ensure_ascii=False)
 for i,x in enumerate(d['steps']):
   if x[0]=='say' and x[1] in('深淵使徒','炎魔'): print(i,x[1],x[2][:10])
-T4='第七章之四‧還在的靈魂'
+T4='第七章之四‧靈魂的微光'
 st=build('ch7_4',T4,{'plat':'abyss_plateau.png'},['bgm','abyss',2500],{'［火原・熔岩岩台］':[['fade','plat',{'weather':'none'}]]},c3)
 d=json.load(open('assets/data/story/ch7_4.json',encoding='utf-8'))
 d['who']={'炎魔':{'img': 'story/balrog_f1.png', 'frames': ['story/balrog_f2.png', 'story/balrog_f3.png'], 'eyes': 'story/balrog_eyes.png', 'glow': 'rgba(255,60,40,.9)', 'crop': [15, 4, 32, 44], 'flip': True, 'tall': 1, 'breath': 40},'npc_melchior':{'img':'npc/melchior_pt_v2.png','eyes':'npc/melchior_eyes.png','crop':[4,0,32,32],'flip':True}}
