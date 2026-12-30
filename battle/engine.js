@@ -1153,7 +1153,7 @@
     /* 技能結算後才判定的符文：墓之土、啟示之書、鷹之勇氣、命運之輪（追加的那次不再觸發後兩者） */
     /* 烈焰殉爆：倒下的怪炸出一圈火焰，對敵方全體造成（自己的）魔攻 ×v 的屬性傷害；可以打倒人，我方全滅就算輸 */
     var booms = [], soulQ = [], reQ = []; /* reQ：提豐吞魂火重燃，招式結束後獨立兩行（先攫取魂火的特效，再回血） */
-    /* ===== 奧術騎士 ===== */
+    /* ===== 奧法領主 ===== */
     var ARC7 = ['fire', 'frost', 'lightning', 'wind', 'nature', 'light', 'dark'];
     /* 護盾扣除順序：別人給、有時限的先扣；自己累積、會長期保留的最後扣（黃金分身在更前面另外處理） */
     var SHO = { '秘術護罩': 2, '羽翼庇護': 2, '血羽庇護': 2, '聖護光刃': 2, '冰牆': 3, '蒼穹羽盾': 3, '古木壁壘': 3, '生命守護': 4, '振奮護盾': 5, '神聖護盾': 6, '秘法壁壘': 7 };
@@ -1211,11 +1211,11 @@
       if (t.cd) { var best = 0, L = []; Object.keys(t.cd).forEach(function (k) { if ((t === u && k === sk.id) || !(t.cd[k] > 0)) return; if (t.cd[k] > best) { best = t.cd[k]; L = [k] } else if (t.cd[k] === best) L.push(k) }); if (L.length) { var pk = L[Math.floor(RND() * L.length)]; t.cd[pk]--; if (t.cd[pk] <= 0) delete t.cd[pk]; e.txt += '，「' + (D.SK[pk] ? D.SK[pk].n : pk) + '」冷卻 −1' } } }
     /* 秘識解放：施放前記下秘識層數，這招倍率每層 +v（之後必定暴擊、照原規則用掉秘識拿暴傷） */
     function mysBurstPre(u, sk, e) { var r = (D.EFF[sk.id] || []).filter(function (q) { return q.effect_kind === 'bonus' && q.effect === 'mys_burst' })[0]; if (!r) { u._mysB = null; return } var s = u.st.filter(function (q) { return q.n === '秘識' && !q.paused })[0], n = s ? s.stk || 1 : 0, base = (sk.parts || []).reduce(function (t, p) { return t + (p.r || 0) }, 0) || 1; u._mysB = { id: sk.id, n: n, m: (base + n * (num(r.value) || 0.3)) / base }; e.mysB = [u.i, n]; if (n) (e._x = e._x || []).push('解放秘識 ' + n + ' 層') }
-    /* 妖術領主 Lv5 怨咒崩流：自己施加負面狀態後，那隻敵人身上（含這次）有 4 個以上負面就觸發（每 3 回合一次）：
+    /* 妖術君王 Lv5 怨咒崩流：自己施加負面狀態後，那隻敵人身上（含這次）有 4 個以上負面就觸發（每 3 回合一次）：
        把主目標的負面狀態（控場類除外）複製到其他所有敵人，再對敵方全體造成黑暗魔法 1.0；主目標每有 1 個負面，這次暴擊率 +10%、暴傷 +50% */
     var OMADD = 0, CBQ = [], CBSKIP = { stun: 1, sleep: 1, confuse: 1, seal: 1, petrify: 1, charm: 1, banish: 1, fear: 1, airborne: 1, guard_break: 1 }; /* 破防也不複製 */
     function debuffsOf(t) { return t.st.filter(function (q) { return !q.paused && D.STS[q.n] && D.STS[q.n].pol === 'debuff' }) }
-    /* ===== 冥界使骸（妖術領主 Lv7）=====
+    /* ===== 冥界使骸（妖術君王 Lv7）=====
        召喚後掛在召喚者身上的狀態「冥界使骸」記鬼火數（s.nwr）：召喚 4 顆、每回合結束 −1、有敵人死亡 +1（最多 6），歸零消散；召喚者倒下就消散。
        召喚者每次輪到行動結束後（被控場、待機也算）投出一顆怨魂：隨機敵人，使骸魔攻（= 召喚者當下魔攻）×1 黑暗魔法傷害，固定暴擊率 40%、暴傷 500%，疊 1 層死兆。
        使骸疊的死兆不觸發怨咒崩流。 */
