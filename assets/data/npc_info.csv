@@ -31,4 +31,4 @@ npc_pope,教皇‧格里高利十四世,教皇,,pope_body.png,pope_eyes.png,,,0,
 npc_mob_pope_r,教皇,教皇,,pope_body.png,pope_eyes_red.png,,,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 npc_mob_serin_r,？？？,？？？,,serin_body_v3.png,serin_eyes_red.png,,,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 npc_mephisto,梅菲斯托,誑詭之神,,mephisto_npc_body_v2.png,mephisto_npc_eyes_v2.png,,,0,,,,,,,,,,,,,,,,深淵的至黯三魔神之一。,,,,,,,,ch6_7,,,,,,,,,mephisto_big_body.png|mephisto_big_eyes.png
-npc_melchior,梅爾基奧,赫萊迪姆大法師,,melchior_body.png,melchior_eyes.png,,,0,,,,,,,,,,,,,,,,在熔岩火原遇見的老法師。,,,,,,,,ch7_2,,,,,,,,,
+npc_melchior,梅爾基奧,赫萊迪姆大法師,,melchior_body_v2.png,melchior_eyes.png,,,0,,,,,,,,,,,,,,,,在熔岩火原遇見的老法師。,,,,,,,,ch7_2,,,,,,,,,
