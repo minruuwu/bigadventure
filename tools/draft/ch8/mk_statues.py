@@ -1,4 +1,4 @@
-# 三組石像背景的手修：腐亡補成六隻腳、恐噩拿掉眼睛＋半圓裂開的角質頭冠＋翅膀上的眼睛
+# 三組石像背景的手修：恐噩拿掉眼睛＋半圓裂開的角質頭冠＋翅膀上的眼睛
 import math,os
 from PIL import Image
 D=os.path.join(os.path.dirname(os.path.abspath(__file__)),'bg')
@@ -57,16 +57,19 @@ def fear(im):
         elif crack(X-1,Y)<=0:b-=1
         if r<.24:b-=1
         p[x,y]=T[max(1,min(7,b))]
-    # 下半臉：平滑、沒有眼睛，只有一道嘴
-    rows={49:(281,291),50:(281,291),51:(281,291),52:(282,290),53:(282,290),54:(283,289),55:(283,289),56:(284,288),57:(285,287)}
+    # 下半臉：平滑、沒有眼睛，只有一道嘴；跟頭冠是同一塊，中間沒有接縫，顏色從殼慢慢過渡到臉
+    rows={46:(284,289),47:(283,290),48:(282,290),49:(281,291),50:(281,291),51:(281,291),52:(281,291),53:(282,290),54:(283,289),55:(283,289),56:(284,288),57:(285,287)}
     for y,(a,b) in rows.items():
         for x in range(a-1,b+2):
-            if x<a or x>b:p[x,y]=K;continue
-            p[x,y]=T[3] if x>=b-1 else T[6] if x<=a+1 else T[7]
-    for x in range(281,292):                       # 角質壓在臉上的鋸齒邊
-        h=[1,2,1,3,2,1,2,3,1,2,1][x-281]
-        for k in range(h):p[x,48+k]=T[4 if (x+k)%3 else 3]
-        p[x,48+h]=K
+            if x<a or x>b:
+                if (x,y) not in inside:p[x,y]=K
+                continue
+            X=x-cx
+            if y<49 and crack(X,cyc-y)<=0:continue     # 中央裂縫的尾巴留著
+            shell=5 if X<-3 else 4 if X<4 else 3
+            face=6 if X<=-4 else 7 if X<2 else 5 if X<4 else 3
+            w=max(0,min(1,(y-46)/6))
+            p[x,y]=T[int(shell+(face-shell)*w+.5)]
     for x in range(284,289):p[x,55]=K
     for ex,ey in [(255,34),(263,40),(268,47),(257,46),(265,55),(253,71),(262,73),(249,80),(257,80),(247,89),(259,97),(265,94),(259,107),(265,104),(258,117)]:
         eye(p,ex,ey);eye(p,571-ex,ey)
