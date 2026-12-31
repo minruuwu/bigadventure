@@ -1,4 +1,4 @@
-# 三組石像背景的手修：恐噩拿掉眼睛＋半圓裂開的角質頭冠＋翅膀上的眼睛
+# 三組石像背景的手修：妒煞截掉下巴、恐噩拿掉眼睛＋半圓裂開的角質頭冠＋翅膀上的眼睛
 import math,os
 from PIL import Image
 D=os.path.join(os.path.dirname(os.path.abspath(__file__)),'bg')
@@ -13,6 +13,23 @@ def eye(p,x,y):
     for dy,row in enumerate(['.kkkkk.','kkHHHkk','kHkWkHk','kkMMMkk','.kkkkk.']):
         for dx,c in enumerate(row):
             if c!='.':p[x-3+dx,y-2+dy]={'k':K,'H':H,'M':M,'W':(120,146,136)}[c]
+def jaw(im):
+    """妒煞：照使用者圈的範圍截掉下巴，露出來的地方補回壁龕的暗處和磚牆"""
+    o=im.copy();p=o.load()
+    M=p[143,66];B=p[143,56]                        # 磚縫、磚面
+    keep={(x,y) for x in(153,154) for y in range(39,44)}      # 上排獠牙
+    for y in range(40,66):
+        for x in range(148,162):
+            if (x,y) in keep:continue
+            if y<41 and x>=155:continue             # 上顎
+            if y>=62 and x>=161 or y>=64 and x>=160:continue  # 鬍子
+            if y<55:p[x,y]=BG;continue
+            brick=(55<=y<=57 and x not in(148,156)) or (59<=y<=60 and x not in(149,157)) or (62<=y<=65 and x not in(147,155))
+            p[x,y]=B if brick else M
+    red=im.getpixel((158,40));dk=im.getpixel((159,41))
+    for x,y in((160,41),(161,42)):p[x,y]=red
+    for x,y in((159,41),(160,42),(161,43),(162,43)):p[x,y]=dk
+    return o
 def fear(im):
     o=im.copy();p=o.load()
     for y in range(29,51):
@@ -76,4 +93,4 @@ def fear(im):
     return o
 if __name__=='__main__':
     Image.open(D+'/statues_1_src.png').convert('RGB').save(D+'/statues_1.png')
-    fear(Image.open(D+'/statues_2_src.png').convert('RGB')).save(D+'/statues_2.png')
+    fear(jaw(Image.open(D+'/statues_2_src.png').convert('RGB'))).save(D+'/statues_2.png')
