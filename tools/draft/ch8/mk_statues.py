@@ -26,9 +26,36 @@ def jaw(im):
             if y<55:p[x,y]=BG;continue
             brick=(55<=y<=57 and x not in(148,156)) or (59<=y<=60 and x not in(149,157)) or (62<=y<=65 and x not in(147,155))
             p[x,y]=B if brick else M
-    red=im.getpixel((158,40));dk=im.getpixel((159,41))
-    for x,y in((160,41),(161,42)):p[x,y]=red
-    for x,y in((159,41),(160,42),(161,43),(162,43)):p[x,y]=dk
+    # 蛇嘴左右兩片邊照使用者畫的線：右邊包到人臉右上，左邊接到人頭左上，中間是上顎內側
+    red=im.getpixel((158,40));dr=im.getpixel((149,37))
+    R=[(159,40),(162,42),(165,44),(169,45),(172,46),(174,48),(174,50)]
+    L=[(148,41),(151,44),(155,46),(158,48),(161,50)]
+    def at(P,x):
+        for (ax,ay),(bx,by) in zip(P,P[1:]):
+            if ax<=x<=bx and bx>ax:return ay+(by-ay)*(x-ax)/(bx-ax)
+    face={(x,y) for y in range(46,56) for x in range(162,175) if not(x<=164 and y<=47)}
+    top={148:38,149:38,150:38,151:38,152:38,153:39,154:39,155:39,156:40,157:40,158:41,159:41,160:41}
+    for x in range(148,166):
+        t=top.get(x) or int(round(at(R,x)))
+        b=at(L,x) if x<=161 else 50
+        for y in range(t,int(round(b))+1):
+            if (x,y) in keep or (x,y) in face:continue
+            d=(x-148)/17                              # 越靠近人頭越深
+            c=(44,22,32) if (x+y//2)%4==0 else (31,17,27)
+            p[x,y]=tuple(int(v*(1-.45*d)) for v in c)
+    def line(P,c):
+        for (ax,ay),(bx,by) in zip(P,P[1:]):
+            n=max(abs(bx-ax),abs(by-ay))
+            for k in range(n+1):
+                q=(round(ax+(bx-ax)*k/n),round(ay+(by-ay)*k/n))
+                if q not in keep:p[q]=c
+    line(R,red)
+    line(L,red)
+    SK=[(56,71,73),(63,80,79),(50,63,67)]
+    for x in range(149,162):                          # 左邊那片嘴皮
+        y=int(round(at(L,x)))+1;p[x,y]=SK[1] if x<156 else SK[0] if x<160 else SK[2]
+    for x in(151,156):                                # 左排小牙
+        y=int(round(at(L,x)))+1;p[x,y]=(70,89,85);p[x,y+1]=(70,89,85);p[x,y+2]=(56,71,73)
     return o
 def fear(im):
     o=im.copy();p=o.load()
