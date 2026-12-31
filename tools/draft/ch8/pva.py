@@ -190,8 +190,25 @@ def crown(t,f):
   o.alpha_composite(m)
   lit=al.filter(ImageFilter.GaussianBlur(7)).point(lambda v:int(v*(.2+.08*pu)))          # 火光映在頭和角上
   return o.transpose(Image.FLIP_LEFT_RIGHT),lit.transpose(Image.FLIP_LEFT_RIGHT)
+HX,HY,HR=59,21,60                                       # 日蝕（未翻面的身體座標）：比一階段大一圈，日冕更狂
+def halo(t,f):
+  o=Image.new('RGBA',(W,H));m=Image.new('RGBA',(W,H));px=m.load();g=Image.new('L',(W,H));gp=g.load()
+  cx,cy=HX+OX,HY+OY+f;pu=.5+.5*math.sin(2*math.pi*t/2080);a0=-2*math.pi*t/TT
+  for y in range(cy-HR-16,cy+HR+17):
+    for x in range(cx-HR-16,cx+HR+17):
+      if not(0<=x<W and 0<=y<H):continue
+      dx,dy=x-cx,y-cy;d=math.hypot(dx,dy);an=math.atan2(dy,dx)
+      ray=1.5*math.sin(an*11+a0*3)+1.3*math.sin(an*17-a0*4)+1.2*math.sin(an*5+a0*6)
+      hot=max(0,1-abs((an-a0+math.pi)%(2*math.pi)-math.pi)/.8)
+      if d<HR-1.4:px[x,y]=(5,3,10,242)
+      elif d<HR+.8+1.2*hot:px[x,y]=lerp((186,138,246),(255,250,255),.3+.7*hot);gp[x,y]=255
+      elif d<HR+2.8+max(0,ray)*1.5+2*hot:px[x,y]=lerp((104,52,184),(196,140,255),hot)[:3]+(235,);gp[x,y]=150
+  for r,k,mx in((11,.95+.3*pu,125),(3.5,1.0+.2*pu,150)):
+    o.alpha_composite(Image.merge('RGBA',[Image.new('L',(W,H),c) for c in(118,54,214)]+[g.filter(ImageFilter.GaussianBlur(r)).point(lambda v:int(min(mx,v*k*1.6)))]))
+  o.alpha_composite(m);return o
 def fr(t):
   o=Image.new('RGBA',(W,H),BG);f=1 if (t//1560)%2 else 0
+  o.alpha_composite(halo(t,f))
   wl=Image.new('RGBA',(W,H));wing(wl,t,f);glow(o,wl.getchannel('A'),((4,1,150),(1.6,.55,150)));o.alpha_composite(wl)
   b=Image.new('RGBA',(W,H));b.alpha_composite(lo,(OX,OY));b.alpha_composite(up,(OX,OY+f));b.alpha_composite(HORN,(OX+HO[0],OY+f+HO[1]))
   glow(o,b.getchannel('A'),((3,1.1,200),))      # 身體後方壓暗，角和翅膀才分得開
