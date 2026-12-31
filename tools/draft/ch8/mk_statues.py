@@ -1,0 +1,113 @@
+# 三組石像背景的手修：腐亡補成六隻腳、恐噩拿掉眼睛＋半圓裂開的角質頭冠＋翅膀上的眼睛
+import math,os
+from PIL import Image
+D=os.path.join(os.path.dirname(os.path.abspath(__file__)),'bg')
+BG=(2,2,16);K=(5,5,17)
+T=[(18,17,26),(28,30,41),(34,40,50),(42,50,57),(50,63,67),(56,71,73),(63,80,79),(70,89,85)]
+def lum(c):return c[0]*.3+c[1]*.59+c[2]*.11
+def tone(c):
+    if lum(c)<14:return -1
+    return min(range(len(T)),key=lambda i:abs(lum(T[i])-lum(c)))
+def feet(im):
+    o=im.copy();p=o.load();s=im.load()
+    # 清掉原本後面那隻暗腳
+    for y in range(125,143):
+        for x in range(171,195):
+            if x<178 and y>=138 or x>190 and y>=138 or 178<=x<=190 or y>=138:p[x,y]=BG
+    # 樣板：前面那隻腳（x155-170,y114-143）
+    leg=im.crop((155,117,171,144)).load()
+    def back(x0,w,y0,h,flip,dk):
+        for j in range(h):
+            for i in range(w):
+                u=int((i+.5)*16/w);u=15-u if flip else u;v=int((j+.5)*27/h);t=tone(leg[u,v])
+                x,y=x0+i,y0+j
+                if t<0:
+                    continue
+                if tone(leg[u,v])>=0 and lum(leg[u,v])>16:p[x,y]=T[max(0,t-dk)]
+    back(171,11,122,20,False,2);back(184,11,122,20,True,2)
+    # 前腳往右挪 2 格，左邊縫裡露出第六隻
+    for y in range(126,143):
+        for x in range(150,156):p[x,y]=BG
+    back(147,11,122,20,False,2)
+    for y in range(115,144):
+        for x in range(170,154,-1):
+            c=s[x,y]
+            if y<120 and x>168:continue
+            if lum(c)>16 or 156<x<169:p[x+2,y]=c
+    for y in range(114,144):      # 左腳蓋回最前面
+        for x in range(134,151):
+            if lum(s[x,y])>16:p[x,y]=s[x,y]
+    # 肚子下緣蓋回去
+    for y in range(114,126):
+        for x in range(171,196):p[x,y]=s[x,y]
+    # 台座上緣
+    for y in range(143,146):
+        for x in range(145,196):
+            if not(157<=x<=171 and y<145):p[x,y]=s[144,y] if y<143 else ((s[175,y]))
+    return o
+def eye(p,x,y):
+    H=(84,106,100);M=T[5]
+    for dy,row in enumerate(['.kkkkk.','kkHHHkk','kHkWkHk','kkMMMkk','.kkkkk.']):
+        for dx,c in enumerate(row):
+            if c!='.':p[x-3+dx,y-2+dy]={'k':K,'H':H,'M':M,'W':(120,146,136)}[c]
+def fear(im):
+    o=im.copy();p=o.load()
+    for y in range(29,51):
+        for x in range(274,299):p[x,y]=BG
+    cx,cy=286,51
+    # 角質頭冠：一整塊半圓的角質殼，從半張臉往上長，中間裂開一大道、旁邊幾道細裂縫
+    RX,RY=18.5,21.5;cyc=cy
+    # 裂縫用折線手排（相對臉中心，x 右、y 上），寬度往外變大
+    CR=[([(0,4),(1,8),(-1,12),(1,16),(0,23)],[.6,.8,1.2,1.9,2.6]),
+        ([(-5,7),(-8,9),(-9,13),(-13,17)],[.4,.6,.8,1.3]),
+        ([(6,6),(8,10),(11,11),(14,16)],[.4,.6,.8,1.3]),
+        ([(-10,4),(-14,5),(-19,8)],[.4,.5,1.0]),
+        ([(11,3),(15,5),(20,6)],[.4,.5,1.0])]
+    def crack(X,Y):
+        best=9
+        for P,W in CR:
+            for k in range(len(P)-1):
+                (ax,ay),(bx,by)=P[k],P[k+1];vx,vy=bx-ax,by-ay;t=max(0,min(1,((X-ax)*vx+(Y-ay)*vy)/(vx*vx+vy*vy)))
+                best=min(best,math.hypot(X-ax-vx*t,Y-ay-vy*t)-(W[k]+(W[k+1]-W[k])*t))
+        return best
+    chip={0:.0,1:-.03,2:.02,3:-.05,4:.0,5:.03,6:-.02,7:-.06,8:.01,9:.03,10:-.04,11:.0}
+    def edge(a):return 1+chip[int(max(0,min(179,a))/15)]
+    inside=set()
+    for y in range(26,54):
+        for x in range(264,309):
+            X,Y=x-cx,cyc-y
+            if Y<-1+max(0,abs(X)-6)*.34:continue      # 底邊往外斜上去，像從半張臉長出來
+            r=math.hypot(X/RX,Y/RY);a=math.degrees(math.atan2(max(0,Y),X))
+            if r<=edge(a):inside.add((x,y))
+    for x,y in list(inside):
+        for ddx,ddy in((1,0),(-1,0),(0,1),(0,-1)):
+            q=(x+ddx,y+ddy)
+            if q not in inside:p[q]=K
+    for x,y in inside:
+        X,Y=x-cx,cyc-y;r=math.hypot(X/RX,Y/RY);d=crack(X,Y)
+        if d<=0:p[x,y]=K;continue
+        rim=any((x+a,y+b) not in inside for a,b in((1,0),(-1,0),(0,-1)))
+        b=5 if X<-3 else 4 if X<7 else 3
+        if .50<r<.56 or .76<r<.82:b-=1                # 兩道生長紋
+        if rim:b=7 if X<4 else 5
+        elif crack(X+1,Y)<=0:b=6 if X<8 else 5         # 裂口受光的邊
+        elif crack(X-1,Y)<=0:b-=1
+        if r<.24:b-=1
+        p[x,y]=T[max(1,min(7,b))]
+    # 下半臉：平滑、沒有眼睛，只有一道嘴
+    rows={49:(281,291),50:(281,291),51:(281,291),52:(282,290),53:(282,290),54:(283,289),55:(283,289),56:(284,288),57:(285,287)}
+    for y,(a,b) in rows.items():
+        for x in range(a-1,b+2):
+            if x<a or x>b:p[x,y]=K;continue
+            p[x,y]=T[3] if x>=b-1 else T[6] if x<=a+1 else T[7]
+    for x in range(281,292):                       # 角質壓在臉上的鋸齒邊
+        h=[1,2,1,3,2,1,2,3,1,2,1][x-281]
+        for k in range(h):p[x,48+k]=T[4 if (x+k)%3 else 3]
+        p[x,48+h]=K
+    for x in range(284,289):p[x,55]=K
+    for ex,ey in [(255,34),(263,40),(268,47),(257,46),(265,55),(253,71),(262,73),(249,80),(257,80),(247,89),(259,97),(265,94),(259,107),(265,104),(258,117)]:
+        eye(p,ex,ey);eye(p,571-ex,ey)
+    return o
+if __name__=='__main__':
+    feet(Image.open(D+'/statues_1_src.png').convert('RGB')).save(D+'/statues_1.png')
+    fear(Image.open(D+'/statues_2_src.png').convert('RGB')).save(D+'/statues_2.png')
