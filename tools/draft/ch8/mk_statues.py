@@ -143,7 +143,29 @@ def bone(im):
     for y in range(o.height):
         for x in range(o.width):p[x,y]=mp.get(p[x,y],p[x,y])
     return o
+def thick(im):
+    """第三張：誑詭的骨頭加粗、肋骨裡面填實，才像石雕（使用者選 A，不加翼膜）"""
+    S=[(28,37,46),(34,40,50),(42,50,57),(50,63,67),(56,71,73),(63,80,79),(70,89,85),(84,106,100)]
+    o=im.copy();p=o.load();q=im.load();X=range(242,331);Y=range(42,143)
+    m={(x,y) for x in X for y in Y if q[x,y] in S[1:]}
+    skull={(x,y) for x in range(277,293) for y in range(57,76)}
+    th={}
+    for x in X:
+        for y in Y:
+            if (x,y) in m or (x,y) in skull:continue
+            if (x-1,y) in m:th[x,y]=S[2]
+            elif (x,y-1) in m or (x-1,y-1) in m:th[x,y]=S[1]
+    for k,c in th.items():p[k]=c
+    for y in range(77,95):
+        for x in range(278,295):
+            if p[x,y] not in S and (x-286)**2/72+(y-85)**2/90<1:p[x,y]=S[0]
+    body=m|set(th)
+    for x in X:
+        for y in Y:
+            if (x,y) in body or (x,y) in skull or p[x,y] in S:continue
+            if any((x+a,y+b) in body for a,b in((1,0),(-1,0),(0,1),(0,-1))):p[x,y]=K
+    return o
 if __name__=='__main__':
     Image.open(D+'/statues_1_src.png').convert('RGB').save(D+'/statues_1.png')
     fear(jaw(Image.open(D+'/statues_2_src.png').convert('RGB'))).save(D+'/statues_2.png')
-    bone(Image.open(D+'/statues_3_src.png').convert('RGB')).save(D+'/statues_3.png')
+    thick(bone(Image.open(D+'/statues_3_src.png').convert('RGB'))).save(D+'/statues_3.png')
