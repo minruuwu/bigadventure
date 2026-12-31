@@ -49,5 +49,5 @@ def fr(t):
   return o.convert('RGB')
 F=[fr(t).resize((512,480),0) for t in range(0,6240,130)]
 p=F[8].quantize(200);G=[f.quantize(palette=p,dither=0) for f in F]
-G[0].save('恐噬魔獸_動態預覽.gif',save_all=True,append_images=G[1:],duration=130,loop=0)
+G[0].save('饕噬魔獸_動態預覽.gif',save_all=True,append_images=G[1:],duration=130,loop=0)
 o=Image.new('RGB',(1536,480));[o.paste(F[k],(512*i,0)) for i,k in enumerate((2,8,13))];o.save('z.png')
