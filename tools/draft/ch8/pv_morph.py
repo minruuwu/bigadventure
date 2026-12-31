@@ -63,7 +63,7 @@ def frame(T):
       r=31+(235-31)*v**2.2;m,k,gl=disc(C1,r,T,1+v)
       o=o.convert('RGBA');o.alpha_composite(gl);o.paste((5,3,10,255),(0,0),m);o.alpha_composite(k);o=o.convert('RGB')
     return shake(o,random.Random(T).choice((-2,-1,1,2)),random.Random(T+1).choice((-1,0,1)))
-  if T<5500:                                              # 全黑：眼睛→牙齒→王冠
+  if T<7700:                                              # 全黑：眼睛→牙齒→王冠
     o=Image.new('RGB',(W,H),(5,3,10));tr=pva.fr(T-4000);f=1 if ((T-4000)//1560)%2 else 0
     def show(box,k,ok):
       q=tr.load();p=o.load()
@@ -71,27 +71,22 @@ def frame(T):
         for x in range(box[0],box[2]):
           c=q[x,y]
           if ok(c):p[x,y]=tuple(int(5+(v-5)*k) for v in c)
-    if T>4250:
+    if T>4400:
       for x in(160,161,171,172):
         for y in(100,101):o.putpixel((x,y+f),(255,255,255))
-    if T>4750:show((156,107,177,113),cl((T-4750)/300),lambda c:min(c)>95)
-    if T>5050:
-      k=cl((T-5050)/350);h=int(44*k);show((149,84-h,186,86),1,lambda c:(c[2]>c[1]+62 and c[2]>120) or min(c)>180)
-    return o
-  u=cl((T-5500)/700)                                      # 日蝕收回，真身現身
+    if T>5000:show((156,107,177,113),cl((T-5000)/300),lambda c:min(c)>95)
+    if T>6150:
+      k=cl((T-6150)/300);h=int(44*k);show((149,84-h,186,86),1,lambda c:(c[2]>c[1]+62 and c[2]>120) or min(c)>180)
+    return shake(o,0,-1 if (T//100)%2 else 0) if T>6150 else o      # 笑的時候抖動
+  u=cl((T-7700)/700)                                      # 日蝕收回，真身現身
   o=pva.fr(T-4000)
   if u<1:
     r=235+(60-235)*ease(u);c=(C2[0],C2[1]);m,k,gl=disc(c,r,T,2)
     dk=ImageEnhance.Brightness(o).enhance(.12+.88*u**2);o=Image.composite(dk,o,m).convert('RGBA');o.alpha_composite(gl);o.alpha_composite(k);o=o.convert('RGB')
-  if 0<=T-6200<390:flash(o,C2,130,.55*(1-(T-6200)/390))
-  if T<6700:o=shake(o,random.Random(T).choice((-2,-1,1,2)) if T<6500 else random.Random(T).choice((-1,0,1)),0)
+  if 0<=T-8400<390:flash(o,C2,130,.55*(1-(T-8400)/390))
+  if T<8900:o=shake(o,random.Random(T).choice((-2,-1,1,2)) if T<8700 else random.Random(T).choice((-1,0,1)),0)
   return o
-if __name__=='__main__':
-  Ts=list(range(0,8900,100));F=[frame(T) for T in Ts]
-  Pm=Image.new('RGB',(W*2,H*2))
-  for i,T in enumerate((500,2700,5400,8000)):Pm.paste(F[T//100],((i%2)*W,(i//2)*H))
-  pal=Pm.quantize(220);G=[q.resize((W*3,H*3),0).quantize(palette=pal,dither=0) for q in F]
-  G[0].save('亞巴頓_變身預覽.gif',save_all=True,append_images=G[1:],duration=100,loop=0)
-  z=Image.new('RGB',(W*6,H*6))
-  for i,T in enumerate((2400,2800,3400,3800,4400,5400,5900,7000)):z.paste(F[T//100].resize((W*2,H*2),0),((i%3)*W*2,(i//3)*H*2))
-  z.save('zm.png')
+
+import os
+os.makedirs('fr',exist_ok=True)
+for i,T in enumerate(range(0,15000,100)):frame(T).resize((W*3,H*3),0).save(f'fr/{i:04d}.png')
