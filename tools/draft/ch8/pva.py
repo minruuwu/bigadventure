@@ -5,10 +5,12 @@ for q in((67,13),(34,29),(34,30),(57,97),(68,97),(62,101)):s.putpixel(q,(0,0,0,2
 print([s.getpixel((x,y)) for y in(30,31) for x in(60,61,73,74)])
 E0=s.getpixel((60,30))
 for x in(60,61,73,74):
-  for y in(30,31):s.putpixel((x,y),E0)                                                   # 兩眼都補滿 2x2
+  for y in(30,31):s.putpixel((x,y),(1,1,3,255))                                                   # 兩眼都補滿 2x2
 A_,B_,C_,D_=(27,20,35,255),(20,17,28,255),(19,12,27,255),(11,5,21,255)
 for y,row in {29:'CAAAAC',30:'CAAAAC',31:'CAAAAAC',32:'CAAAAAC',33:'CAAAAAAB',34:'BAAAAAAC',35:'BAAAAABC',36:'BBAABBBC',37:'BBBBBBCC',38:'BBBBCCCC'}.items():
   for i,c in enumerate(row):s.putpixel((64+i,y),dict(A=A_,B=B_,C=C_)[c])
+for x in(61,62,72,73):                                   # 兩眼各往中間 1 格
+  for y in(30,31):s.putpixel((x,y),E0)
 pass
 from pva_teeth import put
 s=put(s,sys.argv[1] if len(sys.argv)>1 else 'A')
@@ -195,7 +197,7 @@ def fr(t):
   glow(o,b.getchannel('A'),((3,1.1,200),))      # 身體後方壓暗，角和翅膀才分得開
   o.alpha_composite(ring(t,False));cr,lit=crown(t,f);o.alpha_composite(b)
   lm=ImageChops.multiply(lit,b.getchannel('A'));o.alpha_composite(Image.merge('RGBA',[Image.new('L',(W,H),c) for c in(170,96,255)]+[lm]));o.alpha_composite(ring(t,True));o.alpha_composite(cr)
-  for x in(60,61,73,74):
+  for x in(61,62,72,73):
     for y in(30,31):o.putpixel((x+OX,y+OY+f),(255,255,255,255))      # 眼睛永遠最亮
   return o.transpose(Image.FLIP_LEFT_RIGHT).convert('RGB')   # 整隻面朝左
 if __name__=='__main__':
