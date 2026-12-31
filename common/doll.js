@@ -119,7 +119,9 @@ function tinted(mask,key,col){var k=key+col;if(!TC[k]){var c=mk(N,N),x=c.getCont
    s = {skin,style,hair,eyes,outfit, weapon:{img,key,cut,ox,oy}|null, shield:{img,key}|null, halo:[colors], breath, outline} */
 var off=mk(N,N),octx=off.getContext('2d');
 function squash(img,d){octx.drawImage(img,0,CUTROW,40,40-CUTROW,PAD,PAD+CUTROW,40,40-CUTROW);if(CUTROW-d>0)octx.drawImage(img,0,0,40,CUTROW-d,PAD,PAD+d,40,CUTROW-d)}
-function frame(s,now){var sk=ix('skin',s.skin),sy2=ix('style',s.style),ey=ix('eyes',s.eyes),of=ix('outfit',s.outfit);var bare=s.bare&&!A.outfits[of];/* 衣服圖晚到：到了就穿上（bare 只在真的沒有這件衣服時才裸身） */if(!A.skins[sk])sk=0;if(!A.hairT[sy2])sy2=0;if(!A.eyes[ey])ey=0;if(!A.outfits[of])of=0;var d=s.breath===false?0:(function(){var u=now/PERIOD;u-=Math.floor(u);return Math.round(u<.5?2*u:2*(1-u))})(),closed=s.closed===true||(now%4000)<130,ol=s.outline!==false;
+/* redEyes：眼珠發紅（瘋狂狀態）；照眼睛圖層原本的位置換色，所以會跟著呼吸動、被瀏海蓋住的地方也照樣蓋住。最上面一排是睫毛，不換 */
+function redEye(im){if(im._red)return im._red;var c=mk(40,40),x=c.getContext('2d');x.drawImage(im,0,0);var o=x.getImageData(0,0,40,40),d=o.data,top=-1;for(var i=0;i<1600;i++){if(d[i*4+3]<10)continue;if(top<0)top=i/40|0;if((i/40|0)===top)continue;var L=d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11,w=L>190;d[i*4]=255;d[i*4+1]=w?176:34;d[i*4+2]=w?160:28}x.putImageData(o,0,0);return im._red=c}
+function frame(s,now){var sk=ix('skin',s.skin),sy2=ix('style',s.style),ey=ix('eyes',s.eyes),of=ix('outfit',s.outfit);var bare=s.bare&&!A.outfits[of];/* 衣服圖晚到：到了就穿上（bare 只在真的沒有這件衣服時才裸身） */if(!A.skins[sk])sk=0;if(!A.hairT[sy2])sy2=0;if(!A.eyes[ey])ey=0;if(!A.outfits[of])of=0;var d=s.breath===false?0:(function(){var u=now/PERIOD;u-=Math.floor(u);return Math.round(u<.5?2*u:2*(1-u))})(),closed=s.closed===true||!s.redEyes&&(now%4000)<130,ol=s.outline!==false;
  octx.clearRect(0,0,N,N);
  if(s.shadow!==false){octx.fillStyle='rgba(0,0,0,.38)';var sy=PAD;octx.fillRect(PAD+14,sy+34,7,1);octx.fillRect(PAD+12,sy+35,11,1);octx.fillRect(PAD+11,sy+36,13,1);octx.fillRect(PAD+10,sy+37,15,1);octx.fillRect(PAD+12,sy+38,11,1);} /* shadow:false = 離地時不畫腳下的影子（戰鬥裡跳起、浮空） */
  var w=s.weapon,pc=w&&w.img?pieces(w.img,w.key,w.cut,ol,true):null,w2=s.weapon2,pc2=w2&&w2.img?pieces(w2.img,w2.key,w2.cut,false,true):null/* weapon2：不描黑框的武器細節（弓弦、箭） */,sh=s.shield&&s.shield.img?pieces(s.shield.img,s.shield.key,0,ol,false):null;
@@ -129,12 +131,12 @@ function frame(s,now){var sk=ix('skin',s.skin),sy2=ix('style',s.style),ey=ix('ey
    octx.save();octx.beginPath();octx.rect(0,0,N,PAD+34);octx.clip();octx.drawImage(tinted(hm.w[L],hk+'|w'+L,col),0,d);octx.restore()} /* weapon halo stops at the feet line */
   octx.globalAlpha=1}
  /* NPC：背部 → 武器下半 → 身體 → 外觀 → 武器上半 → 眼睛 → 頭髮 → 盾（瑟琳只有身體＋眼睛兩層）；武器照斜切線前後分開 */
- if(s.npc){var nv=s.npc;if(nv.back)squash(nv.back,d);if(pc)octx.drawImage(pc.under,w.ox,w.oy+d);if(pc2)octx.drawImage(pc2.under,w2.ox,w2.oy+d);if(nv.body)squash(nv.body,d);if(nv.outfit)squash(nv.outfit,d);if(pc)octx.drawImage(pc.over,w.ox,w.oy+d);if(pc2)octx.drawImage(pc2.over,w2.ox,w2.oy+d);if(!closed&&nv.eyes)octx.drawImage(nv.eyes,PAD,PAD+d);if(nv.hair)octx.drawImage(nv.hair,PAD,PAD+d);if(sh)octx.drawImage(sh.under,0,d);return off}
+ if(s.npc){var nv=s.npc;if(nv.back)squash(nv.back,d);if(pc)octx.drawImage(pc.under,w.ox,w.oy+d);if(pc2)octx.drawImage(pc2.under,w2.ox,w2.oy+d);if(nv.body)squash(nv.body,d);if(nv.outfit)squash(nv.outfit,d);if(pc)octx.drawImage(pc.over,w.ox,w.oy+d);if(pc2)octx.drawImage(pc2.over,w2.ox,w2.oy+d);if(!closed&&nv.eyes)octx.drawImage(s.redEyes?redEye(nv.eyes):nv.eyes,PAD,PAD+d);if(nv.hair)octx.drawImage(nv.hair,PAD,PAD+d);if(sh)octx.drawImage(sh.under,0,d);return off}
  if(A.backs[of]&&!bare)squash(A.backs[of],d);
  if(pc)octx.drawImage(pc.under,w.ox,w.oy+d);
  squash(A.skins[sk],d);if(!bare)squash(A.outfits[of],d);
  if(pc)octx.drawImage(pc.over,w.ox,w.oy+d);
- if(!closed)octx.drawImage(A.eyes[ey],PAD,PAD+d);
+ if(!closed)octx.drawImage(s.redEyes?redEye(A.eyes[ey]):A.eyes[ey],PAD,PAD+d);
  octx.drawImage(A.hairT[sy2][s.hair],PAD,PAD+d);
  if(sh)octx.drawImage(sh.under,0,d);
  return off}
