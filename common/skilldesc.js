@@ -3,7 +3,7 @@
    SkillDesc.text(技能物件, st, hl, 狀態說明查詢函式) → 「對敵方單體（隨機）造成 150% 物理傷害……」 */
 (function (g) {
   'use strict';
-  var SKT = { enemy_single: '敵方單體', enemy_all: '敵方全體', self: '自身', ally_single: '我方單體', ally_any: '我方單體（可復活）', ally_all: '我方全體', ally_others: '其他隊友全體' };
+  var SKT = { enemy_single: '敵方單體', enemy_all: '敵方全體', self: '自身', ally_single: '我方單體', ally_any: '我方單體（可復活）', ally_all: '我方全體', ally_others: '其他隊友全體', ally_other_single: '同伴單體' };
   var SKP = { random: '隨機', lowest_hp: '生命力最低', prefer_without_status: '優先沒有此狀態者', prefer_with_debuff: '優先有減益者', random_each: '每一下各自隨機' };
   var SKEL = { rand4: '隨機屬性（冰火雷風）', fire: '火焰', frost: '冰霜', lightning: '雷電', wind: '疾風', nature: '自然', light: '光明', dark: '黑暗' };
   var SKHT = { target: '目標', self: '自身', ally_all: '我方全體', ally_others: '其他隊友全體', ally_single: '我方單體' };
@@ -35,7 +35,7 @@
     else if (sk.ty === 'heal' && r > 0) o = '恢復' + a + '魔法攻擊力 ' + pc(r) + ' 的生命'; else o = '對' + a + '施放';
     if (sk.gb) o += '，破盾 ' + sk.gb + ' 層'; if (sk.gp) o += '，無視防盾值（打有防盾值的敵人不會被減 80% 傷害，照樣扣層）'; /* 防盾值 */
     if (sk.sh) o += '，必定命中'; if (parseFloat(sk.cr)) o += '，暴擊率 +' + pc(sk.cr); if (parseFloat(sk.cd)) o += '，暴擊傷害 +' + pc(sk.cd);
-    if (st) { var sd = (stDesc && stDesc(st.n)) || sk.ds; o += '；' + (sk.ty === 'damage' && st.tg === 'self' ? '自身' : '') + (st.ch < 1 ? Math.round(st.ch * 100) + '% 機率' : '') + '附加「' + st.n + '」' + (st.turns === 'attack' ? '，持續到下次攻擊' : st.turns ? st.turns + ' 回合' : '') + (sd ? '：' + sd : '') }
+    if (st) { var sd = (stDesc && stDesc(st.n)) || sk.ds; o += '；' + (sk.ty === 'damage' && st.tg === 'self' ? '自身' : '') + (st.ch < 1 ? Math.round(st.ch * 100) + '% 機率' : '') + '附加「' + st.n + '」' + (st.turns === 'attack' ? '，持續到下次攻擊' : parseInt(st.turns, 10) >= 99 ? '' : st.turns ? st.turns + ' 回合' : '') + (sd ? '：' + sd : '') }
     else if (sk.ds) o += '；' + sk.ds;
     var hx = healTxt(hl); if (hx && !(sk.ds && !st && /恢復/.test(sk.ds))) o += '；' + hx;
     return o + '。';

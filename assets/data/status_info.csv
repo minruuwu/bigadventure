@@ -651,3 +651,18 @@ status_name,polarity,effect,value,base,element,dmg_type,status_desc
 蛛蝕,debuff,nature_res_rate,-0.05,,,,
 蛛蝕,debuff,dmg_taken_rate,0.02,,,,
 蛛蝕,debuff,stk,5,,,,
+虛空,buff,void_form,1,,,,身體藏進虛空：免疫物理傷害，受到的魔法傷害 ×3，照樣可以行動
+謊言,debuff,heal_flip,0.5,,,,受到治療時改為扣血（治療量的一半，最少留 1 滴），吸血沒有效果
+邪焰,debuff,dot,0.2,m_atk,fire,m,每回合造成施加者魔法攻擊力 20% 的火焰魔法傷害
+詭影,buff,shadow,2,,,,影子分身可以擋下 2 次單體攻擊；受到全體攻擊時分身直接消失，本尊照樣受傷
+處刑,debuff,exe_mark,1,,,,怪物的單體攻擊優先打他（嘲諷優先），受到的傷害 +10%
+處刑,debuff,dmg_taken_rate,0.1,,,,
+寵兒,buff,pet_link,0.5,,,,慾孽貴婦受到的傷害有 50% 轉到自己身上；自己造成的傷害有 20% 變成她的生命
+恩寵,buff,p_atk_rate,0.4,,,,物理、魔法攻擊力 +40%
+恩寵,buff,m_atk_rate,0.4,,,,
+疫病,debuff,plague,0.05,,nature,,每回合失去 5% 最大生命；回合結束時 50% 機率傳給一名還沒染病的隊友（2 回合）
+蛆噬,debuff,heal_taken_rate,-0.5,,,,受到的治療減半；同時中了謊言時只算謊言
+蛆噬,debuff,maggot,1,,,,
+暴食,buff,p_atk_rate,0.2,,,,每層物理攻擊力 +20%（最多 3 層），持續到戰鬥結束，無法驅散
+暴食,buff,stk,3,,,,
+暴食,buff,no_dispel,1,,,,
