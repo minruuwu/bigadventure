@@ -118,6 +118,32 @@ def fear(im):
     for ex,ey in [(255,34),(263,40),(268,47),(257,46),(265,55),(253,71),(262,73),(249,80),(257,80),(247,89),(259,97),(265,94),(259,107),(265,104),(258,117)]:
         eye(p,ex,ey);eye(p,571-ex,ey)
     return o
+def bone(im):
+    """第三張：誑詭拿掉骨盆改成一節一節的脊椎、清掉右手雜點，顏色對齊前兩張"""
+    o=im.copy();p=o.load()
+    M=(2,2,16);B=(25,21,26)
+    p[316,106]=B
+    for y in range(99,110):                        # 清掉骨盆，補回磚牆
+        for x in range(277,297):
+            if y>=107 and x<=287:continue
+            p[x,y]=M if y in(99,104,109) or (y<104 and x==286) or (y>104 and x in(281,291)) else B
+    H,A,C,D=(106,132,104),(93,117,93),(76,93,78),(45,56,53)
+    # 每一節：上緣 y、左邊 x、寬；中間亮、右邊暗，節與節之間留一格黑
+    for y,x,w in((99,284,6),(102,283,7),(105,282,7)):
+        for i in range(w):
+            p[x+i,y]=C if i in(0,w-1) else H if i<w//2 else A
+            if 0<i<w-1:p[x+i,y+1]=A if i<w//2 else D
+        for i in range(-1,w+1):
+            if p[x+i,y+2] in(M,B) or 0<=i<w:p[x+i,y+2]=(5,5,17)
+        for yy in(y,y+1):
+            for xx in(x-1,x+w):p[xx,yy]=(5,5,17)
+    mp={(106,132,104):(84,106,100),(93,117,93):(70,89,85),(85,106,86):(63,80,79),(76,93,78):(56,71,73),(66,81,70):(50,63,67),
+        (56,69,62):(42,50,57),(59,61,54):(42,50,57),(45,56,53):(34,40,50),(38,46,47):(28,37,46),(25,21,26):(18,17,26),
+        (34,25,32):(25,22,34),(70,45,45):(65,49,54),(82,52,51):(74,59,56),(93,63,57):(80,71,65),(60,46,44):(52,42,46),(90,224,174):(29,237,197)}
+    for y in range(o.height):
+        for x in range(o.width):p[x,y]=mp.get(p[x,y],p[x,y])
+    return o
 if __name__=='__main__':
     Image.open(D+'/statues_1_src.png').convert('RGB').save(D+'/statues_1.png')
     fear(jaw(Image.open(D+'/statues_2_src.png').convert('RGB'))).save(D+'/statues_2.png')
+    bone(Image.open(D+'/statues_3_src.png').convert('RGB')).save(D+'/statues_3.png')
