@@ -1,7 +1,7 @@
 from PIL import Image,ImageFilter,ImageChops
 import math,random,sys
-s=Image.open('abaddon_leg14.png').convert('RGBA')
-for q in((67,13),(34,29),(34,30),(57,97),(68,97),(62,101)):s.putpixel(q,(0,0,0,255))   # 補內部破洞
+s=Image.open('abaddon_leg30.png').convert('RGBA')
+for q in((67,13),(34,29),(34,30)):s.putpixel(q,(0,0,0,255))   # 補內部破洞
 print([s.getpixel((x,y)) for y in(30,31) for x in(60,61,73,74)])
 E0=s.getpixel((60,30))
 for x in(60,61,73,74):
@@ -58,7 +58,7 @@ lo=Image.new('RGBA',s.size);up=s.copy()
 for y in range(83,s.height):
   for x in range(s.width):
     if y>=107 or 35<=x<=90:lo.putpixel((x,y),s.getpixel((x,y)));up.putpixel((x,y),(0,0,0,0))
-W,H=348,208;OX,OY=114,70;CX=64;TT=6240;BG=(58,54,70,255)
+W,H=348,224;OX,OY=114,70;CX=64;TT=6240;BG=(58,54,70,255)
 def lerp(a,c,t):t=max(0,min(1,t));return tuple(int(a[i]+(c[i]-a[i])*t) for i in range(3))+(255,)
 # 翅膀中心＝胸口白面具 (68,58)；角度、捲曲照虛無騎士：角度, 長度, 捲曲, 相位, 
 MX,MY=58,58   # 整個往左 10 格
