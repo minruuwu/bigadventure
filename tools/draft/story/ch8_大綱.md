@@ -23,4 +23,4 @@
 
 ## 背景圖
 - 魔殿外：tools/draft/ch8/bg/demon_palace_gate.png（使用者 2026-12-31 選 B：石頭帶紫、天空紫紅；344×192，門裡的光改成跟戰鬥背景一樣的青綠色；調色腳本 ch8/mk_bg_purple.py，原圖 _src）。
-- 九座石像大廳：待使用者產圖，用同一套調色。
+- 九座石像大廳：tools/draft/ch8/bg/demon_palace_hall.png（使用者的圖調色對齊戰鬥背景，待確認；畫面看得到七座，另外兩座當作在鏡頭後面；腳本 ch8/mk_bg_hall.py，原圖 _src）。
