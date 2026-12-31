@@ -8,43 +8,6 @@ def lum(c):return c[0]*.3+c[1]*.59+c[2]*.11
 def tone(c):
     if lum(c)<14:return -1
     return min(range(len(T)),key=lambda i:abs(lum(T[i])-lum(c)))
-def feet(im):
-    o=im.copy();p=o.load();s=im.load()
-    # 清掉原本後面那隻暗腳
-    for y in range(125,143):
-        for x in range(171,195):
-            if x<178 and y>=138 or x>190 and y>=138 or 178<=x<=190 or y>=138:p[x,y]=BG
-    # 樣板：前面那隻腳（x155-170,y114-143）
-    leg=im.crop((155,117,171,144)).load()
-    def back(x0,w,y0,h,flip,dk):
-        for j in range(h):
-            for i in range(w):
-                u=int((i+.5)*16/w);u=15-u if flip else u;v=int((j+.5)*27/h);t=tone(leg[u,v])
-                x,y=x0+i,y0+j
-                if t<0:
-                    continue
-                if tone(leg[u,v])>=0 and lum(leg[u,v])>16:p[x,y]=T[max(0,t-dk)]
-    back(171,11,122,20,False,2);back(184,11,122,20,True,2)
-    # 前腳往右挪 2 格，左邊縫裡露出第六隻
-    for y in range(126,143):
-        for x in range(150,156):p[x,y]=BG
-    back(147,11,122,20,False,2)
-    for y in range(115,144):
-        for x in range(170,154,-1):
-            c=s[x,y]
-            if y<120 and x>168:continue
-            if lum(c)>16 or 156<x<169:p[x+2,y]=c
-    for y in range(114,144):      # 左腳蓋回最前面
-        for x in range(134,151):
-            if lum(s[x,y])>16:p[x,y]=s[x,y]
-    # 肚子下緣蓋回去
-    for y in range(114,126):
-        for x in range(171,196):p[x,y]=s[x,y]
-    # 台座上緣
-    for y in range(143,146):
-        for x in range(145,196):
-            if not(157<=x<=171 and y<145):p[x,y]=s[144,y] if y<143 else ((s[175,y]))
-    return o
 def eye(p,x,y):
     H=(84,106,100);M=T[5]
     for dy,row in enumerate(['.kkkkk.','kkHHHkk','kHkWkHk','kkMMMkk','.kkkkk.']):
@@ -109,5 +72,5 @@ def fear(im):
         eye(p,ex,ey);eye(p,571-ex,ey)
     return o
 if __name__=='__main__':
-    feet(Image.open(D+'/statues_1_src.png').convert('RGB')).save(D+'/statues_1.png')
+    Image.open(D+'/statues_1_src.png').convert('RGB').save(D+'/statues_1.png')
     fear(Image.open(D+'/statues_2_src.png').convert('RGB')).save(D+'/statues_2.png')
