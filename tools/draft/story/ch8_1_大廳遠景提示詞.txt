@@ -1,0 +1,22 @@
+Pixel art game background, landscape 16:9. Heavy pixel-art style: low resolution, clearly visible square pixels, limited palette, no smooth gradients, no anti-aliasing, not painterly. Muted, low-saturation, dark colours.
+
+Scene: wide establishing view inside a huge dark demon palace hall, seen from the entrance, one-point perspective looking straight down the hall. High gothic ribbed ceiling lost in darkness, dark reddish-brown stone arches and pillars with dark red runes, dark brick walls. A long dark red carpet runs from the bottom centre of the picture straight to the far end. Iron candelabras with small teal-green flames stand along both sides. The floor in the foreground is empty stone tiles.
+
+There are exactly nine stone statues, all old grey-green carved stone with cracks, each standing on a carved stone pedestal inside its own pointed-arch alcove. They are statues, not living creatures. Three along the left wall, three along the right wall, and three side by side at the far end in the centre. No statue stands on the carpet, no statue is cropped or overlapping another.
+
+Left wall, from near to far:
+1. A woman with the lower body of a giant spider.
+2. A very fat demon with four short thick legs, one horizontal horn on each side of the head, bone spikes on the back.
+3. A figure whose whole head is a split-open vertical mouth full of teeth, both open palms held beside the head with an eye in each palm, lower body made of twisted tentacles.
+
+Right wall, from near to far:
+4. A kneeling horned man covering his face with both hands, four more arms reaching up from his back.
+5. A giant coiled snake rearing up, a bearded demon face under its upper jaw, two long arms and many small hands growing from its body.
+6. A robed figure with no eyes, a cracked half-circle horn crown growing out of the upper half of its face, six feathered wings covered with eyes.
+
+Far end, centre, facing the viewer, clearly larger and taller than the six wall statues:
+7. Left: a muscular four-armed demon, the upper two hands each raising a battle axe, beast legs and a thick dragon tail.
+8. Middle, the tallest of all nine: a hooded angel with thick curled horns and a blank mask, spiked shoulder armour, long tattered robe, a large round stone eclipse disc with radiating spikes behind him.
+9. Right: a horned skeleton with four thin bone arms and bare skeletal wings, no pelvis and no legs, only one long spine curving down like a tail.
+
+No text, no people, no UI, no border, no watermark.
