@@ -22,5 +22,5 @@
 | 之八 | 之七之後 | 回帕拉迪村，艾德蒙的墓旁多一個雷納德的墓；同伴各自的去向 |
 
 ## 背景圖
-- 魔殿外：tools/draft/ch8/bg/demon_palace_gate.png（使用者 2026-12-31 選 B：石頭帶紫、天空紫紅；344×192，調色腳本 ch8/mk_bg_purple.py，原圖 _src）。
+- 魔殿外：tools/draft/ch8/bg/demon_palace_gate.png（使用者 2026-12-31 選 B：石頭帶紫、天空紫紅；344×192，門裡的光改成跟戰鬥背景一樣的青綠色；調色腳本 ch8/mk_bg_purple.py，原圖 _src）。
 - 九座石像大廳：待使用者產圖，用同一套調色。
