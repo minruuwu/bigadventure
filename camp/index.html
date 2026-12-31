@@ -118,7 +118,7 @@ h3{margin:2px 0 0;font-size:12px;font-weight:700;letter-spacing:.2em;color:var(-
 .tab[aria-selected="true"]{color:var(--accent);background:#34404d;box-shadow:inset 0 3px 0 var(--accent)}
 .tab[aria-selected="true"] canvas{filter:none}
 .dot{position:absolute;top:8px;right:calc(50% - 26px);width:8px;height:8px;background:var(--red);box-shadow:0 0 0 2px #080503}
-.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#120c08;--bd:#e0b84a;padding:6px 14px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:80;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#120c08;--bd:#e0b84a;padding:6px 14px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:95;white-space:nowrap}/* 要高過隊伍視窗（80）和布告欄（90） */
 .toast.on{opacity:1}
 
 .enrow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -407,7 +407,9 @@ html,body,*{touch-action:manipulation}
 <script src="../common/runevals.js?v=3"></script>
 <script src="../common/beastinfo.js?v=1"></script>
 <script src="../common/autocond.js?v=1"></script>
-<script src="party.js?v=42"></script>
+<script src="../common/autoskill.js?v=1"></script>
+<script src="../common/dragsort.js?v=1"></script>
+<script src="party.js?v=43"></script>
 <script>
 (function(){
 var OUT='#241610';
@@ -594,7 +596,7 @@ function num(n){return n.toLocaleString('en-US')}
 function atk(k,lv){var w=W[k];return {p:Math.round(w.phys*lv/100),m:Math.round(w.mag*lv/100)}}
 function totalPts(lv){return Math.floor(lv/5)}
 function usedPts(k){var p=ST[k].pts;return p[0]+p[1]+p[2]}
-function toast(t){var e=document.getElementById('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove('on')},1400)}
+function toast(t){var e=document.getElementById('toast');if(e.parentNode!==document.body)document.body.appendChild(e);/* 移到最外層，才不會被隊伍等視窗蓋住 */e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove('on')},1400)}
 function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 (function(){try{function tile(kind){var c=document.createElement('canvas');c.width=c.height=48;var x=c.getContext('2d');var seed=kind==='paper'?11:23;function rnd(){seed=(seed*9301+49297)%233280;return seed/233280}
   function dot(col,n){x.fillStyle=col;for(var i=0;i<n;i++)x.fillRect(Math.floor(rnd()*48),Math.floor(rnd()*48),1,1)}

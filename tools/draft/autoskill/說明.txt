@@ -1,0 +1,2 @@
+一鍵配置的模擬腳本（node）。正式規則在 common/autoskill.js；autoskill.js 是同規則的模擬草稿，cmp.js 比對兩邊結果一致，t3.js 比傷害，t4.js 比組隊勝率。
+腳本裡的 /tmp/as 路徑要先把這個資料夾複製過去再跑。
