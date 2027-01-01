@@ -7960,7 +7960,7 @@ IMGF.supwing_l='vfx/supwing_l.png?v=1';IMGF.mph_skull='vfx/mph_skull.png';['fire
 [['slash',5],['arrow',1],['missile',3],['thrust',1],['smash',1]].forEach(function(q){for(var k=0;k<8;k++)IMGF[q[0]+'_0'+k]='vfx/'+q[0]+'_0'+k+'.png?v='+q[1]});
 startBattle=lazyFn(startBattle);startLive=lazyFn(startLive);startTactics=lazyFn(startTactics);resume=lazyFn(resume);vtStart=lazyFn(vtStart);/* 開戰前等戰鬥用的圖載完 */
 var IMG={};
-['fy_body','fy_eyes','gf_body','gf_mouth','dz_body','dz_eyes','kg_body','kg_eyes','kg_orb','kg_orb_g','tt_fr','hh_fr','jh_fr','ym_fr','xw_fr','vslime_fr','veclipse_fr','baal_fr'].forEach(function(k){IMGF[k]='monsters/ch8_'+k+'.png'});IMGF.veclipse_fr='monsters/ch8_veclipse_fr_v2.png';/* 十字焰縮短版 *//* 第八章深淵魔殿的怪物 */
+['fy_body','fy_eyes','gf_body','gf_mouth','dz_body','dz_eyes','kg_body','kg_eyes','kg_orb','kg_orb_g','tt_fr','hh_fr','jh_fr','ym_fr','xw_fr','vslime_fr','veclipse_fr','baal_fr'].forEach(function(k){IMGF[k]='monsters/ch8_'+k+'.png'});IMGF.veclipse_fr='monsters/ch8_veclipse_fr_v2.png';IMGF.xw_fr='monsters/ch8_xw_fr_v2.png';/* 補上劍刃上緣 *//* 十字焰縮短版 *//* 第八章深淵魔殿的怪物 */
 function loadImgs(){var ks=Object.keys(IMGF);return Promise.all(ks.map(function(k){return loadPx(BASE+IMGF[k])})).then(function(a){ks.forEach(function(k,i){IMG[k]=a[i]});return IMG})}
 /* 戰鬥用的圖（怪物、特效，約 390 張）不擋地圖：地圖先出來，圖在背景載；要開戰時才等它載完 */
 var IMGOK=false,IMGP=null;
