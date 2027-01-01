@@ -228,7 +228,7 @@ html:has(.back:not([hidden])),html:has(.back:not([hidden])) body{overflow:hidden
 <div id="loading">載入中…</div>
 <script src="../common/paper.js?v=6"></script>
 <script src="../common/doll.js?v=35"></script>
-<script src="../common/npc.js?v=18"></script>
+<script src="../common/npc.js?v=19"></script>
 <script src="../common/wall.js?v=1"></script>
 <script src="../common/nav.js?v=30"></script>
 <script src="../common/skilldesc.js?v=9"></script>
@@ -480,9 +480,9 @@ var PPLR=null;function pplReady(){return PPLR||(PPLR=window.NPC?NPC.load(BASE,V)
 setTimeout(function(){try{pplReady()}catch(e){}},600);/* 進記事頁就先在背景載入人物資料和圖，點開「人物」時就不用等 */
 function pplKn(n){return !n.nameAt||!ME||demo||pplSt(n.nameAt)||!!((ME.npcs||{})[n.id]||{}).on}/* 名字揭曉前（name_at 的劇情還沒看）顯示 ？？？，也不顯示職業和武器 */
 function pplGrid(s){s.appendChild(el('h2',null,'人物圖鑑'));s.appendChild(el('p','sub','劇情裡遇到的人物。點進去看介紹；可以入隊的同伴另外列出武器、成長和全部技能。'));
-  var g=el('div','pplg'),g2=el('div','pplg');s.appendChild(el('div','k2','同伴'));s.appendChild(g);s.appendChild(el('div','k2','劇情人物'));s.appendChild(g2);var rb=el('button','pplbk','同伴規則（入隊、等級、技能、符文）→');rb.type='button';rb.addEventListener('click',function(){openDoc('npc')});s.appendChild(rb);
+  var g=el('div','pplg'),g2=el('div','pplg'),g3=el('div','pplg');s.appendChild(el('div','k2','同伴'));s.appendChild(g);s.appendChild(el('div','k2','劇情人物'));s.appendChild(g2);s.appendChild(el('div','k2','深淵魔神'));s.appendChild(g3);var rb=el('button','pplbk','同伴規則（入隊、等級、技能、符文）→');rb.type='button';rb.addEventListener('click',function(){openDoc('npc')});s.appendChild(rb);
   pplReady().then(function(){(window.NPC?NPC.list():[]).forEach(function(n){if(/^npc_mob/.test(n.id))return;/* 路人頭像不列入人物 */var ok=pplSeen(n),b=el('button');b.type='button';b.appendChild(pplHead(n.id,!ok));var kn=ok&&pplKn(n);b.appendChild(el('span',null,kn?n.name:'？？？'));if(kn&&pplJob(n)){var jb=el('small','pjob');if(n.battle)jb.appendChild(pplIcon(n.id));jb.appendChild(document.createTextNode(pplJob(n)));b.appendChild(jb)}
-    if(ok)b.addEventListener('click',function(){openSheet(function(s2){pplOne(s2,n.id)})});else b.disabled=true;(n.battle?g:g2).appendChild(b)})})}
+    if(ok)b.addEventListener('click',function(){openSheet(function(s2){pplOne(s2,n.id)})});else b.disabled=true;(n.battle?g:n.grp==='demon'?g3:g2).appendChild(b)})})}
 var PPLST={p_atk:'物理攻擊力',m_atk:'魔法攻擊力',crit_rate:'暴擊率',crit_damage_rate:'暴擊傷害',p_reduce_rate:'物理減傷',m_reduce_rate:'魔法減傷',p_damage_rate:'物理增傷',m_damage_rate:'魔法增傷',hp:'生命',fire_res_rate:'火焰抗性',frost_res_rate:'冰霜抗性',lightning_res_rate:'雷電抗性',wind_res_rate:'疾風抗性',nature_res_rate:'自然抗性',light_res_rate:'光明抗性',dark_res_rate:'黑暗抗性'};
 function pplPct(v){return (v>0?'+':'')+(Math.round(v*1000)/10)+'%'}
 function pplOne(s,id){var n=NPC.get(id);if(!n)return;var sh0=s;setTimeout(function(){sh0.scrollTop=0},0);/* 從格子點進來：捲回最上面 */var KN=pplKn(n);s.appendChild(el('h2',null,KN?n.name:'？？？'));s.appendChild(pplBack());if(KN&&pplJob(n)){var jp=el('p','sub pjob');if(n.battle)jp.appendChild(pplIcon(n.id));jp.appendChild(document.createTextNode(pplJob(n)));s.appendChild(jp)}
