@@ -2,21 +2,15 @@
 import math,random
 from PIL import Image
 import web
+from rig import wings
 F=48;W,H=220,228;BX,BY=web.BX,web.BY;GY=212
-back,front=web.back,web.front;bw,bh=front.size
+back=Image.open('/tmp/ar/arachne_abd.png').convert('RGBA');front=Image.open('/tmp/ar/arachne_girl.png').convert('RGBA');bw,bh=front.size
 SEG=[(8,23,104),(25,35,106),(42,50,105),(72,81,109),(90,99,107),(103,112,106)];LEG=[(a+18,b+22,y+10) for a,b,y in SEG]
-JL,JR=57,101
 px={(x,y):front.getpixel((x,y)) for x in range(bw) for y in range(bh) if front.getpixel((x,y))[3]}
-wing=lambda x,y:-1 if x<JL and y<=76 else 1 if x>JR and y<=88 and not(x<=111 and y>=61) else 0
 S=lambda p,o=0:math.sin(2*math.pi*(p+o))
 def girl(p):
     o=Image.new('RGBA',(bw,bh+8));b=1 if S(p,-.12)>.2 else 0                # 呼吸：上半身起伏 1 格
-    f=S(p,-.18);late=[]
     for (x,y),c in px.items():
-        w=wing(x,y)
-        if w:
-            d=(JL-x)/38 if w<0 else (x-JR)/55
-            late.append((x,y-round(3.4*f*d)-b,c));continue
         dx=0
         for i,(a,z,ys) in enumerate(LEG):
             if a<=x<=z and y>ys:dx=round(2.4*S(p,-.3-.07*i)*((y-ys)/24)**1.3)   # 腳離地後微微擺
@@ -24,9 +18,26 @@ def girl(p):
             if y==91 and b:o.putpixel((x,y+4),c)
             o.putpixel((x,y-b+4),c)
         else:o.putpixel((x+dx,y+4),c)
-    for x,y,c in late:
-        if 0<=y+4<bh+8:o.putpixel((x,y+4),c)
     return o,b
+def openness(p,n):                                                 # 慢慢張開→停一下→收回；上面的骨頭先動
+    q=(p-.03*n-.02)%1;e=lambda z:z*z*z*(z*(6*z-15)+10)
+    return e(q/.36) if q<.36 else 1+.035*math.sin((q-.36)/.2*2*math.pi) if q<.56 else 1-e((q-.56)/.36) if q<.92 else 0
+def flame(o,hx,hy,p,R,H_,sd):                                      # 手上的紫色氣焰：三條火舌往上捲，底部包住手
+    for y in range(hy-H_-3,hy+7):
+        for x in range(hx-R-7,hx+R+8):
+            v=(hy+4-y)/H_;best=0
+            if v<0:continue
+            for i,(ox,hh,ww) in enumerate(((0,1,1),(-.55,.72,.62),(.58,.62,.6))):
+                h=hh*(.84+.16*math.sin(2*math.pi*(3*p+i*.37+sd)));z=v/h
+                if z>=1:continue
+                cx=hx+ox*R*(1-.35*z)+math.sin(2*math.pi*(4*p+i*.31+sd)-z*5.2)*3.1*z
+                w=R*ww*(1-z)**.8*(.55+1.25*min(1,z*3.2+.25)*(1-.45*z))*.85*min(1,(v/.2+.02))**.55
+                best=max(best,(1-abs(x-cx)/max(.5,w))*(1-.5*z)*(.55+.45*min(1,v/.3)))
+            if best>.02:
+                c,a=((250,228,255),.96) if best>.62 else ((206,130,255),.9) if best>.38 else ((140,62,220),.78) if best>.17 else ((82,32,150),.55)
+                over(o,x,y,c,a)
+    for i in range(5):                                            # 從火焰飛出去的火星
+        u=(2*p+i/5+sd)%1;over(o,hx+round((i-2)*R*.45+3*math.sin(6*u+i)),hy-round(6+u*(H_+10)),(226,170,255),(1-u)*.95*min(1,u*5))
 rnd=random.Random(9);MOTE=[(rnd.randint(40,178),rnd.random(),rnd.randint(30,80),rnd.choice((1,1,2))) for _ in range(26)]
 def over(o,x,y,c,a):
     if 0<=x<W and 0<=y<H and a>0:
@@ -47,7 +58,12 @@ def frame(k):
                 g=max(0,S(2*p,-(x-60)/70));ab.putpixel((x,y),tuple(int(c[i]+((214,140,255)[i]-c[i])*(.2+.7*g)) for i in range(3))+(255,))
     l2=round(1.4*S(p,-.2))
     lay.alpha_composite(ab.crop((0,0,104,bh)),(BX,BY-fl));lay.alpha_composite(ab,(BX,BY-fl-l2))
-    g,b=girl(p);body=Image.new('RGBA',(W,H));body.alpha_composite(g,(BX,BY-4-fl))
+    g,b=girl(p);body=Image.new('RGBA',(W,H));gl=g;sh=Image.new('RGBA',(W,H))
+    for D in wings(lambda n:openness(p,n)):
+        for (x,y),c in D.items():
+            x+=BX+20;y+=BY+13-fl-b
+            if 0<=x<W and 0<=y<H:sh.putpixel((x,y),c)
+    body.alpha_composite(sh);body.alpha_composite(gl,(BX,BY-4-fl))
     # 光暈：沿著人和腹部的外緣
     sil={(x,y) for x in range(W) for y in range(H) if body.getpixel((x,y))[3] or lay.getpixel((x,y))[3]}
     full=o;full.alpha_composite(lay)
@@ -58,7 +74,9 @@ def frame(k):
         new={(x+i,y+j) for x,y in ring for i,j in((1,0),(-1,0),(0,1),(0,-1))}-ring
         for x,y in new:over(full,x,y,c,a*(.62+.38*pu))
         ring=ring|new
-    full.alpha_composite(body)
+    full.alpha_composite(sh)
+    flame(full,BX+41,BY+86-fl-b,p,10,34,.0);flame(full,BX+106,BY+71-fl-b,p,10,36,.45)
+    full.alpha_composite(gl,(BX,BY-4-fl))
     ey=BY-fl-b;blink=k in(30,31,32)
     for x0 in(69,76):
         if blink:
@@ -89,4 +107,4 @@ if __name__=='__main__':
     pal=Image.new('P',(1,1));pal.putpalette(q)
     gs=[f.quantize(palette=pal,dither=0).resize((W*4,H*4),0) for f in fs];fs=[g.convert('RGB') for g in gs]
     gs[0].save('/tmp/ar/艾瑞絲涅_漂浮.gif',save_all=True,append_images=gs[1:],duration=90,loop=0,optimize=False)
-    s=Image.new('RGB',(W*8,H*4));s.paste(fs[13],(0,0));s.paste(fs[37],(W*4,0));s.save('/tmp/ar/live.png')
+    s=Image.new('RGB',(W*8,H*8));[s.paste(fs[k],(i%2*W*4,i//2*H*4)) for i,k in enumerate((0,9,14,22))];s.save('/tmp/ar/live.png')
