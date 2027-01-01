@@ -7,7 +7,7 @@ b=mk(.7);N='../../../../assets/npc/'
 eyes=Image.new('RGBA',(80,80));E=[(32,27),(37,27),(38,27)]
 for p in E:eyes.putpixel(p,b.getpixel(p))
 for p in E:b.putpixel(p,(70,14,22,255))
-b=b.transpose(0);eyes=eyes.transpose(0);bb=b.getbbox();c=(21,19,61,59)
+b=b.transpose(0);eyes=eyes.transpose(0);bb=b.getbbox();c=(22,18,62,58)
 for n,im in(('body',b),('eyes',eyes)):
     im.crop(bb).save(N+f'baal_big_{n}.png',optimize=True);im.crop(c).save(N+f'baal_{n}.png',optimize=True)
 print(bb)
