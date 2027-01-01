@@ -107,6 +107,9 @@ for x in range(W):
                         if 0<=n[0]<W and 0<=n[1]<H and n not in seen and Q[n][3]:seen.add(n);q.append(n)
             if len(q)<20:
                 for c in q:Q[c]=(0,0,0,0)
+# 主眼改成紅色：上亮下深，兩眼同一套
+for x0 in(69,76):
+    for (i,j),c in {(0,0):(255,112,104),(1,0):(214,18,46),(0,1):(236,26,52),(1,1):(132,6,34)}.items():out.putpixel((x0+i,51+j),c+(255,))
 print(out.size,out.getbbox());out.save('/tmp/ar/arachne2.png')
 # 圖層：腹部在光陣後面，其他在前面
 base=Image.new('RGBA',(W,H))
