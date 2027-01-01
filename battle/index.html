@@ -249,7 +249,7 @@ html,body,*{touch-action:manipulation}
 </div>
 <script src="../common/doll.js?v=37"></script>
 <script src="../common/npc.js?v=20"></script>
-<script src="../common/paper.js?v=6"></script><script src="../common/story.js?v=25"></script>
+<script src="../common/paper.js?v=6"></script><script src="../common/story.js?v=26"></script>
 <script src="../common/music.js?v=24"></script>
 <script src="../common/sfx.js?v=16"></script>
 <script src="../common/aura.js?v=14"></script>
@@ -404,7 +404,7 @@ function vForm(ms){if(!ms.some(function(m){return m.k==='valhalla'}))return null
 var AFO={baoren:0,yanmeng:.5,kuanggui:1,guifu:2,huihen:2.4,jihen:2.7,fuyi:3,taotie:4,vslime:5},AFS={3:[[140,6],[112,3],[122,36]],4:[[143,4],[111,2],[137,36],[98,34]],5:[[143,2],[111,0],[139,24],[100,20],[122,40]]};
 function aForm(ms){if(ms.length<3||!ms.some(function(m){return AFO[m.k]!=null})||!ms.every(function(m){return AFO[m.k]!=null}))return null;var S=AFS[Math.min(5,ms.length)],o=ms.map(function(m,i){return i}).sort(function(a,b){return AFO[ms[a].k]-AFO[ms[b].k]||a-b}),r=[];o.forEach(function(i,n){r[i]=S[Math.min(n,S.length-1)];if(n===1&&ms[i].k==='vslime')r[i]=[88,8]/* 史萊姆排到後排時往左站，免得被大隻的整個蓋住 */});return r}
 /* 巴爾：站正後方，護衛站前排；倒下的空出來給召喚來的用 */
-function blForm(ms,mko){if(!ms.some(function(m){return m.k==='baal'}))return null;var S=[[86,36],[145,40],[116,45]],occ=[-1,-1,-1];return ms.map(function(m,i){if(m.k==='baal')return[122,12];var a=m.at||0,j=0,b=-1;for(var n=0;n<3;n++){if(occ[n]<=a){b=n;break}if(occ[n]<occ[j])j=n}if(b<0)b=j;occ[b]=mko&&mko[i]!=null?mko[i]+300:1e12;return S[b]})}
+function blForm(ms,mko){if(!ms.some(function(m){return m.k==='baal'}))return null;var S=[[86,36],[145,40],[116,45]],occ=[-1,-1,-1];return ms.map(function(m,i){if(m.k==='baal')return[136,12];var a=m.at||0,j=0,b=-1;for(var n=0;n<3;n++){if(occ[n]<=a){b=n;break}if(occ[n]<occ[j])j=n}if(b<0)b=j;occ[b]=mko&&mko[i]!=null?mko[i]+300:1e12;return S[b]})}
 function oForm(ms){if(!ms.some(function(m){return m.k==='orc'&&m.boss}))return null;var so=0;return ms.map(function(m){return m.k==='orc'?[142,12]:m.k==='orcs'?(so++?[94,30]:[100,4]):m.k==='gobw'?[130,38]:[112,20]})}
 function mslots(ms){var vf=blForm(ms)||vForm(ms)||oForm(ms)||aForm(ms);if(vf)return vf;var n=Math.max(1,Math.min(5,ms.length)),bi=-1;ms.forEach(function(m,i){if(m.boss&&bi<0)bi=i});
   if(bi<0)return ms.map(function(m,i){return MFORM[n][Math.min(i,n-1)]});var F=BIGD[ms[bi].k]?DFORM:BFORM,q=1;return ms.map(function(m,i){return i===bi?(BDX[m.k]?[F[n][0][0]+BDX[m.k],F[n][0][1]]:F[n][0]):F[n][Math.min(q++,n-1)]})}
@@ -465,7 +465,7 @@ function build(){
   crew().forEach(function(p,i){var sh=el('div','sh'),c=document.createElement('canvas');c.width=c.height=48;c.className='sp';
     var hb=el('div','hpb');hb.appendChild(el('i'));party.push({i:i,f:c,sh:sh,hb:hb,ph:Math.random()*2000,look:look(p),far:['杖','書','弓'].indexOf(p.weapon)>=0,au:window.Aura?Aura.ids(p):[]});frame.appendChild(sh);frame.appendChild(c);frame.appendChild(hb);els.push(sh,c,hb)});
   if(!B)return;var sl=mslots(B.mons);
-  B.mons.forEach(function(m,i){if(m.slot)sl[i]=m.slot;var o={k:m.k,au:m.au||(VFXT&&m.k==='osiris'?['skill197']:VFXT&&m.k==='u2dragon'?['skill313']:VFXT&&m.k==='leoric'?['skill344']:[]),at:m.at,sc:mscale(m.k,m.boss)*(m.k!=='baal'&&B.mons.some(function(q){return q.k==='baal'})?.82:1)/* 巴爾的護衛縮小一點，免得蓋住他 */,f:img(''),sh:el('div','sh'),hb:el('div','hpb m'),x:sl[i][0],dy:sl[i][1],ph:Math.random()*900};if(m.boss&&BXOFF[m.k])o.x+=BXOFF[m.k];/* 這幾隻王太寬，往左挪，免得右邊的頭／翅膀被畫面切掉 */var hw=msz(m.k)[0]*o.sc/2;if(!BIGD[m.k]&&o.x+hw>UW-1)o.x=UW-1-hw;/* 太大隻的往左收，免得超出畫面；龍故意站後面，尾巴被切掉沒關係 */o.hb.appendChild(el('i'));o.fx=document.createElement('canvas');o.fx.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none';o.fxx=o.fx.getContext('2d');/* 這隻怪自己的待機特效層：跟怪物同深度，前排的怪會擋住後排的口水、鼻息 */
+  B.mons.forEach(function(m,i){if(m.slot)sl[i]=m.slot;var o={k:m.k,au:m.au||(VFXT&&m.k==='osiris'?['skill197']:VFXT&&m.k==='u2dragon'?['skill313']:VFXT&&m.k==='leoric'?['skill344']:[]),at:m.at,sc:mscale(m.k,m.boss)*(m.k!=='baal'&&B.mons.some(function(q){return q.k==='baal'})?.82:1)/* 巴爾的護衛縮小一點，免得蓋住他 */,f:img(''),sh:el('div','sh'),hb:el('div','hpb m'),x:sl[i][0],dy:sl[i][1],ph:Math.random()*900};if(m.boss&&BXOFF[m.k])o.x+=BXOFF[m.k];/* 這幾隻王太寬，往左挪，免得右邊的頭／翅膀被畫面切掉 */var hw=msz(m.k)[0]*o.sc/2;var ovr=m.k==='baal'?13:0;if(!BIGD[m.k]&&o.x+hw>UW-1+ovr)o.x=UW-1-hw+ovr;/* 巴爾：往右站，右邊稍微超出畫面，左半身才不會被指令選單蓋住 *//* 太大隻的往左收，免得超出畫面；龍故意站後面，尾巴被切掉沒關係 */o.hb.appendChild(el('i'));o.fx=document.createElement('canvas');o.fx.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none';o.fxx=o.fx.getContext('2d');/* 這隻怪自己的待機特效層：跟怪物同深度，前排的怪會擋住後排的口水、鼻息 */
   frame.appendChild(o.sh);frame.appendChild(o.f);frame.appendChild(o.fx);frame.appendChild(o.hb);els.push(o.sh,o.f,o.fx,o.hb);mons.push(o)});
 }
 /* 怪物畫面倍率（戰棋也用，維持跟人物的相對大小） */

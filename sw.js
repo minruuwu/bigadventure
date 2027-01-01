@@ -55,6 +55,11 @@ self.addEventListener('fetch', function (ev) {
         }).catch(function () { });
         return r;
       });
+      /* 程式換了版本號（?v=）：快取裡只有沒帶參數的舊版，先等網路抓新版，3 秒沒回應或離線才用舊的；不然頁面是新的、程式是舊的，新劇情演出會不見 */
+      if (old && fbk && /\.js$/.test(u.pathname) && /[?&]v=/.test(u.search)) {
+        var keep = old.clone(); ev.waitUntil(net.catch(function () { }));
+        return Promise.race([net.then(function (r) { return r && r.status === 200 ? r : keep }).catch(function () { return keep }), new Promise(function (res) { setTimeout(function () { res(keep) }, 3000) })]);
+      }
       if (old) { ev.waitUntil(net.catch(function () { })); return old }
       return net;
     });

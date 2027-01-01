@@ -120,7 +120,7 @@ function run(o,doc,IMG,WHO){WHO=WHO||{};return new Promise(function(done){
   x.putImageData(img,0,0);
   for(var j=0;j<6;j++){var tw=Math.max(0,Math.sin(tt*2+j*1.7));if(tw<.3)continue;var h1=Math.sin((j+2)*127.1)*43758.5453,h2=Math.sin((j+9)*127.1)*43758.5453,px=Math.floor((h1-Math.floor(h1))*N),py=Math.floor((h2-Math.floor(h2))*N);if(sd(px-C,py-C,R)<1.3)continue;x.fillStyle=j%2?'rgba(170,255,240,'+tw+')':'rgba(255,255,255,'+tw+')';x.fillRect(px,py,1,1)}}/* 周圍忽亮忽滅的小星點 */
   function drawPortal(t,a){starGate(ptx,60,t/1000);var cy=Math.round(SH*.4),px=Math.round(SW/2-60),py=cy-60;var gr=cx.createRadialGradient(SW/2,cy,4,SW/2,cy,95);gr.addColorStop(0,'rgba(200,150,255,'+(.5*a)+')');gr.addColorStop(.5,'rgba(130,60,220,'+(.22*a)+')');gr.addColorStop(1,'rgba(90,30,180,0)');cx.fillStyle=gr;cx.fillRect(SW/2-100,cy-100,200,200);/* 房間裡的紫光 */cx.save();cx.globalAlpha=a;cx.imageSmoothingEnabled=false;cx.drawImage(PTC,px,py,120,120);cx.restore()}
-  function portrait(ctx,lk,t,flip){ctx.clearRect(0,0,32,32);if(!lk||!g.Doll)return;Doll.draw(f48,lk,t);ctx.save();if(flip){ctx.translate(32,0);ctx.scale(-1,1)}ctx.drawImage(f48,8,4,32,32,0,0,32,32);ctx.restore()}
+  function portrait(ctx,lk,t,flip,wd){ctx.clearRect(0,0,32,32);if(!lk||!g.Doll)return;Doll.draw(f48,lk,t);ctx.save();if(flip){ctx.translate(32,0);ctx.scale(-1,1)}if(wd)ctx.drawImage(f48,8+wd[0],4,32-wd[0]-wd[1],32,0,0,32-wd[0]-wd[1],32);else ctx.drawImage(f48,8,4,32,32,0,0,32,32);ctx.restore()}/* wd：[往外側移幾格, 內側少畫幾格] */
   var heroLook=o.hero?Object.assign({},o.hero,{weapon:null,shield:null,halo:[]}):null,npcLook={};
   function lookOf(id){if(!(id in npcLook))npcLook[id]=g.NPC?NPC.look(id,/^npc_mob/.test(id)?true:false):null/* 路人（npc_mob_…）連手上的東西一起畫，例如衛兵的長矛 */;return npcLook[id]}
   var SL={L:null,R:null},slT={L:0,R:0},tick=0;/* 對話頭像左右兩格：主角固定左邊；其他人誰說話誰上，換掉比較久沒說話的那格 */
@@ -130,7 +130,7 @@ function run(o,doc,IMG,WHO){WHO=WHO||{};return new Promise(function(done){
     rx.clearRect(0,DY,RW,RH);var cr=w.crop||[0,0,w.im.width,w.im.height];rx.save();if(w.ghost){var gt=t/1000,ga=.62+.2*Math.sin(gt*1.7)+.08*Math.sin(gt*4.3),gc=gt%5.3;if(gc<.5)ga-=.4*Math.sin(gc/.5*Math.PI);rx.globalAlpha=Math.max(.18,Math.min(.9,ga))}/* who.ghost：亡魂若隱若現 */if(flip){rx.translate(RW,0);rx.scale(-1,1)}if(w.aura){var ap=.6+.4*Math.sin(t/420);rx.shadowColor='rgba(230,24,36,'+(.65+.35*ap)+')';rx.shadowBlur=1.5+ap*2;dBr(rx,IM,cr,RW,RH,DY,BR);rx.shadowBlur=0}/* who.aura：被附身——輪廓一圈脈動的紅光 */dBr(rx,IM,cr,RW,RH,DY,BR);if(w.aura){for(var mi=0;mi<9;mi++){var ph=((t/2600)+mi*.113)%1,sx=Math.sin(mi*12.9898)*43758.5453;sx=sx-Math.floor(sx);var mx=Math.round(RW*(.22+sx*.56)+Math.sin(t/700+mi)*1.5),my=Math.round(RW*(1-ph*1.05)),ma=Math.sin(ph*Math.PI)*.55;rx.fillStyle=(mi%3?'rgba(70,24,58,':'rgba(20,6,16,')+(ma*1.4).toFixed(2)+')';rx.fillRect(mx,my,1+(mi%2),1+(mi%3===0?1:0))}}/* 黑氣：小黑點從下往上緩緩飄 */if(w.eim){var bk=(t+700)%3600<130;if(!bk){var gl=w.glow;if(gl){var pu=.55+.45*Math.sin(t/650);rx.shadowColor=gl;rx.shadowBlur=2+pu*3;rx.globalAlpha=.75+.25*pu}dBr(rx,w.eim,cr,RW,RH,DY,BR);rx.shadowBlur=0;rx.globalAlpha=1}}rx.restore()}
   function occDraw(c,ctx,occ,t,left){if(!occ){fit(c,ctx,32);ctx.clearRect(0,0,32,32);return}
     if(WHO[occ]){var w=WHO[occ];drawWho(c,ctx,w,t,left?!w.flip:!!w.flip);return}/* who 的 flip 是照右邊設計的，站左邊時反過來 */
-    fit(c,ctx,32);if(occ==='P')portrait(ctx,heroLook,t+400,false);else portrait(ctx,lookOf(occ),t+700,!left)}
+    fit(c,ctx,32);if(occ==='P')portrait(ctx,heroLook,t+400,false);else portrait(ctx,lookOf(occ),t+700,!left,WIDE[occ])}
   function loop(t){if(!alive)return;if(!root.hidden){draw(t);occDraw(pL,lx,SL.L,t,true);occDraw(pR,rx,SL.R,t,false)}requestAnimationFrame(loop)}
   requestAnimationFrame(loop);
   /* 播放 */
@@ -146,7 +146,7 @@ function run(o,doc,IMG,WHO){WHO=WHO||{};return new Promise(function(done){
       if(best<n){for(var k=best;k>i+Math.floor((best-i)*.45);k--){if('。！？，、…；：」—'.indexOf(text[k-1])>=0){best=k;break}}}
       out.push((q&&i===0?'「':'')+text.slice(i,best)+(q&&best===n?'」':''));i=best}
     return out.length?out:['']}
-  var WIDE={npc_baal:1};
+  var WIDE={npc_baal:[2,2]};
   function speaker(sp,text,side,nm){var narrM=sp==='N';dw.classList.toggle('narr',narrM);
     who.textContent=nm?nm:sp==='P'?NM:isNpc(sp)?NPC.get(sp).name:narrM?'':sp;/* say 的第 4 欄 {name:'…'}：換顯示的名字（例如路人共用的村民頭像） */
     var act=null,pic=sp==='P'||!!WHO[sp]||isNpc(sp);
@@ -154,7 +154,7 @@ function run(o,doc,IMG,WHO){WHO=WHO||{};return new Promise(function(done){
       else if(pic){if(side==='L'||side==='R'){var ot=side==='L'?'R':'L';if(SL[ot]===sp)SL[ot]=null;SL[side]=sp;act=side}/* say 的第 4 欄 {side:'L'|'R'}：手動指定左右 */
         else if(SL.L===sp)act='L';else if(SL.R===sp)act='R';else{act=!SL.R?'R':!SL.L?'L':(slT.L<=slT.R?'L':'R');SL[act]=sp}}
       else act='R';if(pic)slT[act]=++tick}
-    dw.classList.toggle('noL',!SL.L);dw.classList.toggle('noR',!SL.R);bx.classList.toggle('r',act==='R');bx.style.paddingLeft=!narrM&&WIDE[SL.L]?'114px':'';bx.style.paddingRight=!narrM&&WIDE[SL.R]?'114px':'';nx.style.right=!narrM&&WIDE[SL.R]?'116px':'';who.style.paddingRight=act==='R'&&WIDE[SL.R]?'4px':'';pend=paginate(text,!narrM);line.textContent=pend.shift();/* 頭像特別寬的（巴爾）：文字多讓一點，不會被蓋住 */
+    dw.classList.toggle('noL',!SL.L);dw.classList.toggle('noR',!SL.R);bx.classList.toggle('r',act==='R');bx.style.paddingLeft=!narrM&&WIDE[SL.L]?'100px':'';bx.style.paddingRight=!narrM&&WIDE[SL.R]?'100px':'';nx.style.right=!narrM&&WIDE[SL.R]?'102px':!narrM&&WIDE[SL.L]?'74px':'';who.style.paddingRight=act==='R'&&WIDE[SL.R]?'4px':'';pend=paginate(text,!narrM);line.textContent=pend.shift();/* 頭像特別寬的（巴爾）：文字多讓一點，不會被蓋住 */
     pL.classList.toggle('idle',!(pic&&act==='L'));pR.classList.toggle('idle',!(pic&&act==='R'))}
   function next(){
     while(pc<STEPS.length&&alive){var s=STEPS[pc],op=s[2]||{};
