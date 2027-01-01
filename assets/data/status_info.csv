@@ -682,3 +682,7 @@ status_name,polarity,effect,value,base,element,dmg_type,status_desc
 血祭,buff,no_dispel,1,,,,
 殺戮狂宴,buff,display,1,,,,每回合行動兩次、免疫所有控制（防盾被打破時還是會暈眩），持續到戰鬥結束，無法驅散
 殺戮狂宴,buff,no_dispel,1,,,,
+虛蝕,debuff,mhp_rate,-0.1,,,,每層生命上限 −10%（最多 3 層）；可以被淨化
+虛蝕,debuff,stk,3,,,,
+晦暗壁壘,buff,protect,1,,,,替同伴承受單體攻擊（全體攻擊不擋），受到的傷害 −30%
+晦暗壁壘,buff,dmg_taken_rate,-0.3,,,,

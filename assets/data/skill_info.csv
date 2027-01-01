@@ -838,3 +838,7 @@ skill724,血祭眷屬,monster,0,combat,enemy_all,,damage,,,p,,0.7,,,,怪物技�
 skill725,虐戮之軀,monster,0,passive,,,passive,,,,,,,,,怪物被動（物理減傷 45%）,,,,,,,,,,,,,,,,,
 skill726,虐戮的軍勢,monster,0,passive,,,passive,,,,,,,,,怪物被動（同伴少於兩隻時，每 3 回合隨機叫來一隻惡魔）,bhrd,,,,,,,,,,,,,,,,
 skill727,殺戮狂宴,monster,0,passive,,,passive,,,,,,,,,怪物被動（生命第一次低於 50% 時發動，直到戰鬥結束：每回合行動兩次、免疫所有控制，但防盾被打破時還是會暈眩）,bfrz,,,,,,,,,,,,,,,,
+skill728,虛無斬,monster,0,combat,enemy_single,random,damage,,,p,,1.6,,,,怪物技能（劈開一道虛無的缺口：必定附加虛蝕 3 回合，最多 3 層）,xsla,,,1,single,,2,,,,,,,,,,
+skill729,寂滅橫掃,monster,0,combat,enemy_all,,damage,,,p,,0.7,,,,怪物技能（掃過全場；目標身上有虛蝕時，傷害再 ×1.3）,xswp,,,3,diamond,2,3,,,,,,,,,,
+skill730,晦暗壁壘,monster,0,combat,self,,buff,,,,,,,,,怪物技能（2 回合內替同伴承受單體攻擊，自己受到的傷害 −30%；隔 4 次行動才能再放，場上同時只有一名騎士開著）,xwal,,,0,single,,3,,,,,,,,,,
+skill731,空虛之鎧,monster,0,passive,,,passive,,,,,,,,,怪物被動（防盾還沒被打破時，免疫所有控制）,xhol,,,,,,,,,,,,,,,,

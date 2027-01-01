@@ -992,3 +992,11 @@ skill724,血祭眷屬,bonus,血祭,,,,sac_kin,0.2,,,,,,
 skill724,血祭眷屬,passive,,,,,sacrifice,0.5,,,,,,0.3
 skill726,虐戮的軍勢,passive,,,3,,horde,2,,,,,,mon107;mon108;mon109;mon110;mon111;mon112;mon113;mon114
 skill727,殺戮狂宴,passive,殺戮狂宴,,,,frenzy,0.5,,,,,,
+skill728,虛無斬,status,虛蝕,enemy_single,3,1,,,,,,,,
+skill729,寂滅橫掃,bonus,虛蝕,,,,vs_status,0.3,,,,,,
+skill730,晦暗壁壘,status,晦暗壁壘,self,2,1,,,,,,,,
+skill730,晦暗壁壘,use_if,,,,,cd,4,,,,,,
+skill730,晦暗壁壘,use_if,,,,,one_wall,1,,,,,,
+skill730,晦暗壁壘,use_else,,,,,skill728,,,,,,,
+skill731,空虛之鎧,passive,,,,,hollow,1,,,,,,
+skill731,空虛之鎧,passive,,,,,solo_spawn,2,,,,,,
