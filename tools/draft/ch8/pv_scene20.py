@@ -116,11 +116,11 @@ def frame(T):
         return shake(v,R.choice((-1,0,1)),0) if T>2000 else v
     if T<7700:                                                # 全黑：眼睛 → 獠牙 → 紫焰
         v=Image.new('RGBA',(VW*Z,VH*Z),(5,3,10,255));f=fl(T);out=face(T)
-        o=Image.fromarray(out.astype(np.uint8),'RGBA');kz=1-ease(cl((T-7250)/450));zm=1+1.5*kz                       # 黑暗中臉放大，現身前鏡頭拉遠
+        o=Image.fromarray(out.astype(np.uint8),'RGBA');kz=1-ease(cl((T-7250)/450));zm=1;kz=0                       # 臉固定在現身的位置，不放大不移動
         o=o.resize((round(o.width*zm),round(o.height*zm)),0);hx,hy=167*.55*zm,92*.55*zm;ax,ay=P2[0]-169*.55+167*.55,P2[1]-232*.55+f+92*.55
         x=ax+(80-ax)*kz-hx;y=ay+(84-ay)*kz-hy;L=Image.new('RGBA',v.size);L.paste(o,(round(x*Z),round(y*Z)))
         g=L.filter(ImageFilter.GaussianBlur(14));v.alpha_composite(g);v.alpha_composite(L)
-        if 6150<T<6330:flash(v,(80,52),80,1-(T-6150)/180,(190,130,255))
+        if 6150<T<6330:flash(v,HEAD,50,1-(T-6150)/180,(190,130,255))
         return shake(v,0,-1 if int(T//90)%2 else 0) if T>6150 else v
     u=cl((T-7700)/700);v,im,f=void(T);rocks(v,T,False);paste(v,im,P2[0]-169*.55,P2[1]-232*.55+f);kick=3*(1-cl((T-8300)/900)) if T>8000 else 3
     party(v,T,kick);rocks(v,T,True)
