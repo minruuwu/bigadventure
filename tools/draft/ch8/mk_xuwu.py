@@ -14,9 +14,6 @@ def rib(lv):
 def fr(t,lv):
     g['RIB']=rib(lv);g['AMP']=3.4*(k*.8+.2)*(1-.25*lv);g['WID']=.85*(k*.55+.45)
     f=1 if (t//780)%2 else 0;o=Image.new('RGBA',(128,104));w=Image.new('RGBA',(128,104));g['wing'](w,t,f);al=w.getchannel('A')
-    for r,m in((3.2,1.0),(1.4,.55)):
-        z=al.filter(ImageFilter.GaussianBlur(r)).point(lambda v:int(min(150,v*m)))
-        o.alpha_composite(Image.merge('RGBA',[Image.new('L',(128,104),c) for c in(6,6,10)]+[z]))
     o.alpha_composite(w);o.alpha_composite(ft,(OX,OY));o.alpha_composite(up,(OX,OY+f));return o.crop((9,10,117,92))
 S=Image.new('RGBA',(108*12,82*6))
 for l in range(3):
