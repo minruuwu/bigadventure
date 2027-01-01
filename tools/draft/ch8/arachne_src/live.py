@@ -80,6 +80,13 @@ def frame(k):
 if __name__=='__main__':
     bg=Image.open('/home/claude/bigadventure/tools/draft/ch8/bg/void.png').convert('RGBA');bg=bg.resize((int(bg.width*H/bg.height),H),0).crop((0,0,W,H));fs=[]
     for k in range(F):
-        c=bg.copy();c.alpha_composite(frame(k));fs.append(c.convert('RGB').resize((W*4,H*4),0))
-    fs[0].save('/tmp/ar/艾瑞絲涅_漂浮.gif',save_all=True,append_images=fs[1:],duration=90,loop=0)
+        c=bg.copy();c.alpha_composite(frame(k));fs.append(c.convert('RGB'))
+    m=Image.new('RGB',(W*4,H+40))                                     # 全部畫面共用一組色盤，並保留紅眼的顏色
+    for i,k in enumerate((0,12,24,36)):
+        m.paste(fs[k],(i*W,0));e=fs[k].crop((BX+66,BY+40,BX+82,BY+64)).resize((W,40),0);m.paste(e,(i*W,H))
+    pal=m.quantize(256,Image.Quantize.MAXCOVERAGE if 0 else Image.Quantize.MEDIANCUT,dither=0);q=pal.getpalette()
+    red=[255,112,104,214,18,46,236,26,52,132,6,34,120,50,80,160,90,140];q=(q+[0]*768)[:768-len(red)]+red
+    pal=Image.new('P',(1,1));pal.putpalette(q)
+    gs=[f.quantize(palette=pal,dither=0).resize((W*4,H*4),0) for f in fs];fs=[g.convert('RGB') for g in gs]
+    gs[0].save('/tmp/ar/艾瑞絲涅_漂浮.gif',save_all=True,append_images=gs[1:],duration=90,loop=0,optimize=False)
     s=Image.new('RGB',(W*8,H*4));s.paste(fs[13],(0,0));s.paste(fs[37],(W*4,0));s.save('/tmp/ar/live.png')
