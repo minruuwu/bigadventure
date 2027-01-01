@@ -3,10 +3,15 @@ from PIL import Image
 import math,random
 import sys
 body=Image.open('arachne_body.png' if len(sys.argv)>1 else '/tmp/ar/arachne2.png').convert('RGBA')
-W,H=210,190;BX,BY=22,34;CX,CY=BX+78,BY+58;R=82;NS=14;NR=7;F=24
+W,H=220,202;BX,BY=24,46;CX,CY=BX+84,BY+66;R=95;NS=14;NR=7;F=24
 rnd=random.Random(5);ANG=[(i+rnd.uniform(-.17,.17))*2*math.pi/NS-.1 for i in range(NS)];LEN=[R*rnd.uniform(.9,1.06) for _ in ANG]
 RR=[.14,.27,.41,.55,.69,.83,.96]
-def pt(a,r):return CX+math.cos(a)*r*.96,CY+math.sin(a)*r
+def sx(c):return .86+.14*c                                    # 左邊離得遠：最左壓到 72%，最右不變
+def pt(a,r):c=math.cos(a);return CX+c*r*sx(c),CY+math.sin(a)*r
+def rad(x,y):
+    dx,dy=x-CX,y-CY;c=dx/(math.hypot(dx,dy) or 1)
+    for _ in range(4):q=dx/sx(c);c=q/(math.hypot(q,dy) or 1)
+    return math.hypot(dx/sx(c),dy)
 def line(f,a,b,sag=0):
     mx,my=(a[0]+b[0])/2,(a[1]+b[1])/2;mx+=(CX-mx)*sag;my+=(CY-my)*sag;n=int(math.dist(a,b)*1.6)+1
     for i in range(n+1):
@@ -14,7 +19,7 @@ def line(f,a,b,sag=0):
 def frame(k):
     ph=k/F;L={}
     def dot(x,y,v):
-        q=(round(x),round(y));v*=max(0,min(1,1-(y-CY-32)/30))    # 靠近地面淡掉
+        q=(round(x),round(y));v*=max(0,min(1,1-(y-CY-24)/30))    # 靠近地面淡掉
         if v>L.get(q,0):L[q]=v
     def glow(r):                                              # 光波：兩圈往外擴散
         g=0
@@ -27,14 +32,14 @@ def frame(k):
         for j,f in enumerate(RR):
             if (i*7+j*5)%23==0 and j>2:continue               # 有幾段是斷的
             r0,r1=f*LEN[i],f*LEN[(i+1)%NS]
-            line(lambda x,y,t:dot(x,y,(.36+.64*glow(math.hypot((x-CX)/.96,y-CY)))*(1-.35*f)),pt(a,r0),pt(b,r1),.13)
+            line(lambda x,y,t:dot(x,y,(.36+.64*glow(rad(x,y)))*(1-.35*f)),pt(a,r0),pt(b,r1),.13)
     o=Image.new('RGBA',(W,H))
     halo=Image.new('RGBA',(W,H))
     for y in range(H):
         for x in range(W):
-            d=math.hypot((x-CX)/.96,y-CY)/R
+            d=rad(x,y)/R
             if d<1.05:
-                v=(1-d/1.05)**1.5*(.34+.06*math.sin(ph*2*math.pi));v=round(v*9)/9
+                v=(1-d/1.05)**1.5*(.34+.06*math.sin(ph*2*math.pi));v*=max(0,min(1,1-(y-CY-24)/30));v=round(v*9)/9
                 halo.putpixel((x,y),(96,44,150,int(v*255)))
     o.alpha_composite(halo)
     for (x,y),v in L.items():
@@ -46,7 +51,7 @@ def frame(k):
             s=math.sin(2*math.pi*(ph+((i*5+j*3)%12)/12))
             if s>.8 and (i+j)%3==0:
                 x,y=pt(a,RR[j]*LEN[i]);x,y=round(x),round(y)
-                if y>CY+38:continue
+                if y>CY+30:continue
                 for dx,dy in((0,0),(1,0),(-1,0),(0,1),(0,-1)):
                     if 0<=x+dx<W and 0<=y+dy<H:o.putpixel((x+dx,y+dy),(255,246,255,255) if (dx,dy)==(0,0) else (206,160,250,255))
     o.alpha_composite(body,(BX,BY));return o
