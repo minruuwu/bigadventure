@@ -1,4 +1,4 @@
-# 饕噬魔獸遊戲用圖：四條觸手擺動＋呼吸，48 格（每格 130 毫秒），8×6 拼成一張；每格 64×57，原圖座標 +4,+1
+# 饕噬獵犬遊戲用圖：四條觸手擺動＋呼吸，48 格（每格 130 毫秒），8×6 拼成一張；每格 64×57，原圖座標 +4,+1
 from PIL import Image
 src=open('pv6.py',encoding='utf-8').read()
 src=src[:src.index('F=[fr(t)')].replace("/mnt/user-data/uploads/5eedb674-image.png","kongshi.png")

@@ -1385,7 +1385,7 @@
       var e = line({ side: 'p', a: u.i, pzr: 1, sk: 'prism_ray', ty: 'damage', txt: '真理稜鏡 發射「紅寶石射線」' }); nowAct = null;
       doSkill(px, D.SK.prism_ray, tg, e); delete e._rq; delete e._th; delete e._rn; delete e._bc; delete e._pz; delete e.hel;
       flushSt(e); flushRel(e); e.hp = hpSnap(); flushBoom() }
-    /* 深淵魔殿：魔王的執念復活、饕噬魔獸吞食，都等打倒牠的那一招結算完才演 */
+    /* 深淵魔殿：魔王的執念復活、饕噬獵犬吞食，都等打倒牠的那一招結算完才演 */
     var VRQ = [], EATQ = [], WLQ = [];
     function flushAbyss() {
       while (ENQ.length) { var n0 = ENQ.shift(); if (n0[0].dead) continue; var nl = line({ side: 'm', a: n0[0].i, sk: n0[2], ty: 'buff', envT: n0[1].i, txt: n0[0].name + ' 的「' + n0[3] + '」：看到 ' + n0[1].name + ' 得到增益，物理攻擊力提高（' + n0[4] + ' 層）' }); nl.hp = hpSnap() }
