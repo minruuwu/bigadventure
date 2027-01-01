@@ -38,7 +38,7 @@ def wing(o,t):
             if (X,Y+1) not in M and Y+1<H:px[X,Y+1]=(46,40,62,255)
         for q,c in M.items():px[q]=c
 # 小火團：懸浮在頭頂上方，底部圓弧收尖，外深內亮
-FX,FY=23.5,11.6
+FX,FY=23.5,12.6
 def fire(o,t):
     px=o.load();F={}
     bob=.6*math.sin(2*math.pi*t)                    # 輕輕上下飄
