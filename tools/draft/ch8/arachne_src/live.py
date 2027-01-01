@@ -5,22 +5,38 @@ import web
 from rig import wings
 F=48;W,H=220,228;BX,BY=web.BX,web.BY;GY=212
 back=Image.open('/tmp/ar/arachne_abd.png').convert('RGBA');front=Image.open('/tmp/ar/arachne_girl.png').convert('RGBA');bw,bh=front.size
-SEG=[(8,23,104),(25,35,106),(42,50,105),(72,81,109),(90,99,107),(103,112,106)];LEG=[(a+18,b+22,y+10) for a,b,y in SEG]
+# 腳：大腿不動，小腿是一整塊硬殼，只繞膝蓋轉（膝蓋位置, 小腿範圍, 起始列）
+LEG=[((46,97),[(42.5,93),(48.5,95),(48.6,101),(47.5,106),(43,114),(40,122),(37,136),(33,136),(33,109),(39,101)],97),
+     ((55,92),[(47,107),(54.5,107),(54,118),(49,138),(46,138),(46.5,109)],107),
+     ((66,106),[(63.5,110),(69.5,110),(69.5,138),(63.5,138)],110),
+     ((95,93),[(91,92),(97,92),(98.4,100),(97.4,108),(99.6,112),(101.5,126),(101.5,147),(98.5,147),(93.5,121),(91.5,108)],95),
+     ((108,95),[(106,96),(109.4,94),(111.4,104),(116.4,112),(118.4,118),(118.4,142),(114.5,142),(111.5,124),(109.5,112),(106.5,104)],97),
+     ((117,95),[(114.5,95),(118.5,94),(121.4,100),(126,103),(130.4,111),(134,130),(134,140),(130,140),(127.5,127),(123.5,116),(118.6,108),(117.5,101)],98)]
+def inside(P,x,y):
+    c=False
+    for (a,b),(d,e) in zip(P,P[1:]+P[:1]):
+        if (b>y)!=(e>y) and x<(d-a)*(y-b)/(e-b)+a:c=not c
+    return c
 px={(x,y):front.getpixel((x,y)) for x in range(bw) for y in range(bh) if front.getpixel((x,y))[3]}
+SH=[{q:c for q,c in px.items() if q[1]>=ys and inside(P,*q)} for _,P,ys in LEG];ALL=set().union(*SH)
 S=lambda p,o=0:math.sin(2*math.pi*(p+o))
 def girl(p):
     o=Image.new('RGBA',(bw,bh+8));b=1 if S(p,-.12)>.2 else 0                # 呼吸：上半身起伏 1 格
     for (x,y),c in px.items():
-        dx=0
-        for i,(a,z,ys) in enumerate(LEG):
-            if a<=x<=z and y>ys:dx=round(2.4*S(p,-.3-.07*i)*((y-ys)/24)**1.3)   # 腳離地後微微擺
+        if (x,y) in ALL:continue
         if y<92:
             if y==91 and b:o.putpixel((x,y+4),c)
             o.putpixel((x,y-b+4),c)
-        else:o.putpixel((x+dx,y+4),c)
+        else:o.putpixel((x,y+4),c)
+    st={q for q in px if q not in ALL}
+    for (x,y) in ALL:                                          # 小腿轉開後露出來的身體補暗色
+        if y<114 and any((x-i,y) in st for i in range(1,8)) and any((x+i,y) in st for i in range(1,8)):o.putpixel((x,y+4),(20,17,26,255))
+    for i in(2,1,0,5,4,3):
+        s=max(-1,min(1,1.7*S(p,-.15-.13*i)));s=math.sin(s*math.pi/2);tn=math.tan(math.radians((5,4.5,4,4.5,5,5)[i]*s+(1,1,0,0,-1,-1)[i]));ky=LEG[i][0][1]
+        for (x,y),c in SH[i].items():o.putpixel((x+round((y-ky)*tn),y+4),c)
     return o,b
-def openness(p,n):                                                 # 慢慢張開→停一下→收回；上面的骨頭先動
-    q=(p-.03*n-.02)%1;e=lambda z:z*z*z*(z*(6*z-15)+10)
+def openness(p,n,j=0):                                                 # 慢慢張開→停一下→收回；上面的骨頭先動，翼根先轉、外側骨節後轉
+    q=(p-.025*n-.035*j-.02)%1;e=lambda z:z*z*z*(z*(6*z-15)+10)
     return e(q/.36) if q<.36 else 1+.035*math.sin((q-.36)/.2*2*math.pi) if q<.56 else 1-e((q-.56)/.36) if q<.92 else 0
 def flame(o,hx,hy,p,R,H_,sd):                                      # 手上的紫色氣焰：三條火舌往上捲，底部包住手
     for y in range(hy-H_-3,hy+7):
@@ -59,7 +75,7 @@ def frame(k):
     l2=round(1.4*S(p,-.2))
     lay.alpha_composite(ab.crop((0,0,104,bh)),(BX,BY-fl));lay.alpha_composite(ab,(BX,BY-fl-l2))
     g,b=girl(p);body=Image.new('RGBA',(W,H));gl=g;sh=Image.new('RGBA',(W,H))
-    for D in wings(lambda n:openness(p,n)):
+    for D in wings(lambda n,j:openness(p,n,j)):
         for (x,y),c in D.items():
             x+=BX+20;y+=BY+13-fl-b
             if 0<=x<W and 0<=y<H:sh.putpixel((x,y),c)

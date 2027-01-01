@@ -2,7 +2,7 @@
 import math
 _v=open('/tmp/ar/v4.py').read()
 exec(_v[_v.index('from PIL'):_v.index('# 腳：清掉')],globals())
-M=16
+M=40
 def resample(pts,n=M):
     P=smooth(pts,16);S=[0]
     for a,b in zip(P,P[1:]):S.append(S[-1]+math.dist(a,b))
@@ -18,18 +18,23 @@ def heads(pts):
 class Rib:
     def __init__(s,closed,opened,side,nd,w0,w1,big):
         s.p=closed[0];s.a,s.L0=heads(closed);s.b,s.L1=heads(opened);d=round((s.a[0]-s.b[0])/(2*math.pi));s.b=[x+2*math.pi*d for x in s.b]
-        s.side,s.nd,s.w0,s.w1,s.big=side,nd,w0,w1,big
-    def pose(s,u):                                            # 角度內插；越靠末端晚一點點跟上，像真的關節
-        P=[s.p];L=(s.L0+(s.L1-s.L0)*max(0,min(1,u)))/M
-        for i in range(M):
-            h=s.a[i]+(s.b[i]-s.a[i])*u;P.append((P[-1][0]+math.cos(h)*L,P[-1][1]+math.sin(h)*L))
+        s.side,s.nd,s.w0,s.w1,s.big=side,nd,w0,w1,big;s.jt=[v for v,h in nd if h]
+        # 硬殼：整根只在翼根和有倒勾的骨節會轉，兩個骨節之間是一塊直的硬骨頭
+        js=[0]+[round(v*M) for v in s.jt]+[M];s.seg=[]
+        for a,b in zip(js,js[1:]):
+            m=sum(s.a[a:b])/(b-a);q=sum(s.b[a:b])/(b-a);s.seg.append((a,b,m,q-m,[(x-m)*.35 for x in s.a[a:b]]))
+    def pose(s,uf):                                           # uf(k)＝第 k 個關節轉了多少
+        P=[s.p]
+        for k,(a,b,m,d,cv) in enumerate(s.seg):
+            u=uf(k);L=(s.L0+(s.L1-s.L0)*max(0,min(1,uf(0))))/M
+            for c in cv:P.append((P[-1][0]+math.cos(m+d*u+c)*L,P[-1][1]+math.sin(m+d*u+c)*L))
         return P
 def bone(P,side,w0,w1,nd,big,blade=True):
     Q=[]
-    for a,b in zip(P,P[1:]):Q+=[(a[0]+(b[0]-a[0])*k/4,a[1]+(b[1]-a[1])*k/4) for k in range(4)]
+    for a,b in zip(P,P[1:]):Q+=[(a[0]+(b[0]-a[0])*k/4,a[1]+(b[1]-a[1])*k/4) for k in range(2)]
     Q.append(P[-1]);N=len(Q)-1;D={}
     def fr(i):
-        a=Q[max(0,i-5)];b=Q[min(N,i+5)];tx,ty=b[0]-a[0],b[1]-a[1];L=math.hypot(tx,ty) or 1;tx/=L;ty/=L
+        a=Q[max(0,i-4)];b=Q[min(N,i+4)];tx,ty=b[0]-a[0],b[1]-a[1];L=math.hypot(tx,ty) or 1;tx/=L;ty/=L
         return Q[i],(tx,ty),((-ty,tx) if side<0 else (ty,-tx))   # 法線固定朝外側
     def ink(E,force=False):
         for q in list(E):
@@ -77,10 +82,10 @@ for j,side,cs,os,g in((jl,-1,[cl(77,.92),cl(39,.97),LR,L2,L3],OL_,.92),(jr,1,[cr
     for n,(c,o) in enumerate(zip(cs,os)):
         RIBS.append((Rib([j]+c[1:] if n<3 else c,up(o,j),side,OUT if n<3 else INN,(1.5,1.5,1.5,1.35,1.25)[n]*g,.9*g,(1,1,1,.9,.85)[n]*g),n,side))
 def wings(u):
-    """u(n) 給第 n 根骨頭的張開程度，回傳由後到前的圖層"""
+    """u(n,j) 給第 n 根骨頭第 j 個關節的張開程度，回傳由後到前的圖層"""
     o=[]
     for n in(4,3,2,1,0):
         for R,k,side in RIBS:
-            if k==n:o.append(bone(R.pose(u(n)),side,R.w0,R.w1,R.nd,R.big))
+            if k==n:o.append(bone(R.pose(lambda j:u(n,j)),side,R.w0,R.w1,R.nd,R.big))
     o.append(bone(resample(SL)[0],-1,1.3,1.5,[(.45,0)],.95,False));o.append(bone(resample(SR)[0],1,1.4,1.5,[(.45,0)],1,False))
     o.append(limb(HK,1.4,.5,BONE));o.append(limb([(jr[0]+1,jr[1]),(jr[0]-3,jr[1]-3),(jr[0]-7,jr[1]-4)],1.4,.5,BONE));return o
