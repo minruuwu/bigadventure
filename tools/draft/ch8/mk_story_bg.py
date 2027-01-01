@@ -8,5 +8,5 @@ h=Image.open(B+'hall_src.png').convert('RGB');p=h.load()
 for y in range(h.height):
     for x in range(h.width):p[x,y]=MP.get(p[x,y],p[x,y])
 h.save(B+'hall.png')
-for a,b in(('hall','demon_palace_hall_v2'),('statues_1','demon_palace_statues_1'),('statues_2','demon_palace_statues_2'),('statues_3','demon_palace_statues_3')):
+for a,b in(('hall','demon_palace_hall_v2'),('statues_1','demon_palace_statues_1'),('statues_2','demon_palace_statues_2'),('statues_3','demon_palace_statues_3'),('side_room','demon_palace_side_room')):
     im=Image.open(B+a+'.png').convert('RGB');im.crop((1,0,im.width-1,im.height)).resize((418,235),0).save(O+b+'.png',optimize=True)
