@@ -42,5 +42,6 @@ def abdomen(D):
         if d<12.5 and band(x,y)>0:D[x,y]=((8,5,15) if d>11.4 else (84,48,124) if d>10.4 else RIM[0] if y>61.5+(122-x)*.3 else RIM[2] if d<4.5 or y<60.5 else RIM[1])+(255,)
     for (x,y) in list(reg):
         for a,b in((1,0),(-1,0),(0,1),(0,-1)):D.setdefault((x+a,y+b),O)
-    print('腹部格數',len(reg))
-abdomen(new)
+    return reg
+
+ABD=abdomen(new)                                          # 腹部的格子，給蛛網光陣分前後層用

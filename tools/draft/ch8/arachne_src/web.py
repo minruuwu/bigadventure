@@ -2,7 +2,7 @@
 from PIL import Image
 import math,random
 import sys
-body=Image.open('arachne_body.png' if len(sys.argv)>1 else '/tmp/ar/arachne2.png').convert('RGBA')
+back=Image.open('/tmp/ar/arachne_abd.png').convert('RGBA');front=Image.open('/tmp/ar/arachne_front.png').convert('RGBA')   # 蜘蛛屁股在光陣後面，人和骨翼在前面
 W,H=220,202;BX,BY=24,46;CX,CY=BX+84,BY+66;R=95;NS=14;NR=7;F=24
 rnd=random.Random(5);ANG=[(i+rnd.uniform(-.17,.17))*2*math.pi/NS-.1 for i in range(NS)];LEN=[R*rnd.uniform(.9,1.06) for _ in ANG]
 RR=[.14,.27,.41,.55,.69,.83,.96]
@@ -54,7 +54,7 @@ def frame(k):
                 if y>CY+30:continue
                 for dx,dy in((0,0),(1,0),(-1,0),(0,1),(0,-1)):
                     if 0<=x+dx<W and 0<=y+dy<H:o.putpixel((x+dx,y+dy),(255,246,255,255) if (dx,dy)==(0,0) else (206,160,250,255))
-    o.alpha_composite(body,(BX,BY));return o
+    f=Image.new('RGBA',(W,H));f.alpha_composite(back,(BX,BY));f.alpha_composite(o);f.alpha_composite(front,(BX,BY));return f
 def a_i(a):return ANG.index(a)
 if __name__=='__main__':
     try:bg=Image.open('/home/claude/bigadventure/tools/draft/ch8/bg/void.png').convert('RGBA');bg=bg.resize((int(bg.width*H/bg.height),H),0).crop((0,0,W,H))

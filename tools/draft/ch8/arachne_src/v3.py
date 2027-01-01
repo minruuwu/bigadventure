@@ -108,4 +108,14 @@ for x in range(W):
             if len(q)<20:
                 for c in q:Q[c]=(0,0,0,0)
 print(out.size,out.getbbox());out.save('/tmp/ar/arachne2.png')
+# 圖層：腹部在光陣後面，其他在前面
+base=Image.new('RGBA',(W,H))
+for (x,y),p in new.items():
+    if (x,y) in ABD or (p[3] and sum(p[:3])<24 and x>=64 and any((x+i,y+j) in ABD for i in(-1,0,1) for j in(-1,0,1)) and not any((x+i,y+j) in new and (x+i,y+j) not in ABD and sum(new[x+i,y+j][:3])>=24 for i in(-1,0,1) for j in(-1,0,1))):base.putpixel((x+PX,y+PY),p)
+front=out.copy()
+for x in range(W):
+    for y in range(H):
+        b=base.getpixel((x,y))
+        if b[3] and out.getpixel((x,y))==b:front.putpixel((x,y),(0,0,0,0))
+base.save('/tmp/ar/arachne_abd.png');front.save('/tmp/ar/arachne_front.png')
 z=6;v=Image.new('RGBA',(W*z*2,H*z),(200,150,95,255));v.paste((34,28,44,255),(W*z,0,W*z*2,H*z));B=out.resize((W*z,H*z),0);v.alpha_composite(B,(0,0));v.alpha_composite(B,(W*z,0));v.save('/tmp/ar/艾瑞絲涅真身_合成.png')
