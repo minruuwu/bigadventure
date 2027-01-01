@@ -99,8 +99,8 @@ var BASE='../assets/',V='5',$=function(i){return document.getElementById(i)};
 var MPP=2.5;             /* 1 個像素格 = 幾公尺 */
 var ZONE=500;            /* 地域格 500 公尺 */
 var SUB=100;             /* 怪物、裝飾物的小格 100 公尺 */
-/* 混入各地域的深淵惡魔（第八章的一般怪）：每群 10% 機率整群換成惡魔，場地照當地、素材顏色和蛋的屬性隨機；沒有王。on：測試中只有管理者帳號遇得到，正式開放改成 true */
-var DEMON={p:.1,ids:[],on:false};
+/* 混入各地域的深淵惡魔（第八章的一般怪）：每群 10% 機率整群換成惡魔，場地照當地、素材顏色和蛋的屬性隨機；沒有王。2027-01-01 開放給所有玩家；圖鑑不因幻境解鎖（使用者決定） */
+var DEMON={p:.1,ids:[],on:true};
 var SPAWN=0.25;           /* 每個小格有一群怪的機率 */
 var MLV=100;              /* 怪物等級：往上最多 +MLV、往下最多 -MLV/2（總等級低時照 1/3 縮小：往上 = 總等級÷3，往下 = 一半；最低 1 級） */
 var REACH=200;            /* 可以打的距離（公尺） */
@@ -308,7 +308,7 @@ $('nest').onclick=function(){var h=bagData().h;if(!h)return;if(hatchM()<HATCH_M)
     FB.beastHatchDone(nm).then(function(){$('pn').hidden=true;pend=0;savePend();nestUpd();toastMsg('「'+nm+'」加入了你的幻獸！之後可以從「照料幻獸」查看牠。');FB.beastFree().then(function(g){var N={atk:'攻擊力',dmg:'增傷',crit:'暴擊率',red:'減傷',hp:'生命力',res:'本屬性抗性',eva:'閃避率',cdmg:'暴擊傷害',ores:'其他屬性抗性'},c={};g.slice(1).forEach(function(k){c[N[k]]=(c[N[k]]|0)+1});setTimeout(function(){toastMsg('孵化的祝福：'+Object.keys(c).map(function(n){return n+' +'+c[n]}).join('、'))},2800)},function(){})/* 孵化送一次屬性（3 格） */},function(e){b.disabled=false;toastMsg(fbErr(e))})}};
 window.addEventListener('fb-player-updated',function(){nestUpd()});
 /* 進頁面時跟伺服器拿一次最新的玩家資料（蛋、孵化進度），再補上還沒同步的距離 */
-function fbInit(){FB.ready.then(function(u){if(!u)return;if(String(u.email||'').toLowerCase()==='minruu0215@gmail.com'){DEMON.on=true;MOC={}}FB.myFresh().then(function(){nestUpd();hatchSync()},function(){})})}
+function fbInit(){FB.ready.then(function(u){if(!u)return;FB.myFresh().then(function(){nestUpd();hatchSync()},function(){})})}
 if(window.FB)fbInit();else window.addEventListener('fb-ready',fbInit);
 nestUpd();
 $('bBag').onclick=function(e){e.stopPropagation();if($('bag').hidden)openBag();else $('bag').hidden=true};
