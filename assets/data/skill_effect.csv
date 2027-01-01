@@ -990,7 +990,6 @@ skill722,黑血烈焰,status,黑血,enemy_all,2,1,,,,,,,,
 skill723,虐戮之眼,bonus,,,,,kill_again,2,,,,,,
 skill724,血祭眷屬,bonus,血祭,,,,sac_kin,0.2,,,,,,
 skill724,血祭眷屬,passive,,,,,sacrifice,0.5,,,,,,0.3
-skill724,血祭眷屬,passive,,,,,kin_heal,0.2,,,,,,
 skill725,虐戮之軀,passive,,,,,brk_nostun,1,,,,,,
 skill726,虐戮的軍勢,passive,,,3,,horde,2,,,,,,mon107;mon108;mon109;mon110;mon111;mon112;mon113;mon114
 skill727,殺戮狂宴,passive,殺戮狂宴,,,,frenzy,0.5,,,,,,
