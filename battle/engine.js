@@ -385,7 +385,7 @@
       if (s0bn(tgt, def)) return false; /* 放逐中上不了新狀態 */
       if (banished(tgt) && def.rows.some(function (r) { return r.k === 'banish' })) return false; /* 已經在裂隙裡：不能再放逐一次（避免重放刷新回合、一直關住） */
       if (swl && (tgt.side !== 'p' || P.some(function (x) { return !x.dead && x.st.some(function (q) { return q.swal && q.src === src }) }))) return false;
-      if (def.pol === 'debuff' && src && src.side !== tgt.side && tgt.special) { var imS = tgt.special.filter(function (x) { if (x.k !== 'st_immune') return false; var L = String(x.cond || '').split('|'); return L.indexOf(name) >= 0 || def.rows.some(function (r) { return L.indexOf(r.k) >= 0 }) })[0]; if (imS) { if (e) e.txt += '，' + tgt.name + ' 的「' + (D.SK[imS.id] ? D.SK[imS.id].n : '劍心通明') + '」免疫了「' + name + '」'; return false } } /* 劍心通明：免疫魅惑、恐懼、混亂、睡眠、目盲 */
+      if (def.pol === 'debuff' && src && src.side !== tgt.side && tgt.special) { var imS = tgt.special.filter(function (x) { if (x.k !== 'st_immune') return false; var L = String(x.cond || '').split('|'); return L.indexOf(name) >= 0 || def.rows.some(function (r) { return L.indexOf(r.k) >= 0 }) })[0]; if (imS) { if (e) e.txt += '，' + tgt.name + ' 的「' + (D.SK[imS.id] ? D.SK[imS.id].n : '劍心通明') + '」免疫了「' + name + '」'; return false } } /* 劍心通明：免疫魅惑、恐懼、混亂、睡眠、目盲、噩夢、瘋狂 */
       var ctl = def.rows.some(function (r) { return CONTROL[r.k] }), nob = def.rows.some(function (r) { return NOBOSS[r.k] });
       if (tgt.boss && nob) return false;
       /* 秘術護罩（debuff_block）：持續期間擋下敵人施加的新負面狀態 */
