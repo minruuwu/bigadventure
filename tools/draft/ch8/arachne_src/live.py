@@ -37,6 +37,13 @@ def girl(p):
         s=max(-1,min(1,1.7*S(p,-.15-.13*i)));s=math.sin(s*math.pi/2);tn=math.tan(math.radians((5,4.5,4,4.5,5,5)[i]*s+(1,1,0,0,-1,-1)[i]));ky=LEG[i][0][1]
         for (x,y),c in SH[i].items():o.putpixel((x+round((y-ky)*tn),y+4),c)
     return o,b
+def cast(k,n=0,j=0):                                               # 放技能：0.5 秒彈開→停住→收回（k 從 48 起算）
+    z=k-F-4-.7*(5-n)*.4-1.1*j
+    if z<=0:return 0
+    if z<6:return 1-(1-z/6)**3*1.0+.06*math.sin(z/6*math.pi)
+    if z<26:return 1+.02*math.sin(z*1.3)
+    return max(0,1-((z-26)/12)**2*(3-2*(z-26)/12)) if z<38 else 0
+IDLE=.24                                                           # 平常只微微張合
 def openness(p,n,j=0):                                                 # 慢慢張開→停一下→收回；上面的骨頭先動，翼根先轉、外側骨節後轉
     q=(p-.025*n-.035*j-.02)%1;e=lambda z:z*z*z*(z*(6*z-15)+10)
     return e(q/.36) if q<.36 else 1+.035*math.sin((q-.36)/.2*2*math.pi) if q<.56 else 1-e((q-.56)/.36) if q<.92 else 0
@@ -61,7 +68,7 @@ def over(o,x,y,c,a):
     if 0<=x<W and 0<=y<H and a>0:
         p=o.getpixel((x,y));A=a+p[3]/255*(1-a);o.putpixel((x,y),tuple(int((c[i]*a+p[i]*p[3]/255*(1-a))/A) for i in range(3))+(int(A*255),))
 def frame(k):
-    p=k/F;fl=round(3.2*S(p));o=Image.new('RGBA',(W,H));hi=(fl+3)/6
+    p=(k%F)/F;cs=cast(k);fl=round(3.2*S(p));o=Image.new('RGBA',(W,H));hi=(fl+3)/6
     for y in range(GY-11,GY+12):                                     # 地面：光池＋影子，浮得越高越淡越小
         for x in range(W):
             d=math.hypot((x-112)/(80-4*hi),(y-GY)/10)
@@ -77,7 +84,7 @@ def frame(k):
     l2=round(1.4*S(p,-.2))
     lay.alpha_composite(ab.crop((0,0,104,bh)),(BX,BY-fl));lay.alpha_composite(ab,(BX,BY-fl-l2))
     g,b=girl(p);body=Image.new('RGBA',(W,H));gl=g;sh=Image.new('RGBA',(W,H))
-    for D in wings(lambda n,j:openness(p,n,j)):
+    for D in wings(lambda n,j:max(IDLE*openness(p,n,j),cast(k,n,j))):
         for (x,y),c in D.items():
             x+=BX+20;y+=BY+13-fl-b
             if 0<=x<W and 0<=y<H:sh.putpixel((x,y),c)
@@ -85,7 +92,8 @@ def frame(k):
     # 光暈：沿著人和腹部的外緣
     sil={(x,y) for x in range(W) for y in range(H) if body.getpixel((x,y))[3] or lay.getpixel((x,y))[3]}
     full=o;full.alpha_composite(lay)
-    wb=web.web_only((2*p)%1);full.alpha_composite(wb,(0,-round(3.2*S(p,-.06))) if 3.2*S(p,-.06)<=0 else (0,0),(0,max(0,round(3.2*S(p,-.06)))))
+    wb=web.web_only((2*p)%1);wy=round(3.2*S(p,-.06));wo=((0,-wy),(0,0)) if wy<=0 else ((0,0),(0,wy));full.alpha_composite(wb,*wo)
+    if cs>.3:full.alpha_composite(wb,*wo)                 # 放技能時光陣變亮
     sb={(x,y) for x in range(W) for y in range(H) if body.getpixel((x,y))[3]}
     ring=sb;pu=.5+.5*S(2*p,-.1)
     for n,(c,a) in enumerate((((226,172,255),.62),((168,96,236),.4),((118,58,186),.24),((96,44,150),.13))):
@@ -93,9 +101,9 @@ def frame(k):
         for x,y in new:over(full,x,y,c,a*(.62+.38*pu))
         ring=ring|new
     full.alpha_composite(sh)
-    flame(full,BX+41,BY+86-fl-b,p,10,34,.0);flame(full,BX+106,BY+71-fl-b,p,10,36,.45)
+    flame(full,BX+41,BY+86-fl-b,p,10+round(2*cs),34+round(12*cs),.0);flame(full,BX+106,BY+71-fl-b,p,10+round(2*cs),36+round(12*cs),.45)
     full.alpha_composite(gl,(BX,BY-4-fl))
-    ey=BY-fl-b;blink=k in(30,31,32)
+    ey=BY-fl-b;blink=k%F in(30,31,32)
     for x0 in(69,76):
         if blink:
             for i in(0,1):full.putpixel((BX+x0+i,ey+51),(114,95,162,255));full.putpixel((BX+x0+i,ey+52),(13,3,40,255))
@@ -115,14 +123,14 @@ def frame(k):
     return full
 if __name__=='__main__':
     bg=Image.open('/home/claude/bigadventure/tools/draft/ch8/bg/void.png').convert('RGBA');bg=bg.resize((int(bg.width*H/bg.height),H),0).crop((0,0,W,H));fs=[]
-    for k in range(F):
+    for k in range(2*F):
         c=bg.copy();c.alpha_composite(frame(k));fs.append(c.convert('RGB'))
     m=Image.new('RGB',(W*4,H+40))                                     # 全部畫面共用一組色盤，並保留紅眼的顏色
-    for i,k in enumerate((0,12,24,36)):
+    for i,k in enumerate((0,24,64,70)):
         m.paste(fs[k],(i*W,0));e=fs[k].crop((BX+66,BY+40,BX+82,BY+64)).resize((W,40),0);m.paste(e,(i*W,H))
     pal=m.quantize(256,Image.Quantize.MAXCOVERAGE if 0 else Image.Quantize.MEDIANCUT,dither=0);q=pal.getpalette()
     red=[255,112,104,214,18,46,236,26,52,132,6,34,120,50,80,160,90,140];q=(q+[0]*768)[:768-len(red)]+red
     pal=Image.new('P',(1,1));pal.putpalette(q)
-    gs=[f.quantize(palette=pal,dither=0).resize((W*4,H*4),0) for f in fs];fs=[g.convert('RGB') for g in gs]
+    gs=[f.quantize(palette=pal,dither=0).resize((W*3,H*3),0) for f in fs];fs=[g.convert('RGB') for g in gs]
     gs[0].save('/tmp/ar/艾瑞絲涅_漂浮.gif',save_all=True,append_images=gs[1:],duration=90,loop=0,optimize=False)
-    s=Image.new('RGB',(W*8,H*8));[s.paste(fs[k],(i%2*W*4,i//2*H*4)) for i,k in enumerate((0,9,14,22))];s.save('/tmp/ar/live.png')
+    s=Image.new('RGB',(W*8,H*8));[s.paste(fs[k].resize((W*4,H*4),0),(i%2*W*4,i//2*H*4)) for i,k in enumerate((0,22,56,68))];s.save('/tmp/ar/live.png')
