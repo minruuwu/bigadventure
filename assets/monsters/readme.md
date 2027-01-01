@@ -37,7 +37,7 @@
 | monster_31 | 骨龍（幽暗墓穴 16~20 關） | `monster_31.png`（從 4 倍圖縮回，原圖在 `src/monster_31_full.png`） |
 | monster_32 | 光龍（秘境・日曜之間，輝煌龍召喚的小怪；尚未接進遊戲） | `monster_32.png`（從 4 倍圖縮回，原圖在 `src/monster_32_full.png`） |
 | monster_boss_01 | 半獸人戰酋（魔物森林 Boss，只在王關出現） | `monster_boss_01.png`（48×48 身體）、`monster_boss_01_blink.png`（眼睛圖層） |
-| monster_boss_03 | 黑暗蛛后 | `monster_boss_03_v2.png`（87×92，懸浮；眼睛紅光、雙手藍紫光暈由程式畫）；舊圖 `monster_boss_03.png` 給人物圖鑑當 Q 版 |
+| monster_boss_03 | 黑暗蛛后 | `monster_boss_03_v3.png`（87×92，懸浮；眼睛紅光、雙手藍紫光暈由程式畫）；舊圖 `monster_boss_03.png` 給人物圖鑑當 Q 版 |
 | monster_boss_04 | 眼魔（魔晶礦洞第 10 關 Boss；顯示 1.8 倍） | `monster_boss_04.png`（33×32，觸手眼全開＋大眼睜開）、`monster_boss_04_blink.png`（觸手眼全開＋大眼閉，眨大眼用）、`monster_boss_04_tc.png`（觸手眼全閉，程式依 `BHE` 的位置一顆一顆截來蓋，讓十顆各自眨眼）；懸空上下飄，觸手眼黃光由程式畫 |
 | monster_boss_05 | 沙晶龍‧赫利歐斯（塵嵐古漠第 10 關 Boss；顯示 1.45 倍，跟綠龍一樣站在後面） | `monster_boss_05.png`（61×54，從約 5.8 倍圖縮回）；腿以上起伏（翅膀跟著動），紅眼光暈、晶翼閃光由程式畫 |
 | monster_boss_06 | 黑曜之王‧歐西里斯（塵嵐古漠第 20 關 Boss；顯示 0.95 倍） | `monster_boss_06.png`（95×83，從 3 倍圖縮回）；腿以上起伏，熒綠輪廓光、往上飄的熒綠氣勁、審判靈氣光環由程式畫 |

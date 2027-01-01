@@ -37,4 +37,18 @@ for y in range(26,44):                       # 右手旁的零星紫點換成甲
     for x in range(54,68):
         c=o[x,y]
         if c[3] and c[0]>c[1]+18 and lum(c)<85:o[x,y]=DK[2]
-B=B.crop(B.getbbox());B.save('queen_mix.png');print(B.size,Image.open('queen_v3_src.png').getbbox())
+B=B.crop(B.getbbox())
+for y in range(12):                          # 王冠中間封閉的 T 字洞補成銀灰
+    for x in range(26,43):
+        if B.getpixel((x,y))[3]:continue
+        st=[(x,y)];se=set();op=False
+        while st:
+            c=st.pop()
+            if c in se:continue
+            if not(0<=c[0]<B.width and 0<=c[1]<B.height):op=True;break
+            if B.getpixel(c)[3]:continue
+            se.add(c);st+=[(c[0]+1,c[1]),(c[0]-1,c[1]),(c[0],c[1]+1),(c[0],c[1]-1)]
+        if not op:
+            for c in se:print('hole',c)
+            for c in se:B.putpixel(c,(SV[3] if c[1]==min(q[1] for q in se) else SV[2])+(255,))
+B.save('queen_mix.png');print(B.size,Image.open('queen_v3_src.png').getbbox())
