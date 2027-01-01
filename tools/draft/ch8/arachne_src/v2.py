@@ -10,12 +10,13 @@ for x0,x1,ys,tx,ty in LEG:
     seg={q:p for q,p in A.items() if x0<=q[0]<=x1 and q[1]>=ys}
     yb=max(q[1] for q in seg);xb=sum(q[0] for q in seg if q[1]==yb)/sum(1 for q in seg if q[1]==yb)
     for q in seg:new.pop(q,None)
+    mine=set()
     for y in range(ys,ty+1):
         u=(y-ys)/(ty-ys);sy=round(ys+u*(yb-ys));dx=round((tx-xb)*u*u)
         for x in range(x0,x1+1):
-            if (x,sy) in seg:new[x+dx,y]=seg[x,sy]
+            if (x,sy) in seg:new[x+dx,y]=seg[x,sy];mine.add((x+dx,y))
     for y in(ty-1,ty):# 腳尖收尖
-        X=sorted(x for x in range(x0-8,x1+9) if (x,y) in new and (x,y) not in A)
+        X=sorted(x for x in range(x0-8,x1+9) if (x,y) in mine)
         if X:
             c=X[len(X)//2]
             for x in X:
