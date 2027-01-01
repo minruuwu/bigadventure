@@ -38,7 +38,7 @@ var NALIAS={npc01:{skill530:'skill664',skill517:'skill665'}};/* 同伴專屬改�
 function cfg(me,id){var c=((me&&me.npcs)||{})[id];if(!c||typeof c!=='object')return{};var al=NALIAS[id];if(al&&c.skills&&typeof c.skills==='object'){var sk=Object.assign({},c.skills),m=function(x){return al[x]||x};['combat','passive'].forEach(function(k){if(Array.isArray(sk[k]))sk[k]=sk[k].map(m)});if(typeof sk.reaction==='string')sk.reaction=m(sk.reaction);c=Object.assign({},c,{skills:sk})}return c}
 function on(me,id){return !!cfg(me,id).on}
 /* 劇情中暫時離隊（營地照樣出現，但不能放進戰鬥隊伍）：瑟琳看完第六章之八起離隊，看完 AWAY_BACK 那段劇情後回來 */
-var AWAY={npc01:{from:'ch6_8',back:'ch8_serin'}};function away(me,id){var w=AWAY[id],st=(me&&me.story)||{};return !!(w&&st[w.from]&&!st[w.back])}
+var AWAY={npc01:{from:'ch6_8',back:'ch8_4'}};function away(me,id){var w=AWAY[id],st=(me&&me.story)||{};return !!(w&&st[w.from]&&!st[w.back])}
 function heroLv(me){return Math.max(1,(me&&me.lv)|0||1)}
 /* 技能依人物等級學會：{skill_id: 需要等級} */
 function learnMap(n){var o={};n.skills.forEach(function(s){o[s.id]=s.lv});return o}

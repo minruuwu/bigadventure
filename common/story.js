@@ -53,9 +53,11 @@ var cssOn=false;
 function play(o){
   if(!cssOn){var st=el('style');st.textContent=CSS;document.head.appendChild(st);cssOn=true}
   var base=o.base||'../assets/',q=o.v?'?v='+o.v:'';
-  return Promise.all([fetch(base+'data/story/'+o.id+'.json'+q).then(function(r){if(!r.ok)throw new Error('劇本讀取失敗');return r.json()})]).then(function(r){var doc=r[0],bgs=doc.bg||{},keys=Object.keys(bgs);
+  return Promise.all([fetch(base+'data/story/'+o.id+'.json'+q).then(function(r){if(!r.ok)throw new Error('劇本讀取失敗');return r.json()})]).then(function(r){var doc=r[0];return doc.fx?fxLoad(base,doc.fx,q).then(function(){return r}):r}).then(function(r){var doc=r[0],bgs=doc.bg||{},keys=Object.keys(bgs);
     var who=doc.who||{},wk=Object.keys(who);/* who：不是 NPC 的說話者（例如魔王）用圖片當頭像 {名字:{img:相對 assets 的路徑, crop:[x,y,w,h], flip}} */
     return Promise.all(keys.map(function(k){return loadImg(base+'story/'+bgs[k]+q)}).concat(wk.map(function(k){return loadImg(base+who[k].img+q)})).concat(wk.map(function(k){return who[k].eyes?loadImg(base+who[k].eyes+q):null}))).then(function(ims){var IMG={},WHO={},n0=keys.length+wk.length;keys.forEach(function(k,i){IMG[k]=ims[i]});wk.forEach(function(k,i){if(ims[keys.length+i])WHO[k]=Object.assign({im:ims[keys.length+i],eim:ims[n0+i]||null},who[k])});/* eyes：另一張眼睛圖層，會眨眼、可加 glow 光暈 */var fk=wk.filter(function(k){return WHO[k]&&who[k].frames&&who[k].frames.length});return Promise.all(fk.map(function(k){return Promise.all(who[k].frames.map(function(f){return loadImg(base+f+q)})).then(function(L){WHO[k].fr=[WHO[k].im].concat(L.filter(Boolean))})})).then(function(){return run(o,doc,IMG,WHO)})})})}
+/* 特別的劇情演出：劇本寫 "fx":"ch8" → 載入 common/storyfx_ch8.js；載入失敗就照常播劇情，只是沒有演出 */
+function fxLoad(base,n,q){return new Promise(function(res){if(g.StoryFX&&g.StoryFX[n])return res();var e=document.createElement('script'),t=setTimeout(res,8000);e.onload=e.onerror=function(){clearTimeout(t);res()};e.src=base+'../common/storyfx_'+n+'.js'+q;document.head.appendChild(e)}).then(function(){return g.StoryFX&&g.StoryFX[n]?g.StoryFX[n].load(base,q):null})}
 function run(o,doc,IMG,WHO){WHO=WHO||{};return new Promise(function(done){
   var root=el('div','sty'),w=el('div','sty-w'),hd=el('div','sty-h'),tt=el('span','sty-t',doc.title||''),sk=el('button','sty-skip','跳過');sk.type='button';hd.appendChild(tt);hd.appendChild(sk);
   var st=el('div','sty-st'),cv=mk(SW,SH),narr=el('div','sty-n');st.setAttribute('role','button');st.tabIndex=0;st.appendChild(cv);st.appendChild(narr);
@@ -64,7 +66,7 @@ function run(o,doc,IMG,WHO){WHO=WHO||{};return new Promise(function(done){
   w.appendChild(hd);w.appendChild(st);w.appendChild(dw);root.appendChild(w);document.body.appendChild(root);
   var cx=cv.getContext('2d'),lx=pL.getContext('2d'),rx=pR.getContext('2d'),f48=mk(48,48);[cx,lx,rx].forEach(function(c){c.imageSmoothingEnabled=false});
   var STEPS=(doc.steps||[]).slice(),pend=[];
-  var NM=o.name||'冒險者',M=g.Music;
+  var NM=o.name||'冒險者',M=g.Music,FX=doc.fx&&g.StoryFX&&g.StoryFX[doc.fx]?g.StoryFX[doc.fx].make():null;
   /* 狀態 */
   var pic=null,picS=3,picOn=false,picA=0,scene='black',weather='none',rainAmt=0,rainTarget=0,ship=false,bolt=0,nextBolt=0,cam=-1,fadeA=0,xfFrom=null,xfA=0,pc=0,waiting=false,busy=false,heroShown=false,lastNPC=null,alive=true,band=null;
   var drops=[];for(var i=0;i<130;i++)drops.push({x:Math.random()*SW,y:Math.random()*SH,v:6+Math.random()*3,l:9+(Math.random()*7|0)});
@@ -98,6 +100,7 @@ function run(o,doc,IMG,WHO){WHO=WHO||{};return new Promise(function(done){
     if(weather==='storm'&&cam<0&&scene==='black'&&t>nextBolt){bolt=t;nextBolt=t+2600+Math.random()*4200}
     if(bolt&&cam<0&&scene==='black'){var dt=t-bolt,a=0;if(dt<90)a=.85;else if(dt<150)a=.15;else if(dt<230)a=.6;else if(dt<700)a=.6*(1-(dt-230)/470);if(a>0){cx.fillStyle='rgba(200,210,235,'+a+')';cx.fillRect(0,0,SW,SH);if(ship)drawShip(Math.min(1,a*1.6))}}
     if(scene!=='house'){stepRain();drawRain(rainAmt)}
+    if(FX&&cam<0&&scene!=='black'){try{FX.draw(cx,performance.now())}catch(e){FX=null}}/* 劇情演出 */
     if(weather==='embers'&&cam<0)drawEmbers(t);if((weather==='snow'||weather==='blizzard')&&cam<0)drawSnow(t,weather==='blizzard');
     picA+=((picOn?1:0)-picA)*.08;if(pic==='@portal'&&picA>.01)drawPortal(t,picA);else if(pic&&picA>.01){var pw=pic.width*picS,ph=pic.height*picS,px=Math.round(SW/2-pw/2),py=Math.round(SH*.42-ph/2+Math.sin(t/700)*2),gl=.55+.25*Math.sin(t/480),gr=cx.createRadialGradient(SW/2,py+ph/2,4,SW/2,py+ph/2,pw*1.1);
       gr.addColorStop(0,'rgba(235,240,250,'+(.35*gl*picA)+')');gr.addColorStop(1,'rgba(235,240,250,0)');cx.fillStyle=gr;cx.fillRect(px-pw,py-ph,pw*3,ph*3);cx.save();cx.globalAlpha=picA;cx.imageSmoothingEnabled=false;cx.drawImage(pic,px,py,pw,ph);cx.restore()}/* pic：畫面中央的圖（例如神秘的蛋），帶微弱光暈 */
@@ -143,14 +146,15 @@ function run(o,doc,IMG,WHO){WHO=WHO||{};return new Promise(function(done){
       if(best<n){for(var k=best;k>i+Math.floor((best-i)*.45);k--){if('。！？，、…；：」—'.indexOf(text[k-1])>=0){best=k;break}}}
       out.push((q&&i===0?'「':'')+text.slice(i,best)+(q&&best===n?'」':''));i=best}
     return out.length?out:['']}
+  var WIDE={npc_baal:1};
   function speaker(sp,text,side,nm){var narrM=sp==='N';dw.classList.toggle('narr',narrM);
-    who.textContent=nm?nm:sp==='P'?NM:isNpc(sp)?NPC.get(sp).name:narrM?'':sp;/* say 的第 4 欄 {name:'…'}：換顯示的名字（例如路人共用的村民頭像） */pend=paginate(text,!narrM);line.textContent=pend.shift();
+    who.textContent=nm?nm:sp==='P'?NM:isNpc(sp)?NPC.get(sp).name:narrM?'':sp;/* say 的第 4 欄 {name:'…'}：換顯示的名字（例如路人共用的村民頭像） */
     var act=null,pic=sp==='P'||!!WHO[sp]||isNpc(sp);
     if(!narrM){if(sp==='P'){if(SL.R==='P')SL.R=null;SL.L='P';act='L';heroShown=true}
       else if(pic){if(side==='L'||side==='R'){var ot=side==='L'?'R':'L';if(SL[ot]===sp)SL[ot]=null;SL[side]=sp;act=side}/* say 的第 4 欄 {side:'L'|'R'}：手動指定左右 */
         else if(SL.L===sp)act='L';else if(SL.R===sp)act='R';else{act=!SL.R?'R':!SL.L?'L':(slT.L<=slT.R?'L':'R');SL[act]=sp}}
       else act='R';if(pic)slT[act]=++tick}
-    dw.classList.toggle('noL',!SL.L);dw.classList.toggle('noR',!SL.R);bx.classList.toggle('r',act==='R');
+    dw.classList.toggle('noL',!SL.L);dw.classList.toggle('noR',!SL.R);bx.classList.toggle('r',act==='R');bx.style.paddingLeft=!narrM&&WIDE[SL.L]?'114px':'';bx.style.paddingRight=!narrM&&WIDE[SL.R]?'114px':'';nx.style.right=!narrM&&WIDE[SL.R]?'116px':'';who.style.paddingRight=act==='R'&&WIDE[SL.R]?'4px':'';pend=paginate(text,!narrM);line.textContent=pend.shift();/* 頭像特別寬的（巴爾）：文字多讓一點，不會被蓋住 */
     pL.classList.toggle('idle',!(pic&&act==='L'));pR.classList.toggle('idle',!(pic&&act==='R'))}
   function next(){
     while(pc<STEPS.length&&alive){var s=STEPS[pc],op=s[2]||{};
@@ -159,6 +163,7 @@ function run(o,doc,IMG,WHO){WHO=WHO||{};return new Promise(function(done){
       if(s[0]==='pic'){if(s[1]==='@portal'){pic='@portal';picOn=true}else if(s[1]&&IMG[s[1]]){pic=IMG[s[1]];picS=op.s||3;picOn=true}else picOn=false;pc++;continue}
       if(s[0]==='letter'){showBox(false);hideNarr();busy=true;showLetter(fill(String(s[1])),op).then(function(){busy=false;pc++;next()});return}/* letter：羊皮紙信件（文字用 \n 分段，點一下關閉） */
       if(s[0]==='choice'){showBox(false);hideNarr();busy=true;askChoice(s[1],op).then(function(){busy=false;pc++;next()});return}
+      if(s[0]==='fx'){if(FX)String(s[1]).split(',').forEach(function(n){FX.set(n)});if(FX&&op.wait){showBox(false);hideNarr();busy=true;sleep(op.wait).then(function(){busy=false;pc++;next()});return}pc++;continue}/* fx：演出（可用逗號一次下好幾個；wait：等幾毫秒再繼續） */
       if(s[0]==='bgm'){if(M)M.play(s[1],s[2]||1500);pc++;continue}
       if(s[0]==='bgmfade'){if(M)M.fade(s[1]||1500);pc++;continue}
       if(s[0]==='amb'){if(M&&M.amb)M.amb(s[1],s[2]||1500);pc++;continue}/* amb：環境音（assets/audio/<名稱>.m4a，循環，跟背景音樂一起播） */
