@@ -447,7 +447,7 @@ function openMon(id){var m=D.mon[id];openSheet(function(s){
   var h=el('h2',null,m.monster_name);if(m.boss==='1')h.appendChild(el('span','tag','首領'));s.appendChild(h);
   var where=D.areas.filter(function(a){return a.first[id]!=null}).map(function(a){return a.n+' 第 '+a.first[id]+' 關起'});if(m.rift&&RIFT.indexOf(m.rift)>=0)where.push('秘境・'+m.rift+'曜之間（週'+riftDays(m.rift).join('、')+'）');var tf=D.tfFrom&&D.mon[D.tfFrom[id]];if(tf)where.push(tf.monster_name+' 倒下後復活'+(tf.rift?'（秘境・'+tf.rift+'曜之間）':''));s.appendChild(el('p','sub','出沒：'+(where.join('、')||'—')));if(m.race)s.appendChild(el('p','sub','種族：'+m.race));
   var stg=el('div','stage'),sz=Monsters.size(m.sprite),o,sh=el('div','shd');stg.style.height=STG_H+'px';stg.appendChild(sh);o=bigSprite(m.sprite,stg,String(m.passive||'').split(';').map(function(x){return x.trim()}).filter(function(x){return window.Aura&&Aura.DEF[x]}));
-  sh.style.width=Math.round(sz[0]*o.sc*.7)+'px';sh.style.marginLeft=-Math.round(sz[0]*o.sc*.35)+'px';sh.style.bottom=(STG_G-3)+'px';s.appendChild(stg);
+  sh.style.width=Math.round(sz[0]*o.sc*.7)+'px';sh.style.marginLeft=-Math.round(sz[0]*o.sc*.35)+'px';sh.style.bottom=(STG_G-3)+'px';if(m.sprite==='baal'){var bs=o.sc;sh.style.width=Math.round(sz[0]*bs*.8)+'px';sh.style.marginLeft=Math.round((6-sz[0]*.4)*bs)+'px';sh.style.height=Math.round(16*bs)+'px';sh.style.bottom=Math.round(STG_G-4*bs)+'px'}/* 巴爾四隻腳前後站開：影子厚一點、往上一點，跟戰場一樣 */s.appendChild(stg);
   if(m.monster_desc)s.appendChild(el('p','desc',m.monster_desc));
   s.appendChild(el('div','k2','強度'));
   STATS.forEach(function(q){var r=el('div','pr');r.appendChild(icon(BASE+'icons/stats/'+q[2]+'.png'));r.appendChild(el('span','lb',q[1]));r.appendChild(pips(pipsOf(q[0],num(m[q[0]]))));s.appendChild(r)});
