@@ -7934,6 +7934,7 @@ function vtSong(t,sid){var c=SONG[sid],e={side:'p',a:0,t:t,song:c,cast:c,castLen
   if(sid==='skill162'){e.ty='buff';e.tg=[];e.hl=[0]}else if(sid==='skill167'){e.ty='heal';e.tg=[];e.hl=[0]}
   else{e.ty='damage';e.tg=[0];e.wk='notes';e.nsp=SONGSP[sid]||300;e.nn=sid==='skill169'?6:3;e.hit=e.nsp+60}return e}
 /* 技能選單分三層：類別（職業／秘境／各張地圖）→ 職業名稱或怪物 → 技能 */
+var VTHJ=['mon978','mon977'];/* 特效測試頁「幻境」分類：慾念色后、深淵異蛛 */
 var VTT=null;function vtTree(){if(VTT)return VTT;var T=[],used={};
   var monSk=function(r){var L=[].concat.apply([],[r.skill_1,r.skill_2,r.skill_3,r.skill_4].map(function(x){return String(x||'').split('|')})).map(function(x){return String(x||'').trim()}).filter(function(x,i,a){return x&&x!=='atk'&&ENG.SK[x]&&ENG.SK[x].kind==='combat'&&a.indexOf(x)===i});if(L.indexOf('skill416')>=0&&ENG.SK.skill417)L.push('skill417');/* 鷹揚的後半招「俯衝」也列出來 */return L};
   var tfOf=function(id){var o=[],r0=ENG.mon[id]||{};String(r0.passive||'').split(';').forEach(function(p){(ENG.EFF[p.trim()]||[]).forEach(function(e){if((e.effect==='transform'||e.effect==='enter_summon')&&e.condition&&ENG.mon[e.condition])o.push(e.condition)})});[r0.skill_1,r0.skill_2,r0.skill_3,r0.skill_4].forEach(function(sk){(ENG.EFF[String(sk||'').trim()]||[]).forEach(function(e){if(e.effect_kind==='summon'&&ENG.mon[e.effect])o.push(e.effect)})});return o}/* 變身後的型態、召喚出來的怪 */,withTf=function(ids){var o=[];var add=function(id){if(o.indexOf(id)>=0)return;o.push(id);tfOf(id).forEach(add)};ids.forEach(add);return o}/* 變身後的型態再召喚的怪也接在後面 */;/* 變身後的型態（腐化的鐵腕、亡骸龍）接在本體後面 */
@@ -7944,8 +7945,9 @@ var VTT=null;function vtTree(){if(VTT)return VTT;var T=[],used={};
   T.push({n:'幻獸',kids:[].concat.apply([],BSTMENU).map(function(b){var tp={atk:'攻擊型',def:'生存型',sup:'輔助型'}[b.split('_')[1]];return{n:BST[b].n+(tp?'（'+tp+'）':''),sk:BST[b].sk.map(function(x,i){return['bst:'+b+':'+i,x[0]]})}})});/* 幻獸：名稱 → 幼體技能（從測試角色身旁的幻獸放出） *//* NPC：名稱 → 技能（由 NPC 本人從我方施放） */
   var rk=Object.keys(ENG.mon).filter(function(id){return String(ENG.mon[id].rift||'').trim()}).sort(),rn=withTf(rk).map(function(id){return used[id]?null:monNode(id)}).filter(Boolean);if(rn.length)T.push({n:'秘境',kids:rn});
   var ar={},ao=[];(ENG.stage||[]).forEach(function(r){var a=r.area_id;if(!ar[a]){ar[a]={n:r.area_name||a,ids:[]};ao.push(a)}[r.monster_pool,r.fixed_monsters,r.fixed_small].forEach(function(x){String(x||'').split(';').forEach(function(id){id=id.trim();if(id&&ar[a].ids.indexOf(id)<0)ar[a].ids.push(id)})})});
-  if(ar.area08)Object.keys(ENG.mon).filter(function(id){return /^mon9(7|8)\d$/.test(id)}).forEach(function(id){ar.area08.ids.push(id)});/* 第八章的示範版怪物歸在深淵魔殿 */
+  if(ar.area08)Object.keys(ENG.mon).filter(function(id){return /^mon9(79|8\d)$/.test(id)}).forEach(function(id){ar.area08.ids.push(id)});/* 第八章已經上線的怪（示範版）歸在深淵魔殿 */
   ao.sort().forEach(function(a){var ks=withTf(ar[a].ids.sort()).map(function(id){return used[id]?null:monNode(id)}).filter(Boolean);if(ks.length)T.push({n:ar[a].n,kids:ks})});
+  var hj=VTHJ.filter(function(id){return ENG.mon[id]&&!used[id]}).map(monNode).filter(Boolean);if(hj.length)T.push({n:'幻境（九大魔神）',kids:hj});/* 新的魔神真身和眷屬；其他還沒上線的怪不用登記，會自動落在「其他」 */
   var ot=Object.keys(ENG.mon).sort().filter(function(id){return !used[id]}).map(monNode).filter(Boolean);if(ot.length)T.push({n:'其他',kids:ot});/* 召喚物等沒出現在關卡裡的 */
   return VTT=T}
 function vtSel(id,opts){return '<select id="'+id+'" style="width:100%;font:inherit;padding:6px;margin-bottom:4px;background:#2a1d14;color:#f3e6c8;border:2px solid #000;border-radius:4px">'+opts+'</select>'}
