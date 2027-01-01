@@ -6,6 +6,14 @@ A=Image.open('queen_v2_src.png').convert('RGBA').copy();B=Image.open('queen_v3_s
 a=A.load();o=B.load();a[13,31]=a[12,32]
 lum=lambda c:sum(c[:3])/3
 DK=[(0,0,0,255),(22,20,28,255),(28,27,36,255)]
+# 王冠改成舊圖的銀灰色（色階取自舊圖頭頂），描邊和紅寶石不動
+SV=[(86,81,105),(117,116,140),(152,152,177),(193,194,209),(219,221,233)]
+for y in range(2,15):
+    for x in range(27,44):
+        c=a[x,y];l=lum(c)
+        if not c[3] or l<13 or (x,y)==(32,11) or (y>=12 and (l>95 or not 30<=x<=34)):continue
+        a[x,y]=SV[0 if l<24 else 1 if l<36 else 2 if l<62 else 4]+(255,)
+a[32,3]=SV[4]+(255,);a[32,11]=(190,40,58,255)
 # 第二張：清掉上半身、手臂、肩刺
 for y in range(0,CUT+1):
     for x in range(96):
