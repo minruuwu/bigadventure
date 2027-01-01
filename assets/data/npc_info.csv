@@ -30,6 +30,7 @@ npc_mob_julius_r,尤里烏斯,大審判長,,julius_body.png,julius_eyes_red.png,
 npc_pope,格里高利十四世,教皇,,pope_body.png,pope_eyes.png,,,0,,,,,,,,,,,,,,,,聖教團的最高領袖。,,,,,,,,ch6_7,,,,,,,,,,,
 npc_mob_pope_r,教皇,教皇,,pope_body.png,pope_eyes_red.png,,,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 npc_mob_serin_r,？？？,？？？,,serin_body_v3.png,serin_eyes_red.png,,,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+npc_queen,艾瑞絲涅,黑暗蛛后,,queen_body.png,blank_w.png,,,0,,,,,,,,,,,,,,,,永夜城的黑暗精靈信奉的母神。,,,,,,,,ch2_7,,,,,,,,,queen_big_body.png||24,,慾孽之神@ch5_2,demon
 npc_mephisto,梅菲斯托,誑詭之神,,mephisto_npc_body_v2.png,mephisto_npc_eyes_v2.png,,,0,,,,,,,,,,,,,,,,深淵的至黯三魔神之一。,,,,,,,,ch6_7,,,,,,,,,mephisto_big_body.png|mephisto_big_eyes.png,,,demon
 npc_melchior,梅爾基奧,赫萊迪姆大法師,,melchior_body_v3.png,melchior_eyes.png,,,0,,,,,,,,,,,,,,,,在熔岩火原遇見的老法師。,,,melchior_staff.png,,,,,ch7_2,,,,,,,,,,melchior_true_body.png|melchior_true_eyes.png|36|0;-2|21;7|melchior_true_staff.png@ch7_6,
 npc_baal,巴爾,虐戮之神,,baal_body.png,baal_eyes.png,,,0,,,,,,,,,,,,,,,,深淵的至黯三魔神之一。,,,,,,,,ch8_3,,,,,,,,,baal_big_body.png|baal_big_eyes.png|37,,,demon
