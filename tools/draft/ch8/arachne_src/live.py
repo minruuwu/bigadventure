@@ -12,6 +12,7 @@ LEG=[((46,97),[(42.5,93),(48.5,95),(48.6,101),(47.5,106),(43,114),(40,122),(37,1
      ((95,93),[(91,92),(97,92),(98.4,100),(97.4,108),(99.6,112),(101.5,126),(101.5,147),(98.5,147),(93.5,121),(91.5,108)],95),
      ((108,95),[(106,96),(109.4,94),(111.4,104),(116.4,112),(118.4,118),(118.4,142),(114.5,142),(111.5,124),(109.5,112),(106.5,104)],97),
      ((117,95),[(114.5,95),(118.5,94),(121.4,100),(126,103),(130.4,111),(134,130),(134,140),(130,140),(127.5,127),(123.5,116),(118.6,108),(117.5,101)],98)]
+LEGMOVE=False                                                    # 使用者：蛛腿不要動
 def inside(P,x,y):
     c=False
     for (a,b),(d,e) in zip(P,P[1:]+P[:1]):
@@ -23,11 +24,12 @@ S=lambda p,o=0:math.sin(2*math.pi*(p+o))
 def girl(p):
     o=Image.new('RGBA',(bw,bh+8));b=1 if S(p,-.12)>.2 else 0                # 呼吸：上半身起伏 1 格
     for (x,y),c in px.items():
-        if (x,y) in ALL:continue
+        if LEGMOVE and (x,y) in ALL:continue
         if y<92:
             if y==91 and b:o.putpixel((x,y+4),c)
             o.putpixel((x,y-b+4),c)
         else:o.putpixel((x,y+4),c)
+    if not LEGMOVE:return o,b
     st={q for q in px if q not in ALL}
     for (x,y) in ALL:                                          # 小腿轉開後露出來的身體補暗色
         if y<114 and any((x-i,y) in st for i in range(1,8)) and any((x+i,y) in st for i in range(1,8)):o.putpixel((x,y+4),(20,17,26,255))
