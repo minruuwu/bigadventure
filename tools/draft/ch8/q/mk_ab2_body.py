@@ -26,4 +26,5 @@ def row(x,y,t):
         if c!='.':p[x+i,y]={'k':K,'d':D,'v':V,'b':BO,'w':WH,'s':SH,'c':CR,'W':(255,255,255,255)}[c]
 for y,t in enumerate(('.dvkddkvd.','kdddkkdddk','kWWkkkkWWk','kWWkddkWWk','kkkkddkkkk','dvkkkkkkvd','kbkbkbkbkd','kbbbbbbbbk','kkkkkkkkkk')):row(19,20+y,t)
 for y,t in enumerate(('kkwwwkkk','kwwcwwsk','kwwwcwsk','kccwwccs','kwcwwcws','kkwwwwsk','kkwccwsk','kkkwwskk')):row(20,31+y,t[::-1])   # 面具左右翻
+p[29,1]=p[30,2];p[30,2]=(0,0,0,0)   # 右角尖收尖：右上那格移到左上方
 b.save('abaddon2_q_body.png');print(b.size)
