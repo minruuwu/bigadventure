@@ -8,6 +8,8 @@ A=[([(27,30),(36,18),(41,8),(46,3),(51,-1)],0),([(28,31),(39,20),(47,15),(53,11)
    ([(28,35),(41,34),(48,36),(54,34),(59,39)],.5),([(28,37),(40,41),(46,45),(52,45),(57,51)],.67),([(27,39),(37,48),(42,54),(49,56),(54,62)],.84)]
 MX=45
 B=[([(MX-x+dx*min(1,i/2),y+dy*min(1,i/2)) for i,(x,y) in enumerate(P)],ph+.45) for (P,ph),(dx,dy) in zip(A,((1,1),(2,-2),(-1,-3),(1,-1),(-1,2),(2,0)))]
+FL=lambda Z:[([(MX-x,y) for x,y in P],ph) for P,ph in Z]
+A,B=FL(B),FL(A)                                 # 身體朝右，翅膀左右翻
 def cr(P,ph,t):
     C=[P[0]]+P+[P[-1]];Q=[];n=len(P)-1
     for j in range(n):
@@ -35,23 +37,24 @@ def wing(o,t):
         for X,Y in M:
             if (X,Y+1) not in M and Y+1<H:px[X,Y+1]=(46,40,62,255)
         for q,c in M.items():px[q]=c
-# 小火堆：底寬 9 格、三道火舌，外深內亮
-FX,FY=23.5,17
+# 小火團：懸浮在頭頂上方，底部圓弧收尖，外深內亮
+FX,FY=23.5,11.6
 def fire(o,t):
     px=o.load();F={}
-    for cx,hh,hw,ph,sp in((0,12,2.7,0,1),(-3,7.5,1.9,.35,2),(3.1,8.5,1.9,.7,1),(0,5,4.6,.2,2)):
+    bob=.6*math.sin(2*math.pi*t)                    # 輕輕上下飄
+    for cx,hh,hw,ph,sp,up in((0,10.5,3,0,1,0),(-2.5,6.3,1.7,.35,2,2.2),(2.6,7,1.7,.7,1,2),(0,6.5,3.7,.2,2,.4)):
         h=hh*(1+.13*math.sin(2*math.pi*(sp*t+ph))) 
         for i in range(int(h*4)+1):
             u=i/4/h if h else 0
             if u>1:break
-            x=FX+cx+1.5*u**1.3*math.sin(2*math.pi*(u*.8-t*sp-ph));y=FY-u*h;w=hw*(1-u)**.75*(.75+.5*math.sin(math.pi*min(1,u*1.6)))
+            x=FX+cx+1.5*u**1.3*math.sin(2*math.pi*(u*.8-t*sp-ph));y=FY+bob-up-u*h;w=hw*(1-u)**.75*1.15*min(1,.12+u*3.4)**.7
             for X in range(math.floor(x-w),math.ceil(x+w)+1):
                 d=abs(X-x)/(w+.01)
                 if d<=1:F[X,round(y)]=max(F.get((X,round(y)),0),(1-d*.75)*(1-u*.62))
     for (X,Y),k in F.items():px[X+OX,Y+OY]=((84,34,160) if k<.34 else (132,66,222) if k<.55 else (186,128,255) if k<.78 else (240,222,255))+(255,)
     for ph,x0 in((0,-2),(.5,2.5)):                 # 兩點火星
         v=(t+ph)%1
-        if .1<v<.8:px[round(FX+x0+math.sin(6.3*v))+OX,max(0,round(FY-9-v*9)+OY)]=(196,140,255,255)
+        if .1<v<.8:px[round(FX+x0+math.sin(6.3*v))+OX,max(0,round(FY-7-v*7)+OY)]=(196,140,255,255)
 def frame(t,w=1,f=1):
     o=Image.new('RGBA',(W,H))
     if w:wing(o,t)
