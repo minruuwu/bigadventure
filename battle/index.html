@@ -4964,7 +4964,7 @@ function chaosFx(e,d){if(d<0||d>2000)return;var H=supHome(e);if(!H)return;var fa
   FXA=fa}
 
 /* == 混沌風暴（新版，N22() 時使用）：全場一暗 → 四顆光球繞著旋轉、在頭頂捲成四色風暴 → 一顆顆粗大的彗星射出、命中時各自演出冰刺／火爆／落雷／風刃 → 風暴整團壓縮成最後一發砸下去、四色大爆炸 == */
-function N22(){return VFXT||ADM}/* 測試中：只有特效測試頁和管理者帳號看得到新版；正式開放時改成 return true */
+function N22(){return true}/* 新版特效開關：混沌風暴、烈焰焚滅、謊言之軀四招。2027-01-01 起全部玩家開放；下次有新特效要先給管理者看，改回 VFXT||ADM 或另開一個 */
 var CHAOS2={t0:640,gap:120,fly:260,wind:340,ffly:220,end:900};
 function chaosT(n){var C=CHAOS2;return n<6?C.t0+n*C.gap:C.t0+5*C.gap+C.wind}
 function chaosHit(n){return chaosT(n)+(n<6?CHAOS2.fly:CHAOS2.ffly)}
