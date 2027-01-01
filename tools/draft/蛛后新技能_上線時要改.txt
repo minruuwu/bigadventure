@@ -1,6 +1,0 @@
-蛛后（mon16）新特效正式上線時：
-skill_info.csv：skill241 vfx=qarr、skill242 vfx=qmst、skill244 vfx=qsum
-skill243 沉睡之咒：pick=prefer_without_status、type=damage、part1_dmg=m、part1_element=dark、part1_ratio=0.6、vfx=qslp
-  說明：怪物技能（單體黑暗魔法傷害 ×0.6，再有 50% 陷入噩夢 3 回合；優先找還沒陷入噩夢的人）
-skill_effect.csv：skill243 睡眠 5 回合 0.5 → 噩夢 3 回合 0.5
-battle/index.html：刪掉測試頁裡「蛛后新特效…先只在測試頁生效」那一段
