@@ -216,6 +216,7 @@
         var v = num(e.value);
         if (e.trigger || e.effect === 'apply_status') out.push({ id: id, k: e.effect, v: v, ch: num(e.trigger_chance) || 1, tr: e.trigger, st: e.status_name, turns: e.turns, cond: e.condition, el: e.element, dt: e.dmg_type });
         else if (e.target === 'ally_all' && e.effect === 'lifesteal') return; /* 全隊吸血走靈氣（monAura），自己不重複算 */
+        else if (['brk_nostun', 'kin_heal', 'horde', 'frenzy', 'sacrifice'].indexOf(e.effect) >= 0) out.push({ id: id, k: e.effect, v: v, st: e.status_name, turns: e.turns, cond: e.condition }); /* 巴爾：虐戮之軀、血祭眷屬（回血）、虐戮的軍勢、殺戮狂宴 */
         else if (['obsess', 'devour', 'greed', 'solo_spawn', 'death_wail', 'envy', 'fear_feed'].indexOf(e.effect) >= 0) out.push({ id: id, k: e.effect, v: v, st: e.status_name, turns: e.turns }); /* 深淵魔殿：魔王的執念、吞食、貪戀（solo_spawn = 一場最多一隻） */
         else if (e.effect === 'hit_rate') out.push({ id: id, k: 'hit_rate', v: v });
         else if (e.effect === 'm_taken') out.push({ id: id, k: 'm_taken', v: v });
@@ -386,6 +387,7 @@
       if (banished(tgt) && def.rows.some(function (r) { return r.k === 'banish' })) return false; /* 已經在裂隙裡：不能再放逐一次（避免重放刷新回合、一直關住） */
       if (swl && (tgt.side !== 'p' || P.some(function (x) { return !x.dead && x.st.some(function (q) { return q.swal && q.src === src }) }))) return false;
       if (def.pol === 'debuff' && src && src.side !== tgt.side && tgt.special) { var imS = tgt.special.filter(function (x) { if (x.k !== 'st_immune') return false; var L = String(x.cond || '').split('|'); return L.indexOf(name) >= 0 || def.rows.some(function (r) { return L.indexOf(r.k) >= 0 }) })[0]; if (imS) { if (e) e.txt += '，' + tgt.name + ' 的「' + (D.SK[imS.id] ? D.SK[imS.id].n : '劍心通明') + '」免疫了「' + name + '」'; return false } } /* 劍心通明：免疫魅惑、恐懼、混亂、睡眠、目盲、噩夢、瘋狂 */
+      if (def.pol === 'debuff' && src && src.side !== tgt.side && tgt.frenzy && def.rows.some(function (r) { return CONTROL[r.k] || CCB[r.k] })) { if (e) e.txt += '，' + tgt.name + ' 的「' + tgt.frenzy + '」免疫了「' + name + '」'; return false } /* 殺戮狂宴：免疫所有控制 */
       var ctl = def.rows.some(function (r) { return CONTROL[r.k] }), nob = def.rows.some(function (r) { return NOBOSS[r.k] });
       if (tgt.boss && nob) return false;
       /* 秘術護罩（debuff_block）：持續期間擋下敵人施加的新負面狀態 */
@@ -571,7 +573,7 @@
       if (s) s.stk = Math.min(parseInt(hs.cond, 10) || 5, (s.stk || 1) + 1); else if (applyStatus(u, u, '聖光', 999, 1, null)) { s = u.st.filter(function (q) { return q.n === '聖光' })[0]; if (s) s.stk = 1 }
       if (s && e) (e._x = e._x || []).push('聖光 ' + s.stk + ' 層') }
     /* 破防：防盾打光 → 暈眩 1 回合（王也吃）、「破防」3 回合（自己的行動算），結束時防盾回滿 */
-    function guardBreak(d, src) { var e = ev[ev.length - 1]; d.guard = 0; applyStatus(src, d, '破防', 3, 1, null, null, true); var stn = applyStatus(src, d, '暈眩', 1, 1, null, null, true);
+    function guardBreak(d, src) { var e = ev[ev.length - 1]; d.guard = 0; applyStatus(src, d, '破防', 3, 1, null, null, true); var stn = !(d.special || []).some(function (x) { return x.k === 'brk_nostun' }) /* 虐戮之軀：破防也不會暈 */ && applyStatus(src, d, '暈眩', 1, 1, null, null, true);
       if (e) { (e._x = e._x || []).push(d.name + ' 的防盾被打破！破防' + (stn ? '（暈眩 1 回合）' : '')); (e.gbrk = e.gbrk || []).push([d.i, NC && NC.h || 0]) } }
     /* 奧義值 */
     function ugAdd(u, v) { if (!u || !u.ult || u.dead || !(v > 0)) return; u.ug = Math.min(100, (u.ug | 0) + v) }
@@ -788,9 +790,18 @@
       (nu.aura || []).forEach(function (a) { var key = a.id + '|' + a.k; if (!auraSeenM[key]) auraSeenM[key] = nu });
       var sl = line({ side: 'm', a: u.i, idle: 1, summon: [nu.i], sumFx: 'frostgate', txt: u.name + ' 的「' + (D.SK[sp.id] ? D.SK[sp.id].n : '召喚') + '」：' + nu.name + ' 降臨戰場！' }); sl.hp = hpSnap();
     }
+    /* 殺戮狂宴（被動 frenzy）：生命第一次低於 value 比例，之後每回合行動兩次、免疫所有控制，直到戰鬥結束 */
+    function frenzyOn(u) { if (u.side !== 'm' || u.dead || u.frenzy || !u.special) return; var f = u.special.filter(function (x) { return x.k === 'frenzy' })[0]; if (!f || u.hp / Math.max(1, u.b.mhp) >= (f.v || 0.5)) return;
+      u.frenzy = D.SK[f.id] ? D.SK[f.id].n : '殺戮狂宴'; u.st = u.st.filter(function (q) { return !(q.pol === 'debuff' && q.rows.some(function (r) { return CONTROL[r.k] || CCB[r.k] })) }); if (f.st) applyStatus(u, u, f.st, 999, 1, null, null, true); FZQ.push([u, f]) }
+    var FZQ = [], KHQ = [];
+    /* 巴爾的同伴（活著、不含詭影分身） */
+    function kinOf(u) { return M.filter(function (x) { return x !== u && !x.dead && !x.undead && x.hp > 0 }) }
+    /* 血祭眷屬：有同伴低於 50%，或自己低於 30%（這時不管同伴剩多少血）→ 生命比例最低的那隻 */
+    function sacPick(u) { var sp = (u.special || []).filter(function (x) { return x.k === 'sacrifice' })[0]; if (!sp) return null; var L = kinOf(u).filter(function (x) { return !banished(x) }), r = function (x) { return x.hp / Math.max(1, x.b.mhp) }; if (!L.length) return null;
+      var w = L.reduce(function (a, b) { return r(b) < r(a) ? b : a }); return r(w) < (sp.v || 0.5) || r(u) < (num(sp.cond) || 0.3) ? w : null }
     var DSEQ = 0;
     function checkDeath(u, e) {
-      if (!u.dead && u.hp > 0) summonHp(u, e);
+      if (!u.dead && u.hp > 0) { summonHp(u, e); frenzyOn(u) }
       if (u.dead || u.hp > 0) return false;
       DSEQ++; u._dt = DSEQ; /* 倒下順序（復生：先救最先倒下的） */
       u.hp = 0;
@@ -830,6 +841,7 @@
       if (u.side === 'm') nwrKill(); /* 冥界使骸：每有一個敵人死亡，鬼火 +1 */
       redRefine(e, u.side, u.i);
       if (u.side === 'm') { M.forEach(function (x) { x.st = x.st.filter(function (q) { return !(q.pet && q.src === u) }) }); /* 貴婦倒下：寵兒恢復自由 */ if (M.some(function (x) { return x !== u && !x.dead && (x.special || []).some(function (q) { return q.k === 'devour' }) })) EATQ.push(u) } /* 吞食：等這一招結算完才吃 */
+      if (u.side === 'm' && !u._sac) M.forEach(function (o) { var kh = o !== u && !o.dead && (o.special || []).filter(function (x) { return x.k === 'kin_heal' })[0]; if (kh) KHQ.push([o, u, kh]) }); /* 血祭眷屬：同伴被打倒也會回血 */
       var wl0 = u.side === 'm' ? (u.special || []).filter(function (x) { return x.k === 'death_wail' })[0] : null; if (wl0 && u._lh && u._lh.side === 'p') WLQ.push([u, u._lh.owner || u._lh, wl0]); /* 臨終的怨嘆 */
       if (u.side === 'm' && (u.special || []).some(function (x) { return x.k === 'death_boom' })) booms.push(u);
       if (u.side === 'm') { u.sun = null; M.forEach(function (o) { if (o !== u && !o.dead && (o.special || []).some(function (x) { return x.k === 'soul_feast' })) soulQ.push([o, u]) }) } /* 火焰獻祭：等這一招結算完才變成魂火 */ /* 烈焰殉爆：等這一招結算完再炸 */
@@ -1085,6 +1097,7 @@
       }
       /* 選技能：封禁只能普攻；沒有可用目標就換下一招。
          SP 制度：輪到的招冷卻中 → 跳下一招；SP 不夠 → 這次普攻、這招保留到下次 */
+      if (!forced && u.side === 'm' && !sealed && !charmed && !confused && u.special) { var sv8 = sacPick(u), ss8 = sv8 && u.special.filter(function (x) { return x.k === 'sacrifice' })[0]; if (sv8 && D.SK[ss8.id]) { sk = D.SK[ss8.id]; tg = pickTargets(u, sk, false, false); u._sacT = sv8 } } /* 血祭眷屬 */
       /* 奧義（自動）：輪到時 SP 夠、冷卻好了就優先放，不管技能循環排到哪 */
       if (!forced && u.side === 'p' && u.ult && !sealed && D.SK[u.ult] && canUse(u, D.SK[u.ult]) && useOk(u, u.ult)) { var tU = pickTargets(u, D.SK[u.ult], charmed, confused); if (tU.length) { sk = D.SK[u.ult]; tg = tU } }
       /* 我方自動（SP 制度）：每次都從技能循環第 1 格往下找，第一個「冷卻好、SP 夠、條件符合、有目標」的招就放；都不行才普攻（2026-12） */
@@ -1143,6 +1156,7 @@
       if (sk.ty === 'damage' && !u.dead && foes(u).length) { var rpS = u.st.filter(function (q) { return !q.paused && q.rows.some(function (r) { return r.k === 'repeat_next' }) })[0];
         if (rpS) { removeStatus(u, rpS); var t2 = tg.filter(function (x) { return !x.dead && !(x.side !== u.side && airborne(x)) }); if (!t2.length) t2 = pickTargets(u, sk, false, false);
           if (t2.length) { var e2 = line({ side: u.side, a: u.i, sk: sk.id, ty: sk.ty, txt: u.name + ' 的「' + rpS.n + '」重複「' + sk.n + '」' }); doSkill(u, sk, t2, e2); flushSt(e2); afterSkill(u, sk, t2, e2, true); flushRel(e2); if (!e2.hp) e2.hp = hpSnap() } } }
+      if (u.side === 'm') u._killM = (D.EFF[sk.id] || []).some(function (r) { return r.effect_kind === 'bonus' && r.effect === 'kill_again' }) && tg.some(function (t) { return t.side !== u.side && t.dead }) ? 1 : 0;
       endAct(u, sk);
       fieldPulse(u);
       flushBoom();
@@ -1154,6 +1168,8 @@
       curseFlush();
       fateFlush(); /* 凶命獻祭 */
       nwrTurn(u); /* 冥界使骸：召喚者行動結束後出手 */
+      if (u.side === 'm' && !u.dead && u._killM) { u._killM = 0; if ((u._kn | 0) < 2 && foes(u).length) { u._kn = (u._kn | 0) + 1; u._again = true; var kz = line({ side: 'm', a: u.i, idle: 1, knx: u.i, txt: u.name + ' 殺紅了眼，立刻再行動一次！' }); kz.hp = hpSnap() } } /* 虐戮之眼：打倒人就再動一次（每回合最多兩次） */
+      if (u.side === 'm' && !u.dead && u.frenzy && !u._again && !u._fz2 && foes(u).length) { u._fz2 = 1; u._again = true } /* 殺戮狂宴：每回合行動兩次 */
       /* 翠嵐順風：這次行動結束後立刻再行動一次（插在行動順序裡自己的下一位） */
       if (u._again) { u._again = false; var j9 = curOrder ? curOrder.lastIndexOf(u) : -1; if (j9 >= 0 && !u.dead) { curOrder.splice(j9 + 1, 0, u); u._xtra = true } }
     }
@@ -1388,6 +1404,8 @@
     /* 深淵魔殿：魔王的執念復活、饕噬獵犬吞食，都等打倒牠的那一招結算完才演 */
     var VRQ = [], EATQ = [], WLQ = [];
     function flushAbyss() {
+      while (FZQ.length) { var z0 = FZQ.shift(); if (z0[0].dead) continue; var zl = line({ side: 'm', a: z0[0].i, sk: z0[1].id, ty: 'buff', frz: z0[0].i, txt: z0[0].name + ' 的「' + z0[0].frenzy + '」：每回合行動兩次、免疫所有控制' }); zl.hp = hpSnap() }
+      while (KHQ.length) { var k0 = KHQ.shift(), ku = k0[0]; if (ku.dead || ku.hp <= 0 || !k0[1].dead) continue; var kl = line({ side: 'm', a: ku.i, sk: k0[2].id, ty: 'buff', kinH: k0[1].i, txt: '' }); NC = { ls: 1 }; var kg = heal(ku, ku, ku.b.mhp * (k0[2].v || 0.2), null, true); NC = null; kl.txt = ku.name + ' 的「' + (D.SK[k0[2].id] ? D.SK[k0[2].id].n : '血祭眷屬') + '」：吸收了 ' + k0[1].name + ' 的血' + (kg ? '，恢復 ' + kg + ' 生命' : '（生命已滿）'); kl.hp = hpSnap() }
       while (ENQ.length) { var n0 = ENQ.shift(); if (n0[0].dead) continue; var nl = line({ side: 'm', a: n0[0].i, sk: n0[2], ty: 'buff', envT: n0[1].i, txt: n0[0].name + ' 的「' + n0[3] + '」：看到 ' + n0[1].name + ' 得到增益，物理攻擊力提高（' + n0[4] + ' 層）' }); nl.hp = hpSnap() }
       while (WLQ.length) { var w0 = WLQ.shift(), wt0 = w0[1]; if (!w0[0].dead || wt0.dead || !M.some(function (x) { return !x.dead })) continue; var wl = line({ side: 'm', a: w0[0].i, sk: w0[2].id, ty: 'buff', wail: wt0.i, txt: w0[0].name + ' 的「' + (D.SK[w0[2].id] ? D.SK[w0[2].id].n : '臨終的怨嘆') + '」纏上了 ' + wt0.name }); applyStatus(w0[0], wt0, w0[2].st || '悔恨', w0[2].turns || 2, 1, wl); flushSt(wl); wl.hp = hpSnap() }
       while (VRQ.length) { var v0 = VRQ.shift(), vu = v0[0]; if (vu.dead) continue; var vl = line({ side: 'm', a: vu.i, sk: v0[1].id, ty: 'buff', txt: vu.name + ' 的「' + (D.SK[v0[1].id] ? D.SK[v0[1].id].n : '魔王的執念') + '」：從日蝕裡蹦了回來（剩 1 生命）' }); vl.hp = hpSnap() }
@@ -1567,6 +1585,8 @@
       if (bonus.rand_mult) { var rmA = num(bonus.rand_mult.value), rmB = num(bonus.rand_mult.condition); e.vr = Math.round((rmA + RND() * (rmB - rmA)) * 100) / 100; sclS(e.vr) } /* 星屑彈：倍率隨機 */
       if ((sk.p === 'pet_new' || sk.p === 'pet_mine') && tg[0]) { e.petm = tg[0].i; if (bonus.pet_whip) { var pw = Math.min(Math.round(tg[0].b.mhp * num(bonus.pet_whip.value)), Math.max(0, Math.ceil(tg[0].hp) - 1)); if (pw > 0) { tg[0].hp -= pw; numAdd(tg[0], pw, 't'); e.txt += '，' + tg[0].name + ' 失去 ' + pw + ' 生命' } } }
       var gspN = 0; if (bonus.guard_spend && u.pgm) { gspN = u.pg | 0; u.pg = 0; e.gsp = [u.i, gspN]; if (gspN) (e._x = e._x || []).push(u.name + ' 消耗 ' + gspN + ' 層防盾值') } /* 聖戰衝鋒：消耗所有防盾值，每層倍率 +0.2、暴擊率 +15%、暴擊傷害 +50% */
+      if (bonus.sac_kin && u._sacT) { var vk = u._sacT; delete u._sacT; if (!vk.dead) { vk._sac = 1; vk._lh = null; vk.hp = 0; vk.undead = null; vk.dead = false; e.sac = vk.i; e.txt = u.name + ' 的「' + sk.n + '」：一斧劈死了 ' + vk.name; vk.special = (vk.special || []).filter(function (x) { return ['obsess', 'undying', 'transform', 'soul_feast', 'revive_self', 'death_boom', 'death_wail'].indexOf(x.k) < 0 }); checkDeath(vk, e);
+        NC = { ls: 1 }; var vh = heal(u, u, u.b.mhp * (num(bonus.sac_kin.value) || 0.2), null, true); NC = null; if (vh) e.txt += '，恢復 ' + vh + ' 生命'; if (bonus.sac_kin.status_name) { applyStatus(u, u, bonus.sac_kin.status_name, 999, 1, null, null, true); var vq = u.st.filter(function (q) { return q.n === bonus.sac_kin.status_name })[0]; if (vq) e.txt += '，「' + vq.n + '」' + (vq.stk || 1) + ' 層' } } }
       /* 代價（奉獻詩歌） */
       var sac = 0; effs.forEach(function (r) { if (r.effect_kind === 'cost' && r.effect === 'hp_cur') { sac = Math.max(0, Math.min(Math.floor(u.hp * num(r.value)), Math.ceil(u.hp) - 1)); u.hp -= sac; e.txt += '，犧牲 ' + sac + ' 生命'; if (sac > 0) onHurt(u) } /* 不會扣死；算受到傷害（觸發精通） */ });
       if (sk.ty === 'damage') {
@@ -1691,7 +1711,7 @@
             if (t.special && real > 0 && !u.dead && t.side !== u.side && !hasMag(sk) && !u.owner /* 幻獸不會染病 */ && u.weapon !== '弓' && u.weapon !== '杖' && u.weapon !== '書') t.special.forEach(function (sp) { if (sp.k !== 'apply_status' || sp.cond !== 'melee') return; var fq = e._fpq = e._fpq || []; if (fq.indexOf(t) >= 0) return; fq.push(t); if (RND() < sp.ch && !u.st.some(function (q) { return q.n === sp.st }) && applyStatus(t, u, sp.st, sp.turns, 1, null)) { (e._x = e._x || []).push(t.name + ' 的「' + (D.SK[sp.id] ? D.SK[sp.id].n : '被動') + '」讓 ' + u.name + ' 染上「' + sp.st + '」'); (e.fpq = e.fpq || []).push([t.i, u.i]) } }); /* 瘟疫之軀：近戰打中才會染病，一招只判定一次 */
             if (t.special && real > 0 && !t.dead && t.side !== u.side) t.special.forEach(function (sp) { if (sp.k === 'apply_status' && sp.tr === 'hit_taken' && sp.tg === 'self' && RND() < sp.ch && applyStatus(t, t, sp.st, sp.turns, 1, null)) (e._x = e._x || []).push(t.name + ' 的「' + (D.SK[sp.id] ? D.SK[sp.id].n : '被動') + '」：獲得「' + sp.st + '」') }); /* 風靈榮甲：被打中時機率給自己上狀態 */
             if (t.runes && t.runes.indexOf('rune23') >= 0 && real > 0 && !u.dead && RND() < RV(D, 'rune23', 0, 0.2, t)) (function (t, u) { rq(e, 'rune23', function (r) { if (t.dead || u.dead || !applyStatus(t, u, '石化', RV(D, 'rune23', 1, 5, t), 1, null)) return false; r.txt = t.name + ' 的「石之正義」：' + u.name + ' 被石化 ' + RV(D, 'rune23', 1, 5, t) + ' 回合'; fxOn(r, 'stone', t, [u]) }) })(t, u);
-            if (u.runes.indexOf('rune13') >= 0 && real > 0 && RND() < RV(D, 'rune13', 0, 0.3, u)) { var dbs = Object.keys(D.STS).filter(function (n) { return D.STS[n].pol === 'debuff' && !D.STS[n].rows.some(function (r) { return r.k === 'banish' || r.k === 'charm' || r.k === 'petrify' || r.k === 'swallow' || r.k === 'display' /* 只用來顯示的（型態靈氣） */ || r.k === 'heal_flip' || r.k === 'exe_mark' || r.k === 'plague' || r.k === 'maggot' || r.k === 'nightmare' || r.k === 'mad' || r.k === 'regret' || r.k === 'shade' /* 深淵魔殿怪物專用的 */ }) }); var dn = pickOne(dbs); (function (t) { rq(e, 'rune13', function (r) { if (t.dead || !applyStatus(u, t, dn, RV(D, 'rune13', 1, 3, u), 1, null)) return false; r.txt = u.name + ' 的「夢靨之預兆」：' + t.name + ' 陷入「' + dn + '」' + RV(D, 'rune13', 1, 3, u) + ' 回合'; fxOn(r, 'nm', u, [t]) }) })(t) }
+            if (u.runes.indexOf('rune13') >= 0 && real > 0 && RND() < RV(D, 'rune13', 0, 0.3, u)) { var dbs = Object.keys(D.STS).filter(function (n) { return D.STS[n].pol === 'debuff' && n !== '黑血' && !D.STS[n].rows.some(function (r) { return r.k === 'banish' || r.k === 'charm' || r.k === 'petrify' || r.k === 'swallow' || r.k === 'display' /* 只用來顯示的（型態靈氣） */ || r.k === 'heal_flip' || r.k === 'exe_mark' || r.k === 'plague' || r.k === 'maggot' || r.k === 'nightmare' || r.k === 'mad' || r.k === 'regret' || r.k === 'shade' /* 深淵魔殿怪物專用的 */ }) }); var dn = pickOne(dbs); (function (t) { rq(e, 'rune13', function (r) { if (t.dead || !applyStatus(u, t, dn, RV(D, 'rune13', 1, 3, u), 1, null)) return false; r.txt = u.name + ' 的「夢靨之預兆」：' + t.name + ' 陷入「' + dn + '」' + RV(D, 'rune13', 1, 3, u) + ' 回合'; fxOn(r, 'nm', u, [t]) }) })(t) }
             /* 每一下附加的狀態 */
             /* 奪取 SP（屍爪）：命中後擲 apply_chance，成功就讓被打的我方角色少 value 點 SP（最低 0） */
             effs.forEach(function (r) { if (r.effect_kind !== 'sp_drain' || !SPM || t.side !== 'p' || t.dead || (t.sp | 0) <= 0) return; var ch = String(r.apply_chance || '').trim() === '' ? 1 : num(r.apply_chance); if (RND() >= ch) return;
@@ -1910,9 +1930,12 @@
       /* 墮天（被動 fall_stack）：每回合開始 ch 機率疊一層，物攻魔攻各 +v，最多 cond 層 */
       M.forEach(function (src) { if (src.dead || src.undead) return; (src.special || []).forEach(function (sp) { if (sp.k !== 'fall_stack') return; var mx = parseInt(sp.cond, 10) || 5; if ((src.fstk | 0) >= mx || RND() >= sp.ch) return; src.fstk = (src.fstk | 0) + 1; src.fstkV = sp.v;
         var fz = line({ side: 'm', a: src.i, idle: 1, fallen: 1, txt: src.name + ' 的「' + (D.SK[sp.id] ? D.SK[sp.id].n : '墮天') + '」加深了，傷害提升（' + src.fstk + ' 層）' }); fz.hp = hpSnap() }) });
+      /* 虐戮的軍勢（被動 horde）：同伴少於 v 隻時開始倒數，每 turns 回合隨機叫一隻（condition 清單） */
+      M.slice().forEach(function (src) { if (src.dead || src.undead || !src.special) return; src.special.forEach(function (sp) { if (sp.k !== 'horde') return; if (kinOf(src).length >= (sp.v || 2)) { src._hd = 0; return } src._hd = (src._hd | 0) + 1; if (src._hd < (parseInt(sp.turns, 10) || 3)) return; src._hd = 0;
+        var hl = String(sp.cond || '').split(';').map(function (x) { return x.trim() }).filter(function (x) { return D.mon[x] }); if (!hl.length) return; var hn = spawnMon(src, pickOne(hl)), hr = line({ side: 'm', a: src.i, sk: sp.id, ty: 'buff', summon: [hn.i], sumFx: 'demon', txt: src.name + ' 的「' + (D.SK[sp.id] ? D.SK[sp.id].n : '召喚') + '」：' + hn.name + ' 衝了進來！' }); hr.hp = hpSnap() }) });
       if (rounds > 1) U.forEach(function (u) { if (u.runes.indexOf('rune18') >= 0) u.dragon = Math.max(RV(D, 'rune18', 2, 0.2, u), u.dragon - RV(D, 'rune18', 1, 0.05, u)) });
       curOrder = U.filter(function (u) { return !u.dead && !u.undead }).map(function (u) { return { u: u, s: stat(u, 'speed') + RND() * 3 } })/* 骨堆不行動 */.sort(function (a, b) { return b.s - a.s }).map(function (x) { return x.u });
-      P.forEach(function (u) { u._xtra = false; u._again = false });
+      P.concat(M).forEach(function (u) { u._xtra = false; u._again = false; u._kn = 0; u._fz2 = 0 });
       return curOrder;
     }
     /* 輪到 u 時先做的事（聖潔驅散），再 begin */

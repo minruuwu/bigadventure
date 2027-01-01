@@ -675,3 +675,10 @@ status_name,polarity,effect,value,base,element,dmg_type,status_desc
 怨妒,buff,no_dispel,1,,,,
 噩夢,debuff,nightmare,0.5,,,,無法行動；隊友叫不醒，被敵人打到才會醒，那一下受到的傷害 +50%；可以被淨化
 不可名狀之影,debuff,shade,2,m_atk,dark,m,背後站著說不出來的東西，2 回合後發作，造成施加者魔法攻擊力 200% 的黑暗魔法傷害；發作前可以被淨化
+黑血,debuff,heal_taken_rate,-0.5,,,,受到的治療減半
+血祭,buff,p_atk_rate,0.25,,,,每層物理、魔法攻擊力 +25%（最多 4 層），持續到戰鬥結束，無法驅散
+血祭,buff,m_atk_rate,0.25,,,,
+血祭,buff,stk,4,,,,
+血祭,buff,no_dispel,1,,,,
+殺戮狂宴,buff,display,1,,,,每回合行動兩次、免疫所有控制，持續到戰鬥結束，無法驅散
+殺戮狂宴,buff,no_dispel,1,,,,
