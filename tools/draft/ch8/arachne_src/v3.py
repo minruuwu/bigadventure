@@ -34,6 +34,7 @@ for rib,sg in((LR,1),(RR,-1)):
         r=fan(rib,rib[0],sg*(deg+(5 if deg<50 else 11) if sg>0 else deg),sc);wing.append(limb(r,1.5,.55,BONE,r[3]))
 # 腳：清掉原本下半段再重畫
 new=dict(A)
+exec(open('/tmp/ar/abd.py').read())
 def wipe(x0,x1,ys):
     for q in list(new):
         if x0<=q[0]<=x1 and q[1]>=ys:del new[q]
