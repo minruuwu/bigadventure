@@ -17,7 +17,10 @@ def line(f,a,b,sag=0):
     for i in range(n+1):
         t=i/n;f(a[0]*(1-t)**2+mx*2*t*(1-t)+b[0]*t*t,a[1]*(1-t)**2+my*2*t*(1-t)+b[1]*t*t,t)
 def frame(k):
-    ph=k/F;L={}
+    o=web_only(k/F)
+    f=Image.new('RGBA',(W,H));f.alpha_composite(back,(BX,BY));f.alpha_composite(o);f.alpha_composite(front,(BX,BY));return f
+def web_only(ph):
+    L={}
     def dot(x,y,v):
         q=(round(x),round(y));v*=max(0,min(1,1-(y-CY-24)/30))    # 靠近地面淡掉
         if v>L.get(q,0):L[q]=v
@@ -54,7 +57,7 @@ def frame(k):
                 if y>CY+30:continue
                 for dx,dy in((0,0),(1,0),(-1,0),(0,1),(0,-1)):
                     if 0<=x+dx<W and 0<=y+dy<H:o.putpixel((x+dx,y+dy),(255,246,255,255) if (dx,dy)==(0,0) else (206,160,250,255))
-    f=Image.new('RGBA',(W,H));f.alpha_composite(back,(BX,BY));f.alpha_composite(o);f.alpha_composite(front,(BX,BY));return f
+    return o
 def a_i(a):return ANG.index(a)
 if __name__=='__main__':
     try:bg=Image.open('/home/claude/bigadventure/tools/draft/ch8/bg/void.png').convert('RGBA');bg=bg.resize((int(bg.width*H/bg.height),H),0).crop((0,0,W,H))
