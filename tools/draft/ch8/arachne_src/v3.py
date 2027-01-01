@@ -34,14 +34,13 @@ L2=T([(14,13),(10,20),(4,30),(1,38),(-1,48),(0,61)]);L3=T([(15,13),(14,22),(12,3
 R2=T([(61,13),(70,22),(80,33),(84.5,42),(88,50),(88,60)]);R3=T([(61,14),(66,24),(73,36),(75.5,44),(74.5,50)])
 SL=T([(17.5,13),(19,22),(21,32),(23,39)]);SR=T([(59,14),(57.5,23),(55,32),(53,39)])
 OUT=[(.2,0),(.41,1),(.6,0),(.77,.75)];INN=[(.45,.7),(.74,0)]
-for r,nd,b in((L3,INN,.85),(R3,INN,.85),(L2,INN,.9),(R2,INN,.9),(LR,OUT,1),(RR,OUT,1)):deco.append(dress(r,nd,True,b))
+for r,nd,b in((L3,INN,.85),(R3,INN,.85),(L2,INN,.9),(R2,INN,.9),(LR,OUT,1),(RR[:-2]+[(118,51),(117,57)],OUT,1)):deco.append(dress(r,nd,True,b))
 deco+=[dress(SL,[(.45,0)],False),dress(SR,[(.45,0)],False)]
 for rib,sg in((LR,1),(RR,-1)):
     for deg,sc in((34,.97),(66,.92)):
         r=fan(rib,rib[0],sg*(deg+(5 if deg<50 else 11) if sg>0 else deg),sc);D=limb(r,1.5,.9,BONE,r[3]);cut(D,r);D.update(dress(r,OUT));wing.append(D)
 # 腳：清掉原本下半段再重畫
 new=dict(A)
-exec(open('/tmp/ar/abd.py').read())
 def wipe(x0,x1,ys):
     for q in list(new):
         if x0<=q[0]<=x1 and q[1]>=ys:del new[q]
@@ -61,7 +60,9 @@ for n,(x0,x1,ys,ty) in enumerate(SEG):
         for x in range(a,b+1):
             v=(x-a)/max(1,b-a);l[x,y]=O if x in(a,b) else LEGC[1] if v<.45 else LEGC[2] if v<.75 else LEGC[3]
     legs.append(l);print('腳',n,round(c1,1),round(w1,1),round(sl,2))
-for r in(L2,L3,R2,R3,LR,RR):cut(new,r,.86 if r is L3 else .79)
+for r in(L2,L3,R2,R3,LR):cut(new,r,.86 if r is L3 else .79)
+cut(new,RR,.62,2.9)
+exec(open('/tmp/ar/abd.py').read())
 out=Image.new('RGBA',(W,H))
 def put(D):
     for (x,y),p in D.items():
@@ -69,8 +70,8 @@ def put(D):
         if 0<=x<W and 0<=y<H:out.putpixel((x,y),p)
         else:print('超出',x,y)
 for w in(wing[1],wing[3],wing[0],wing[2]):put(w)
-put(tail)
 put(new)
+put(limb(RR[3:-2]+[(118,51)],1.4,1.1,BONE))
 for d in deco:put({q:p for q,p in d.items() if not(q[1]>63 and q[0]<30)})
 for l in legs:put(l)
 S=out.copy()

@@ -1,11 +1,11 @@
 # 骨翼加骨節、外側倒勾、鐮刀尖；畫在原本的骨翼上，弧度不變
-def cut(D,rib,u0=.79):                                       # 把原本的翼尖切掉，換成鐮刀尖
+def cut(D,rib,u0=.79,w=2.9):                                       # 把原本的翼尖切掉，換成鐮刀尖
     P=smooth(rib,16);S=[0]
     for a,b in zip(P,P[1:]):S.append(S[-1]+math.dist(a,b))
     T_=[p for p,s in zip(P,S) if s>=u0*S[-1]];e=P[-1]
     T_+= [(e[0]+(e[0]-P[-9][0])*k/8,e[1]+(e[1]-P[-9][1])*k/8) for k in(3,6)]
     for q in list(D):
-        if min(math.dist(q,p) for p in T_)<=2.9 and q[1]<66:del D[q]
+        if min(math.dist(q,p) for p in T_)<=w and q[1]<66:del D[q]
 def dress(rib,nodes,blade=True,big=1.):
     P=smooth(rib,16);N=len(P)-1;S=[0]
     for a,b in zip(P,P[1:]):S.append(S[-1]+math.dist(a,b))
