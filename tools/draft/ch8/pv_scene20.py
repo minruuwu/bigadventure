@@ -82,7 +82,7 @@ def rocks(v,T,front):
 def shake(v,dx,dy):
     o=Image.new('RGBA',v.size,(5,3,10,255));o.paste(v,(0,0));o.paste(v,(dx*Z//2,dy*Z//2));return o
 def p1scene(T,orb=True):
-    v=BT.copy();t=int(T//100)*100;im=spr('a' if orb else 'n',min(4000,t));ell(v,122,P1[1]+3,27,5,(0,0,0,130));paste(v,im,P1[0]-172*.72,P1[1]-176*.72);return v
+    v=BT.copy();t=int(T//100)*100;im=spr('a' if orb else 'n',min(4000,t));ell(v,136,P1[1]+3,24,5,(0,0,0,130));paste(v,im,P1[0]-172*.72,P1[1]-176*.72);return v
 def face(T):                                                  # 只留眼睛、獠牙、紫焰
     im=np.asarray(b_frame(T)).astype(float);s=.55*Z;out=np.zeros_like(im)
     def box(b,ok,kk):
