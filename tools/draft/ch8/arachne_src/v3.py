@@ -38,9 +38,22 @@ exec(open('/tmp/ar/abd.py').read())
 def wipe(x0,x1,ys):
     for q in list(new):
         if x0<=q[0]<=x1 and q[1]>=ys:del new[q]
-wipe(0,24,91);wipe(0,19,80);wipe(24,28,91);wipe(25,35,101);wipe(42,50,102);wipe(72,82,106);wipe(90,100,104);wipe(102,113,102)
-LEG=[([(5,80),(1,90),(-4,101),(-8,116)],1.9),([(12,90),(10.5,100),(9.5,109),(8.5,119)],1.6),([(25.5,92),(26,101),(26.3,110),(26.5,119)],1.6),([(54.8,84),(56.5,98),(58,112),(59,128)],2.0),([(70.5,86),(74,98),(77,110),(79,124)],1.8),([(81,87),(86.5,98),(90.5,109),(93,121)],1.8)]
-legs=[limb(T(p),r,.75,LEGC,None,True) for p,r in LEG]
+# 腳：原本的腳和倒鉤全部保留，只從 ys 往下重做延長段，寬度和方向都接原本的
+SEG=[(8,23,104,120),(25,35,106,123),(42,50,105,123),(72,81,109,132),(90,99,107,128),(103,112,106,125)]
+def span(x0,x1,y):
+    X=[x for x in range(x0,x1+1) if (x,y) in A];return ((X[0]+X[-1])/2,(X[-1]-X[0]+1)/2) if X else None
+legs=[]
+for n,(x0,x1,ys,ty) in enumerate(SEG):
+    c1,w1=span(x0,x1,ys);c0,_=span(x0,x1,ys-7);sl=(c1-c0)/7;sl=max(-.45,min(.45,sl));L=ty-ys
+    wipe(x0,x1,ys)
+    l={}
+    for y in range(ys,ty+1):
+        u=(y-ys)/L;c=c1+sl*(y-ys)*(1-.35*u);w=w1*(1-u)**.8+.5*u           # 直直順著原本的方向收尖
+        a,b=round(c-w+.5),round(c+w-.5)
+        if b<a:b=a
+        for x in range(a,b+1):
+            v=(x-a)/max(1,b-a);l[x,y]=O if x in(a,b) else LEGC[1] if v<.45 else LEGC[2] if v<.75 else LEGC[3]
+    legs.append(l);print('腳',n,round(c1,1),round(w1,1),round(sl,2))
 out=Image.new('RGBA',(W,H))
 def put(D):
     for (x,y),p in D.items():
@@ -49,8 +62,7 @@ def put(D):
         else:print('超出',x,y)
 for w in(wing[1],wing[3],wing[0],wing[2]):put(w)
 put(new)
-for l in legs:
-    yb=max(y for x,y in l);X=sorted(x for x,y in l if y==yb);c=X[len(X)//2];l[c,yb+1]=O;l[c,yb+2]=O;put(l)# 尖端
+for l in legs:put(l)
 S=out.copy()
 for x in range(W):
     for y in range(H):
