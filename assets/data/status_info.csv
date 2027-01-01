@@ -680,5 +680,5 @@ status_name,polarity,effect,value,base,element,dmg_type,status_desc
 血祭,buff,m_atk_rate,0.25,,,,
 血祭,buff,stk,4,,,,
 血祭,buff,no_dispel,1,,,,
-殺戮狂宴,buff,display,1,,,,每回合行動兩次、免疫所有控制，持續到戰鬥結束，無法驅散
+殺戮狂宴,buff,display,1,,,,每回合行動兩次、免疫所有控制（防盾被打破時還是會暈眩），持續到戰鬥結束，無法驅散
 殺戮狂宴,buff,no_dispel,1,,,,

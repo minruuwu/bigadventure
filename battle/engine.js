@@ -387,7 +387,7 @@
       if (banished(tgt) && def.rows.some(function (r) { return r.k === 'banish' })) return false; /* 已經在裂隙裡：不能再放逐一次（避免重放刷新回合、一直關住） */
       if (swl && (tgt.side !== 'p' || P.some(function (x) { return !x.dead && x.st.some(function (q) { return q.swal && q.src === src }) }))) return false;
       if (def.pol === 'debuff' && src && src.side !== tgt.side && tgt.special) { var imS = tgt.special.filter(function (x) { if (x.k !== 'st_immune') return false; var L = String(x.cond || '').split('|'); return L.indexOf(name) >= 0 || def.rows.some(function (r) { return L.indexOf(r.k) >= 0 }) })[0]; if (imS) { if (e) e.txt += '，' + tgt.name + ' 的「' + (D.SK[imS.id] ? D.SK[imS.id].n : '劍心通明') + '」免疫了「' + name + '」'; return false } } /* 劍心通明：免疫魅惑、恐懼、混亂、睡眠、目盲、噩夢、瘋狂 */
-      if (def.pol === 'debuff' && src && src.side !== tgt.side && tgt.frenzy && def.rows.some(function (r) { return CONTROL[r.k] || CCB[r.k] })) { if (e) e.txt += '，' + tgt.name + ' 的「' + tgt.frenzy + '」免疫了「' + name + '」'; return false } /* 殺戮狂宴：免疫所有控制 */
+      if (def.pol === 'debuff' && src && src.side !== tgt.side && tgt.frenzy && !tgt._gbS && def.rows.some(function (r) { return CONTROL[r.k] || CCB[r.k] })) { if (e) e.txt += '，' + tgt.name + ' 的「' + tgt.frenzy + '」免疫了「' + name + '」'; return false } /* 殺戮狂宴：免疫所有控制（_gbS：防盾被打破的暈眩除外） */
       var ctl = def.rows.some(function (r) { return CONTROL[r.k] }), nob = def.rows.some(function (r) { return NOBOSS[r.k] });
       if (tgt.boss && nob) return false;
       /* 秘術護罩（debuff_block）：持續期間擋下敵人施加的新負面狀態 */
@@ -472,10 +472,10 @@
     function targetable(list, sk) { list = list.filter(function (x) { return !airborne(x) }); var mg = hasMag(sk), ok = list.filter(function (x) { return !swallowed(x) && !((banishedOnly(x) || voidF(x)) && !mg) }); return ok.length ? ok : list.filter(function (x) { return !swallowed(x) }).length ? list.filter(function (x) { return !swallowed(x) }) : list }
     /* 謊言：自動補師避開中了謊言的人（倒下的不算；大家都中就照舊） */
     function noLie(L) { var g = L.filter(function (x) { return x.dead || !has(x, 'heal_flip') }); return g.length ? g : L }
-    /* 寵兒：pet_mine = 自己的寵兒；pet_new = 攻擊力最高、還不是任何人寵兒的怪物同伴（不選其他貴婦） */
+    /* 寵兒：pet_mine = 自己的寵兒；pet_new = 攻擊力最高、還不是任何人寵兒的怪物同伴（不選其他貴婦、首領） */
     function petPick(u, k) { var L = (u.side === 'm' ? M : P).filter(function (x) { return x !== u && !x.dead && !x.undead && !banished(x) });
       if (k === 'pet_mine') return L.filter(function (x) { return x.st.some(function (q) { return q.pet && q.src === u }) }).slice(0, 1);
-      L = L.filter(function (x) { return !(x.special || []).some(function (q) { return q.k === 'greed' }) && !x.st.some(function (q) { return q.pet }) });
+      L = L.filter(function (x) { return !x.boss && !(x.special || []).some(function (q) { return q.k === 'greed' }) && !x.st.some(function (q) { return q.pet }) });
       return L.length ? [L.reduce(function (b, x) { return Math.max(stat(x, 'patk'), stat(x, 'matk')) > Math.max(stat(b, 'patk'), stat(b, 'matk')) ? x : b })] : [] }
     function pickTargets(u, sk, charmed, confused) {
       if (sk.p === 'pet_new' || sk.p === 'pet_mine') return petPick(u, sk.p); /* 慾孽貴婦：寵愛、恩寵之鞭只會對怪物同伴 */
@@ -573,7 +573,7 @@
       if (s) s.stk = Math.min(parseInt(hs.cond, 10) || 5, (s.stk || 1) + 1); else if (applyStatus(u, u, '聖光', 999, 1, null)) { s = u.st.filter(function (q) { return q.n === '聖光' })[0]; if (s) s.stk = 1 }
       if (s && e) (e._x = e._x || []).push('聖光 ' + s.stk + ' 層') }
     /* 破防：防盾打光 → 暈眩 1 回合（王也吃）、「破防」3 回合（自己的行動算），結束時防盾回滿 */
-    function guardBreak(d, src) { var e = ev[ev.length - 1]; d.guard = 0; applyStatus(src, d, '破防', 3, 1, null, null, true); var stn = !(d.special || []).some(function (x) { return x.k === 'brk_nostun' }) /* 虐戮之軀：破防也不會暈 */ && applyStatus(src, d, '暈眩', 1, 1, null, null, true);
+    function guardBreak(d, src) { var e = ev[ev.length - 1]; d.guard = 0; applyStatus(src, d, '破防', 3, 1, null, null, true); d._gbS = 1; var stn = !(d.special || []).some(function (x) { return x.k === 'brk_nostun' }) /* brk_nostun：破防也不會暈（目前沒有怪在用） */ && applyStatus(src, d, '暈眩', 1, 1, null, null, true); d._gbS = 0;
       if (e) { (e._x = e._x || []).push(d.name + ' 的防盾被打破！破防' + (stn ? '（暈眩 1 回合）' : '')); (e.gbrk = e.gbrk || []).push([d.i, NC && NC.h || 0]) } }
     /* 奧義值 */
     function ugAdd(u, v) { if (!u || !u.ult || u.dead || !(v > 0)) return; u.ug = Math.min(100, (u.ug | 0) + v) }
