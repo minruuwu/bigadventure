@@ -666,3 +666,12 @@ status_name,polarity,effect,value,base,element,dmg_type,status_desc
 暴食,buff,p_atk_rate,0.2,,,,每層物理攻擊力 +20%（最多 3 層），持續到戰鬥結束，無法驅散
 暴食,buff,stk,3,,,,
 暴食,buff,no_dispel,1,,,,
+悔恨,debuff,regret,0.15,,,,造成傷害時，自己也受到該傷害的 15%（每次行動最多扣最大生命的 10%，最少留 1 滴）
+瘋狂,debuff,mad,1,,,,攻擊力 +30%，但只能普通攻擊，而且敵我不分、隨機打一個人
+瘋狂,debuff,p_atk_rate,0.3,,,,
+瘋狂,debuff,m_atk_rate,0.3,,,,
+怨妒,buff,p_atk_rate,0.06,,,,每層物理攻擊力 +6%（最多 5 層），持續到戰鬥結束，無法驅散
+怨妒,buff,stk,5,,,,
+怨妒,buff,no_dispel,1,,,,
+噩夢,debuff,nightmare,0.5,,,,無法行動；隊友叫不醒，被敵人打到才會醒，那一下受到的傷害 +50%；可以被淨化
+不可名狀之影,debuff,shade,2,m_atk,dark,m,背後站著說不出來的東西，2 回合後發作，造成施加者魔法攻擊力 200% 的黑暗魔法傷害；發作前可以被淨化
