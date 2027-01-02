@@ -1,7 +1,7 @@
 # 梅菲斯托骨翼：一階段收在背後、二階段張開＋血液翼膜（靜態）。座標＝本體圖的格子
 from PIL import Image
 import math,random
-B=Image.open('/tmp/mf/mefi.png').convert('RGBA');OX,OY=52,42;W,H=238,170;O=(8,4,8,255)
+B=Image.open('/tmp/mf/mefi.png').convert('RGBA');OX,OY=52,66;W,H=238,192;O=(8,4,8,255)
 PAL=[(176,142,84),(134,102,58),(98,72,44),(64,45,32),(30,18,16)]
 def seg(P,w,E,dim=1,spike=True,side=1,tip=True):
     """P＝關節點：節與節之間是直的硬骨頭，兩端粗、中間細；關節外側有往上鉤的刺"""
@@ -31,8 +31,8 @@ def seg(P,w,E,dim=1,spike=True,side=1,tip=True):
                 if d<=r:E[x,y]=tuple(int(v*dim) for v in PAL[0 if (x-cx)+(y-cy)*1.3<-.6 else 1 if (x-cx)+(y-cy)<1.2 else 3])+(255,)
                 elif d<=r+.8 and (x,y) in S:E[x,y]=tuple(int(v*dim) for v in PAL[4])+(255,)
         if spike:
-            ux,uy=(2*cx-a[0]-b[0]),(2*cy-a[1]-b[1]);l=math.hypot(ux,uy) or 1;ux/=l;uy/=l
-            if uy>0:ux,uy=-ux*.3,-uy                              # 刺一律朝上
+            l=math.dist(a,b) or 1;ux,uy=(b[1]-a[1])/l,-(b[0]-a[0])/l      # 手背方向（關節外側）
+            if uy>0 or (abs(uy)<.2 and ux*side<0):ux,uy=-ux,-uy
             for j in range(16):
                 z=j/15;q=(1-z)*1.1
                 X=cx+ux*(r+5.5*z);Y=cy+uy*(r+4*z)-3.6*z*z
@@ -96,8 +96,8 @@ def body(im,glow):
                 if 6.5<d<26 and im.getpixel((x,y))[3]:over(im,x,y,(255,40,44),round((1-d/26)**1.6*6)/6*.5)
 FOLD=dict(R=dict(arm=[(69,56),(76,32),(79,4)],f=[[(79,4),(97,32),(98,66),(87,98)],[(79,4),(105,31),(109,68),(99,104)],[(79,4),(110,26),(121,62),(116,104)]]),
           L=dict(arm=[(47,56),(39,34),(35,10)],f=[[(35,10),(27,38),(29,66),(36,92)],[(35,10),(21,36),(20,68),(27,97)],[(35,10),(16,31),(10,64),(15,97)]]))
-OPEN=dict(R=dict(arm=[(69,56),(92,38),(100,8)],f=[[(100,8),(126,3),(152,-3),(171,-34)],[(100,8),(127,23),(155,28),(179,5)],[(100,8),(117,38),(140,57),(167,47)]],end=[(100,8),(92,38),(78,58),(76,80)]),
-          L=dict(arm=[(47,56),(29,40),(23,14)],f=[[(23,14),(1,9),(-21,4),(-37,-22)],[(23,14),(0,27),(-24,32),(-44,12)],[(23,14),(8,40),(-11,57),(-34,48)]],end=[(23,14),(29,40),(40,58),(42,78)]))
+OPEN=dict(R=dict(arm=[(69,56),(92,38),(100,8)],f=[[(100, 8), (117, -13), (141, -34), (163, -53)], [(100, 8), (126, 1), (153, -2), (177, 2)], [(100, 8), (122, 23), (142, 42), (156, 64)]],end=[(100,8),(92,38),(78,58),(76,80)]),
+          L=dict(arm=[(47,56),(29,40),(23,14)],f=[[(23.0, 14.0), (8.7, -5.3), (-11.4, -24.6), (-29.9, -42.1)], [(23.0, 14.0), (1.2, 7.6), (-21.5, 4.8), (-41.7, 8.5)], [(23.0, 14.0), (4.5, 27.8), (-12.3, 45.3), (-24.0, 65.5)]],end=[(23,14),(29,40),(40,58),(42,78)]))
 def scene(P,blood):
     im=Image.new('RGBA',(W,H))
     for k in('L','R'):
@@ -107,7 +107,7 @@ def scene(P,blood):
             membrane(im,F[0],F[1],.34,3+len(k)+ord(k));membrane(im,F[1],F[2],.32,11+ord(k));membrane(im,F[2],w['end'],.3,23+ord(k))
         dim=.92 if blood else .74
         for f in w['f']:
-            E={};seg(f,2*g,E,dim*(.94 if k=='L' else 1),side=-sd if blood else sd);put(im,ink(E))
+            E={};seg(f,2*g,E,dim*(.94 if k=='L' else 1),side=sd);put(im,ink(E))
         E={};seg(w['arm'],2.7*g,E,dim*(.94 if k=='L' else 1),tip=False,side=sd);put(im,ink(E))
         cx,cy=w['arm'][-1];E={}                                     # 翼腕：大關節＋往上的長鉤
         for z in range(26):
