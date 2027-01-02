@@ -14,6 +14,7 @@ def clr(f):
 clr(lambda x,y:y<=27 and x<=(50 if y<12 else 48) and x>=39)
 clr(lambda x,y:y<=28 and 61<=x<=72 and not(x<=62 and y>=26))
 C=[(214,178,98),(178,140,76),(134,102,58),(88,64,42),(34,20,18)]
+HC=[(158,124,70),(126,95,54),(92,67,41),(61,43,31),(24,14,14)]          # 大角：比身體深暗
 def smooth(P,n=14):
     Q=[P[0]]+P+[P[-1]];r=[]
     for i in range(1,len(Q)-2):
@@ -28,8 +29,8 @@ def horn(P,w0,w1,ring,side):
     for i,(cx,cy) in enumerate(Q):
         u=S[i]/T;A=Q[max(0,i-4)];Z=Q[min(len(Q)-1,i+4)];l=math.dist(A,Z) or 1;tx,ty=(Z[0]-A[0])/l,(Z[1]-A[1])/l
         # 每節靠上緣凸出、交界收窄，越往角尖節越短
-        ph=(S[i]/(ring*(1-.35*u)))%1;tip=u>.8;w=w0+(w1-w0)*u**.9
-        if not tip:w+=.6*(ph>.5)-.35*(ph<.3)
+        ph=(S[i]/(ring*(1-.35*u)))%1;tip=u>.8;w=w0+(w1-w0)*u**.9;base=u<.16
+        if not tip and not base:w+=.6*(ph>.5)-.35*(ph<.3)
         for x in range(int(cx)-5,int(cx)+6):
             for y in range(int(cy)-5,int(cy)+6):
                 d=math.hypot(x-cx,y-cy)
@@ -37,9 +38,10 @@ def horn(P,w0,w1,ring,side):
                     B[x,y]=d;s=((x-cx)*-ty+(y-cy)*tx)/max(w,.5)   # 左側受光
                     if -ty<0:s=-s
                     k=1 if s<-.35 else 2 if s<.3 else 3
-                    if not tip:k=4 if ph<.3 else max(0,k-1) if ph>.7 else k
+                    if base:k=max(1,min(2,k))                            # 角根不刻節，直接接上頭骨
+                    elif not tip:k=4 if ph<.3 else max(0,k-1) if ph>.7 else k
                     else:k=max(0,k-1)
-                    E[x,y]=C[k]+(255,)
+                    E[x,y]=HC[k]+(255,)
     for (x,y) in list(E):
         for i,j in((1,0),(-1,0),(0,1),(0,-1)):
             if (x+i,y+j) not in E:E.setdefault((x+i,y+j),O)
@@ -47,10 +49,15 @@ def horn(P,w0,w1,ring,side):
 def put(E,keep=lambda x,y:False):
     for (x,y),c in E.items():
         Y=y+PT
-        if 0<=x<W and 0<=Y<H+PT and not(c==O and o.getpixel((x,Y))[3] and sum(o.getpixel((x,Y))[:3])>90 and keep(x,y)):o.putpixel((x,Y),c)
-k=lambda x,y:y>24
-put(horn([(49.5,30),(45.4,27.3),(42.6,22.5),(42.4,17),(44.1,11.5),(46.4,6.5),(47.8,2.5),(48.4,-2)],2.3,.1,3.8,-1),k)
-put(horn([(60.5,30),(65,27),(68,22.5),(68.6,17.5),(67.2,12),(64.8,7),(63.3,2.5),(62.6,-2)],2.7,.1,4,1),k)
+        if 0<=x<W and 0<=Y<H+PT and not(o.getpixel((x,Y))[3] and keep(x,y) and (sum(o.getpixel((x,Y))[:3])>90 if c==O else 49<x<61.5 and y>26)):o.putpixel((x,Y),c)
+k=lambda x,y:y>24                                       # 角的黑框不蓋到頭骨
+for x,y in [(x,y) for x in(*range(47,52),*range(58,64)) for y in range(26,33)]:   # 接縫的黑影補成骨頭暗色
+    p=o.getpixel((x,y+PT))
+    if p[3] and sum(p[:3])<170:
+        N=[q for q in(o.getpixel((x+a,y+PT+b)) for a in(-2,-1,0,1,2) for b in(-2,-1,0,1)) if q[3] and sum(q[:3])>230 and q[0]<220]
+        if N:o.putpixel((x,y+PT),tuple(int(sum(q[v] for q in N)/len(N)*(.72 if (x in(47,48,62,63)) else .84)) for v in(0,1,2))+(255,))
+put(horn([(49.3,29.6),(45.4,27.3),(42.6,22.5),(42.4,17),(44.1,11.5),(46.4,6.5),(47.8,2.5),(48.4,-2)],2.3,.1,3.8,-1),k)
+put(horn([(61,29.6),(65,27),(68,22.5),(68.6,17.5),(67.2,12),(64.8,7),(63.3,2.5),(62.6,-2)],2.7,.1,4,1),k)
 def spike(x0,y0,x1,y1,w):                                     # 下巴骨刺
     E={};n=30
     for i in range(n+1):
