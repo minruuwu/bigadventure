@@ -29,7 +29,7 @@ def horn(P,w0,w1,ring,side):
     for i,(cx,cy) in enumerate(Q):
         u=S[i]/T;A=Q[max(0,i-4)];Z=Q[min(len(Q)-1,i+4)];l=math.dist(A,Z) or 1;tx,ty=(Z[0]-A[0])/l,(Z[1]-A[1])/l
         # 每節靠上緣凸出、交界收窄，越往角尖節越短
-        ph=(S[i]/(ring*(1-.35*u)))%1;tip=u>.8;w=w0+(w1-w0)*u**.9;base=u<.16
+        ph=(S[i]/(ring*(1-.35*u)))%1;tip=u>.8;w=(w0+(w1-w0)*u**.9)*(.42+.58*min(1,u/.2));base=False
         if not tip and not base:w+=.6*(ph>.5)-.35*(ph<.3)
         for x in range(int(cx)-5,int(cx)+6):
             for y in range(int(cy)-5,int(cy)+6):
@@ -49,15 +49,10 @@ def horn(P,w0,w1,ring,side):
 def put(E,keep=lambda x,y:False):
     for (x,y),c in E.items():
         Y=y+PT
-        if 0<=x<W and 0<=Y<H+PT and not(o.getpixel((x,Y))[3] and keep(x,y) and (sum(o.getpixel((x,Y))[:3])>90 if c==O else 49<x<61.5 and y>26)):o.putpixel((x,Y),c)
+        if 0<=x<W and 0<=Y<H+PT :o.putpixel((x,Y),c)
 k=lambda x,y:y>24                                       # 角的黑框不蓋到頭骨
-for x,y in [(x,y) for x in(*range(47,52),*range(58,64)) for y in range(26,33)]:   # 接縫的黑影補成骨頭暗色
-    p=o.getpixel((x,y+PT))
-    if p[3] and sum(p[:3])<170:
-        N=[q for q in(o.getpixel((x+a,y+PT+b)) for a in(-2,-1,0,1,2) for b in(-2,-1,0,1)) if q[3] and sum(q[:3])>230 and q[0]<220]
-        if N:o.putpixel((x,y+PT),tuple(int(sum(q[v] for q in N)/len(N)*(.72 if (x in(47,48,62,63)) else .84)) for v in(0,1,2))+(255,))
-put(horn([(49.3,29.6),(45.4,27.3),(42.6,22.5),(42.4,17),(44.1,11.5),(46.4,6.5),(47.8,2.5),(48.4,-2)],2.3,.1,3.8,-1),k)
-put(horn([(61,29.6),(65,27),(68,22.5),(68.6,17.5),(67.2,12),(64.8,7),(63.3,2.5),(62.6,-2)],2.7,.1,4,1),k)
+put(horn([(49.4,30.6),(45.6,28.6),(42.6,22.5),(42.4,17),(44.1,11.5),(46.4,6.5),(47.8,2.5),(48.4,-2)],2.25,.1,3,-1),k)
+put(horn([(60.6,30.8),(64.8,28.4),(68,22.5),(68.6,17.5),(67.2,12),(64.8,7),(63.3,2.5),(62.6,-2)],2.5,.1,3.1,1),k)
 def spike(x0,y0,x1,y1,w):                                     # 下巴骨刺
     E={};n=30
     for i in range(n+1):
