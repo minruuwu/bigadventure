@@ -1,7 +1,7 @@
 # 梅菲斯托骨翼：一階段收在背後、二階段張開＋血液翼膜（靜態）。座標＝本體圖的格子
 from PIL import Image
 import math,random
-B=Image.open('/tmp/mf/mefi.png').convert('RGBA');OX,OY=70,88;W,H=282,222;O=(8,4,8,255)
+B=Image.open('/tmp/mf/mefi.png').convert('RGBA');OX,OY=90,92;W,H=326,224;O=(8,4,8,255)
 PAL=[(176,142,84),(134,102,58),(98,72,44),(64,45,32),(30,18,16)]
 def seg(P,w,E,dim=1,spike=True,side=1,tip=True):
     """P＝關節點：節與節之間是直的硬骨頭，兩端粗、中間細；關節外側有往上鉤的刺"""
@@ -21,7 +21,7 @@ def seg(P,w,E,dim=1,spike=True,side=1,tip=True):
         for j in range(int(L*2)+1):
             z=j/(L*2);r=bw*(.62+.38*abs(2*z-1)**2.2)
             if last:r=bw*(1-z)**.7*.85+.1
-            bow=math.sin(z*math.pi)*L*.035*side;dot(a[0]+tx*L*z+ty*bow,a[1]+ty*L*z-tx*bow,r,nx,ny)
+            bow=math.sin(z*math.pi)*L*.075*side;dot(a[0]+tx*L*z+ty*bow,a[1]+ty*L*z-tx*bow,r,nx,ny)
     for (x,y),(d,k) in S.items():E[x,y]=tuple(int(v*dim) for v in PAL[k])+(255,)
     for i in range(1,len(P)-1):                                   # 關節：圓球＋一圈暗縫
         cx,cy=P[i];a,b=P[i-1],P[i+1];r=w*(1.28-.16*i)
@@ -95,9 +95,9 @@ def body(im,glow):
                 d=math.hypot(x-c[0],y-c[1])
                 if 6.5<d<26 and im.getpixel((x,y))[3]:over(im,x,y,(255,40,44),round((1-d/26)**1.6*6)/6*.5)
 # 骨架：固定骨長、只轉關節。角度：0＝往外、90＝往下、-90＝往上；[收起, 張開]
-ROOT=(69,56);LEN_ARM=(31,45);ARM=[(60,-32),(-82,-72)]          # 上臂往下到腰間、前臂折回往上＝V；張開時兩節往上伸
+ROOT=(69,56);LEN_ARM=(43,58);ARM=[(33,-24),(-74,-64)]          # 上臂往下到腰間、前臂折回往上＝V；張開時兩節往上伸
 LEN=[(32,38,35),(32,33,29),(32,33,31),(28,30,26),(26,26,22)]
-ANG=[[(22,-51),(70,-41),(104,-41)],[(42,-15),(78,-6),(106,9)],[(56,34),(84,44),(107,58)],[(69,58),(89,70),(108,81)],[(82,82),(97,92),(113,110)]]
+ANG=[[(46,-48),(85,-38),(117,-38)],[(59,-13),(94,-4),(123,11)],[(74,34),(101,44),(127,58)],[(74,58),(101,70),(127,81)],[(74,82),(101,92),(127,110)]]   # 收起時內側兩根疊在第三根後面，看起來只有三根大鐮刀
 def pose(ua,uf):                                                # ua 手臂、uf(k,節) 指骨張開程度 0～1
     step=lambda p,a,l:(p[0]+math.cos(math.radians(a))*l,p[1]+math.sin(math.radians(a))*l);mx=lambda a,u:a[0]+(a[1]-a[0])*u
     A=[ROOT]
@@ -118,12 +118,12 @@ def scene(P,blood):
             F=w['f']
             [membrane(im,F[i],F[i+1],(.34,.32,.3,.28)[i],3+i*9+ord(k)) for i in(3,2,1,0)]   # 最後一段停在最內側的骨頭，不接背部
         dim=.92 if blood else .74
-        for fi,f in list(enumerate(w['f']))[::-1 if blood else 1]:
-            E={};seg(f,(2,2,1.9,1.7,1.5)[fi if blood else 4-fi]*g,E,dim*(.94 if k=='L' else 1),side=sd);put(im,ink(E))
-        E={};seg(w['arm'],2.7*g,E,dim*(.94 if k=='L' else 1),tip=False,side=sd);put(im,ink(E))
+        for fi,f in list(enumerate(w['f']))[::-1]:
+            E={};seg(f,(3,2.6,2.3,1.9,1.7)[fi]*g,E,dim*(.94 if k=='L' else 1),side=sd,spike=blood or fi==0);put(im,ink(E))
+        E={};seg(w['arm'],3.7*g,E,dim*(.94 if k=='L' else 1),tip=False,side=sd);put(im,ink(E))
         cx,cy=w['arm'][-1];E={}                                     # 翼腕：大關節＋往上的長鉤
         for z in range(26):
-            u=z/25;r=2.7*g*(1-u)**.8+.15;X=cx-sd*(-1.5+4*u*u);Y=cy-11*u
+            u=z/25;r=3.3*g*(1-u)**.8+.15;X=cx-sd*(-1.5+4*u*u);Y=cy-11*u
             for x in range(int(X)-4,int(X)+5):
                 for y in range(int(Y)-4,int(Y)+5):
                     if math.hypot(x-X,y-Y)<=r:E[x,y]=tuple(int(v*dim) for v in PAL[0 if x<X-.3 else 1 if x<X+1 else 2])+(255,)
@@ -131,6 +131,6 @@ def scene(P,blood):
     body(im,blood);return im
 if __name__=='__main__':
     z=6;a=scene(FOLD,False);b=scene(OPEN,True);a.save('/tmp/mf/p1.png');b.save('/tmp/mf/p2.png')
-    CUT=58;o=Image.new('RGB',(W*z,(H*2-CUT)*z+12),(38,30,42))      # 一階段上面空的部分裁掉
+    CUT=84;o=Image.new('RGB',(W*z,(H*2-CUT)*z+12),(38,30,42))      # 一階段上面空的部分裁掉
     for im,y in((a.crop((0,CUT,W,H)),0),(b,(H-CUT)*z+12)):q=im.resize((im.width*z,im.height*z),0);o.paste(q,(0,y),q)
     o.save('/tmp/mf/梅菲斯托骨翼兩階段.png')
