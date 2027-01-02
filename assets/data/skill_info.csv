@@ -842,3 +842,8 @@ skill728,虛無斬,monster,0,combat,enemy_single,random,damage,,,p,,1.6,,,,怪�
 skill729,寂滅橫掃,monster,0,combat,enemy_all,,damage,,,p,,0.7,,,,怪物技能（掃過全場；目標身上有虛蝕時，傷害再 ×1.3）,xswp,,,3,diamond,2,3,,,,,,,,,,
 skill730,晦暗壁壘,monster,0,combat,self,,buff,,,,,,,,,怪物技能（2 回合內替同伴承受單體攻擊，自己受到的傷害 −30%；隔 4 次行動才能再放，場上同時只有一名騎士開著）,xwal,,,0,single,,3,,,,,,,,,,
 skill731,空虛之鎧,monster,0,passive,,,passive,,,,,,,,,怪物被動（防盾還沒被打破時，免疫所有控制）,xhol,,,,,,,,,,,,,,,,
+skill732,抹除之語,monster,0,combat,enemy_single,prefer_without_status,damage,,,m,dark,1,,,,怪物技能（優先挑還沒遺忘的人：必定附加遺忘 2 回合）,nera,,,4,single,,2,,,,,,,,,,
+skill733,枯竭之觸,monster,0,combat,enemy_single,random,damage,,,m,dark,1.3,,,,怪物技能（從影子裡伸出枯手：奪走目標 1 點 SP）,nwit,,,4,single,,2,,,,,,,,,,
+skill734,終焉禱文,monster,0,combat,self,,buff,,,,,,,,,怪物技能（開始詠唱，下一次行動對全體放出 ×1.6 的黑暗魔法；詠唱中被暈眩、麻痺、凍結、睡眠、石化、封禁或打倒就中斷）,nchn,,,0,single,,3,,,,,,,,,,
+skill735,終焉禱文,monster,0,combat,enemy_all,,damage,,,m,dark,1.6,,,,怪物技能（詠唱完成：黑日落下，吞沒全場）,npry,,,5,diamond,3,3,,,,,,,,,,
+skill736,無貌,monster,0,passive,,,passive,,,,,,,,,怪物被動（免疫魅惑、恐懼、混亂、噩夢）,nnul,,,,,,,,,,,,,,,,

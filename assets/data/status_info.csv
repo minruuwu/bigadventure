@@ -686,3 +686,5 @@ status_name,polarity,effect,value,base,element,dmg_type,status_desc
 虛蝕,debuff,stk,3,,,,
 晦暗壁壘,buff,protect,1,,,,替同伴承受單體攻擊（全體攻擊不擋），受到的傷害 −30%
 晦暗壁壘,buff,dmg_taken_rate,-0.3,,,,
+遺忘,debuff,forget,0.5,,,,施放奧義以外的技能時，有 50% 機率忘了怎麼施展（不扣 SP、不進冷卻，但這次行動沒了）；普攻不受影響；可以被淨化
+終焉禱文,buff,chant,1,skill735,,,詠唱中：下一次行動對全體放出終焉禱文；被暈眩、麻痺、凍結、睡眠、石化、封禁或打倒就中斷
